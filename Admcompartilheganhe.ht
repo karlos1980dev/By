@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html lang="pt-BR"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#17102d"><title>Admin - Compartilhe e Ganhe</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#100b20;color:#f8f5ff;font:16px system-ui;padding:16px}main{max-width:900px;margin:auto}h1{color:#f5c451}section{background:#1d1632;border:1px solid #40345d;border-radius:16px;padding:16px;margin:14px 0}input,textarea,button,select{width:100%;padding:12px;border-radius:10px;border:1px solid #594778;margin:6px 0;background:#100b20;color:white;font:inherit}button{background:#f5c451;color:#241700;border:0;font-weight:800;cursor:pointer}.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}.item{border:1px solid #40345d;padding:12px;border-radius:12px;margin:10px 0}.muted{color:#b8aecf;font-size:13px}@media(max-width:600px){.grid{grid-template-columns:1fr}}
+</style></head><body><main><h1>PAINEL ADMINISTRATIVO</h1><p class="muted">Gerencie campanhas, participantes e saldos.</p>
+<section id="login"><h2>Acesso administrativo</h2><input id="password" type="password" placeholder="Senha do painel"><button id="loginBtn">ENTRAR</button><p class="muted">Configure a senha na variável ADMIN_PASSWORD no código. Este bloqueio visual não substitui segurança do Firebase.</p></section>
+<div id="panel" style="display:none">
+<section><h2>Adicionar / editar campanha</h2><input id="cid" placeholder="ID (ex.: lotinha)"><input id="title" placeholder="Nome da campanha"><input id="image" placeholder="URL pública da imagem"><input id="link" placeholder="Link de divulgação"><textarea id="description" placeholder="Descrição"></textarea><div class="grid"><input id="reward" type="number" step="0.01" placeholder="Recompensa R$"><select id="active"><option value="true">Ativa</option><option value="false">Desativada</option></select></div><button id="saveCampaign">SALVAR CAMPANHA</button><div id="campaignList"></div></section>
+<section><h2>Editar saldo de participante</h2><input id="uid" placeholder="ID do participante (cg_users/...)"><div class="grid"><input id="amount" type="number" step="0.01" placeholder="Novo saldo em R$"><input id="reason" placeholder="Motivo do ajuste"></div><button id="setBalance">ATUALIZAR SALDO</button><p class="muted">O saldo é alterado pelo administrador. A recompensa automática por clique não é ativada.</p></section>
+<section><h2>Participantes</h2><button id="loadUsers" class="secondary">CARREGAR PARTICIPANTES</button><div id="users"></div></section>
+</div></main>
+<script src="https://www.gstatic.com/firebasejs/11.9.1/firebase-app-compat.js"></script><script src="https://www.gstatic.com/firebasejs/11.9.1/firebase-database-compat.js"></script><script>
+const firebaseConfig = {
+  apiKey: "AIzaSyDGLpyhs5-gUSx8jfCqJ2bzB17Bi2WuwhU",
+  authDomain: "karllos-37f02.firebaseapp.com",
+  databaseURL: "https://karllos-37f02-default-rtdb.firebaseio.com",
+  projectId: "karllos-37f02",
+  storageBucket: "karllos-37f02.firebasestorage.app",
+  messagingSenderId: "452617141218",
+  appId: "1:452617141218:web:110f39cf9b204caeefd7bb"
+};
+/* TROQUE a senha abaixo antes de publicar. Não use como única segurança. */
+const ADMIN_PASSWORD="12345";
+let db;try{if(firebaseConfig.apiKey!=="SUA_API_KEY"){firebase.initializeApp(firebaseConfig);db=firebase.database()}}catch(e){}
+const $=id=>document.getElementById(id);$('loginBtn').onclick=()=>{if($('password').value===ADMIN_PASSWORD&&db){$('login').style.display='none';$('panel').style.display='block';loadCampaigns()}else alert('Senha incorreta ou Firebase não configurado.')};
+$('saveCampaign').onclick=async()=>{let id=$('cid').value.trim().toLowerCase().replace(/[^a-z0-9_-]/g,'');if(!id)return alert('Informe um ID.');let data={title:$('title').value.trim(),image:$('image').value.trim(),link:$('link').value.trim(),description:$('description').value.trim(),reward:Number($('reward').value||0),active:$('active').value==='true',updatedAt:new Date().toISOString()};try{await db.ref('cg_campaigns/'+id).set(data);alert('Campanha salva!');loadCampaigns()}catch(e){alert('Erro ao salvar: '+e.message)}};
+async function loadCampaigns(){let s=await db.ref('cg_campaigns').once('value'),v=s.val()||{};$('campaignList').innerHTML=Object.entries(v).map(([id,c])=>`<div class="item"><b>${esc(c.title||id)}</b><br><span class="muted">ID: ${esc(id)} | Recompensa ${Number(c.reward||0).toFixed(2)}</span><button onclick="editCampaign('${id}')">EDITAR</button></div>`).join('')||'Sem campanhas.'}
+window.editCampaign=async id=>{let s=await db.ref('cg_campaigns/'+id).once('value'),c=s.val()||{};$('cid').value=id;$('title').value=c.title||'';$('image').value=c.image||'';$('link').value=c.link||'';$('description').value=c.description||'';$('reward').value=c.reward||0;$('active').value=String(c.active!==false)};
+$('setBalance').onclick=async()=>{let id=$('uid').value.trim(),amount=Number($('amount').value);if(!id||!Number.isFinite(amount)||amount<0)return alert('Informe ID e saldo válido.');try{await db.ref('cg_users/'+id+'/balance').set(amount);await db.ref('cg_users/'+id+'/history').push({description:$('reason').value||'Ajuste administrativo',amount:amount,date:new Date().toLocaleString('pt-BR')});alert('Saldo atualizado.')}catch(e){alert(e.message)}};
+$('loadUsers').onclick=async()=>{let s=await db.ref('cg_users').once('value'),v=s.val()||{};$('users').innerHTML=Object.entries(v).map(([id,u])=>`<div class="item"><b>${esc(u.name||'Sem nome')}</b><br><span class="muted">ID: ${esc(id)} | Saldo: R$ ${Number(u.balance||0).toFixed(2)}</span><button onclick="selectUser('${id}',${Number(u.balance||0)})">EDITAR SALDO DESTE</button></div>`).join('')||'Nenhum participante.'};
+window.selectUser=(id,b)=>{$('uid').value=id;$('amount').value=b;window.scrollTo({top:document.body.scrollHeight,behavior:'smooth'})};
+function esc(v){return String(v||'').replace(/[&<>"']/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]))}
+</script></body></html>
