@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#17102d">
+<title>Compartilhe e Ganhe</title>
+<style>
+:root{--bg:#100b20;--panel:#1d1632;--gold:#f5c451;--green:#36d99a;--text:#f8f5ff;--muted:#b8aecf;--line:#40345d}
+*{box-sizing:border-box}body{margin:0;background:linear-gradient(145deg,#100b20,#17102d 55%,#0d1728);color:var(--text);font:16px system-ui,-apple-system,Segoe UI,sans-serif;min-height:100vh}
+header{padding:22px 16px;text-align:center;background:#17102d;border-bottom:1px solid var(--line)}header h1{margin:0;color:var(--gold);font-size:clamp(24px,6vw,34px)}header p{margin:8px 0 0;color:var(--muted)}
+main{max-width:850px;margin:auto;padding:16px}.card{background:rgba(29,22,50,.96);border:1px solid var(--line);border-radius:18px;padding:17px;margin:14px 0;box-shadow:0 10px 30px #0002}
+h2{font-size:19px;margin:0 0 14px}label{display:block;color:var(--muted);font-size:13px;margin:12px 0 6px}
+input,button{font:inherit;border-radius:12px;padding:12px;border:1px solid var(--line);width:100%}input{background:#100b20;color:white;outline:none}button{cursor:pointer;border:0;background:var(--gold);color:#241700;font-weight:800;margin-top:10px}button.secondary{background:#33264f;color:white;border:1px solid #594778}button.green{background:var(--green);color:#062719}
+.row{display:flex;gap:10px;align-items:center}.row>*{flex:1}.balance{font-size:32px;color:var(--green);font-weight:900}.small{color:var(--muted);font-size:13px}.campaign{display:grid;grid-template-columns:minmax(100px,180px) 1fr;gap:14px;align-items:center}.campaign img{width:100%;height:auto;max-height:220px;object-fit:cover;border-radius:14px;background:#100b20;border:1px solid var(--line)}.campaign h3{margin:0 0 5px}.campaign p{margin:7px 0;color:var(--muted);font-size:13px;overflow-wrap:anywhere}
+.hidden{display:none!important}.status{padding:10px;border-radius:10px;background:#281f3d;color:var(--muted);margin-top:10px;overflow-wrap:anywhere}footer{text-align:center;color:var(--muted);padding:25px;font-size:12px}
+@media(max-width:520px){.campaign{grid-template-columns:1fr}.campaign img{max-width:100%;max-height:none}.row{flex-direction:column}.row>*{width:100%}}
+</style>
+</head>
+<body>
+<header><h1>COMPARTILHE E GANHE</h1><p>Divulgue campanhas e acompanhe seu saldo</p></header>
+<main>
+<section class="card" id="registerBox">
+<h2>👤 Entrar / Cadastrar</h2>
+<label>Seu nome</label><input id="name" maxlength="60" placeholder="Digite seu nome">
+<button id="registerBtn">ENTRAR</button>
+<div class="small">Seu cadastro fica salvo neste aparelho e no Firebase.</div>
+</section>
+<section class="card hidden" id="userBox">
+<div class="row"><div><div class="small">Olá, <b id="userName"></b></div><div class="small">SEU SALDO</div><div class="balance" id="balance">R$ 0,00</div></div><button class="secondary" id="logoutBtn">Sair</button></div>
+<div class="status" id="refBox">Seu link de indicação será exibido aqui.</div>
+<button id="copyRef" class="green">COPIAR MEU LINK DE INDICAÇÃO</button>
+</section>
+<section class="card hidden" id="campaignBox"><h2>📣 O que você quer divulgar?</h2><div id="campaigns"></div></section>
+<section class="card hidden" id="historyBox"><h2>📊 Meu histórico</h2><div id="history" class="small">Nenhuma atividade registrada.</div></section>
+</main><footer>Compartilhe com responsabilidade. Ganhos e saldo dependem de validação.</footer>
+<script src="https://www.gstatic.com/firebasejs/11.9.1/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/11.9.1/firebase-database-compat.js"></script>
+<script>
+const firebaseConfig = {
+  apiKey: "AIzaSyDGLpyhs5-gUSx8jfCqJ2bzB17Bi2WuwhU",
+  authDomain: "karllos-37f02.firebaseapp.com",
+  databaseURL: "https://karllos-37f02-default-rtdb.firebaseio.com",
+  projectId: "karllos-37f02",
+  storageBucket: "karllos-37f02.firebasestorage.app",
+  messagingSenderId: "452617141218",
+  appId: "1:452617141218:web:110f39cf9b204caeefd7bb"
+};
+let db=null,firebaseOK=false;
+try{firebase.initializeApp(firebaseConfig);db=firebase.database();firebaseOK=true}catch(e){console.warn("Firebase:",e)}
+const $=id=>document.getElementById(id);
+const money=n=>Number(n||0).toLocaleString('pt-BR',{style:'currency',currency:'BRL'});
+let user=null,balanceRef=null,campaignsRef=null,historyRef=null,campaignsCache={};
+const localKey='cg_user';
+const fallbackCampaigns={
+ multyplay:{
+  title:"MULTYPLAY",
+  image:"multplay-divulgacao.png",
+  link:"https://multyplay.netlify.app/",
+  description:"Conheça o MULTYPLAY e compartilhe o link com seus contatos.",
+  reward:0.10,
+  active:true
+ }
+};
+function makeId(name){let clean=name.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toUpperCase().replace(/[^A-Z0-9]/g,'').slice(0,12)||'USER';return clean+'-'+Math.random().toString(36).slice(2,7).toUpperCase()}
+function showUser(u){user=u;$('registerBox').classList.add('hidden');['userBox','campaignBox','historyBox'].forEach(id=>$(id).classList.remove('hidden'));$('userName').textContent=u.name;$('refBox').textContent=buildReferralUrl(user.id);$('balance').textContent=money(u.balance||0);renderCampaigns();listenUser()}
+function buildReferralUrl(id){return 'https://multyplay.netlify.app/?ref='+encodeURIComponent(id)}
+function listenUser(){
+ if(!firebaseOK||!user)return;
+ if(balanceRef)balanceRef.off();if(historyRef)historyRef.off();if(campaignsRef)campaignsRef.off();
+ balanceRef=db.ref('cg_users/'+user.id+'/balance');balanceRef.on('value',s=>{$('balance').textContent=money(s.val()||0)});
+ historyRef=db.ref('cg_users/'+user.id+'/history').limitToLast(20);historyRef.on('value',s=>{let v=s.val()||{};let arr=Object.values(v).reverse();$('history').innerHTML=arr.length?arr.map(x=>`${escapeHtml(x.date||'')} — ${escapeHtml(x.description||'Atividade')} — ${money(x.amount||0)}`).join('<br>'):'Nenhuma atividade registrada.'});
+ campaignsRef=db.ref('cg_campaigns');campaignsRef.on('value',s=>{let remote=s.val()||{};campaignsCache={...fallbackCampaigns,...remote};renderCampaigns()});
+}
+function renderCampaigns(){
+ let entries=Object.entries(campaignsCache).filter(([id,c])=>c&&c.active!==false);
+ if(!entries.length){$('campaigns').innerHTML='<p class="small">Nenhuma campanha publicada no momento.</p>';return}
+ $('campaigns').innerHTML=entries.map(([id,c])=>{
+  const image=safeUrl(c.image)||'multplay-divulgacao.png';
+  return `<article class="card campaign">
+   <img src="${image}" alt="${escapeHtml(c.title||'Divulgação')}" onerror="this.onerror=null;this.src='multplay-divulgacao.png'">
+   <div><h3>${escapeHtml(c.title||'Campanha')}</h3>
+   <p>${escapeHtml(c.description||'Compartilhe esta divulgação.')}</p>
+   <p>Recompensa configurada: <b>${money(c.reward||0)}</b></p>
+   <button onclick="downloadImage('${encodeURIComponent(id)}')">⬇ BAIXAR IMAGEM</button>
+   <button class="secondary" onclick="shareCampaign('${encodeURIComponent(id)}')">🔗 COPIAR LINK DA CAMPANHA</button>
+   <button class="green" onclick="nativeShare('${encodeURIComponent(id)}')">📲 COMPARTILHAR</button>
+   </div></article>`;
+ }).join('');
+}
+window.downloadImage=async encoded=>{
+ const c=campaignsCache[decodeURIComponent(encoded)];if(!c)return;
+ const image=safeUrl(c.image)||'multplay-divulgacao.png';
+ try{const response=await fetch(image);if(!response.ok)throw new Error('download');const blob=await response.blob();const objectUrl=URL.createObjectURL(blob);const a=document.createElement('a');a.href=objectUrl;a.download=(c.title||'divulgacao').replace(/[^a-zA-Z0-9_-]/g,'_')+'.png';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(objectUrl),1500)}
+ catch(e){const a=document.createElement('a');a.href=image;a.target='_blank';a.rel='noopener';a.click();alert('A imagem abriu em outra página. No celular, pressione a imagem e escolha “Baixar imagem”.')}
+};
+function campaignLink(c){let base=safeUrl(c.link)||'https://multyplay.netlify.app/';let u=new URL(base);u.searchParams.set('ref',user.id);return u.toString()}
+window.shareCampaign=async encoded=>{let c=campaignsCache[decodeURIComponent(encoded)];if(!c)return;let personalized=campaignLink(c);try{await navigator.clipboard.writeText(personalized);alert('Link personalizado copiado!')}catch(e){prompt('Copie seu link:',personalized)}};
+window.nativeShare=async encoded=>{let c=campaignsCache[decodeURIComponent(encoded)];if(!c)return;let url=campaignLink(c);if(navigator.share){try{await navigator.share({title:c.title||'Divulgação',text:c.description||'Confira esta campanha!',url})}catch(e){}}else{shareCampaign(encoded)}};
+$('registerBtn').onclick=async()=>{let name=$('name').value.trim();if(name.length<2)return alert('Digite seu nome.');let u=JSON.parse(localStorage.getItem(localKey)||'null');if(!u){u={id:makeId(name),name,balance:0,createdAt:new Date().toISOString()};localStorage.setItem(localKey,JSON.stringify(u));if(firebaseOK){try{await db.ref('cg_users/'+u.id).set({name:u.name,balance:0,createdAt:u.createdAt,referrer:new URLSearchParams(location.search).get('ref')||''})}catch(e){alert('Cadastro local criado, mas Firebase recusou: confira as regras do banco.')}}}showUser(u)};
+$('logoutBtn').onclick=()=>{localStorage.removeItem(localKey);location.reload()};
+$('copyRef').onclick=async()=>{let link=buildReferralUrl(user.id);try{await navigator.clipboard.writeText(link);alert('Seu link MULTYPLAY foi copiado!')}catch(e){prompt('Copie o link:',link)}};
+function safeUrl(v){try{let u=new URL(v,location.href);return ['https:','http:'].includes(u.protocol)?u.href:''}catch(e){return ''}}
+function escapeHtml(v){return String(v||'').replace(/[&<>"']/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]))}
+let saved=JSON.parse(localStorage.getItem(localKey)||'null');if(saved)showUser(saved);else{campaignsCache={...fallbackCampaigns};renderCampaigns()}
+if(firebaseOK){db.ref('cg_campaigns').once('value').then(s=>{campaignsCache={...fallbackCampaigns,...(s.val()||{})};renderCampaigns()}).catch(()=>{})}
+
+const parametros = new URLSearchParams(location.search);
+const indicador = parametros.get("ref");
+
+if (indicador) {
+  const db = firebase.database();
+
+  db.ref("cg_clicks/" + indicador).push({
+    campanha: "MULTYPLAY",
+    data: new Date().toISOString(),
+    timestamp: Date.now(),
+    pagina: location.href
+  });
+}
+
+</script>
+</body></html>
