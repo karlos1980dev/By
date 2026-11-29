@@ -1,0 +1,853 @@
+
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#17102d">
+<title>Admin - Compartilhe e Ganhe</title>
+
+<style>
+:root{
+  --bg:#100b20;
+  --panel:#1d1632;
+  --gold:#f5c451;
+  --green:#36d99a;
+  --red:#ff647c;
+  --text:#f8f5ff;
+  --muted:#b8aecf;
+  --line:#40345d;
+}
+
+*{box-sizing:border-box}
+
+body{
+  margin:0;
+  background:linear-gradient(145deg,#100b20,#17102d);
+  color:var(--text);
+  font:15px system-ui,sans-serif;
+  min-height:100vh;
+}
+
+header{
+  padding:20px 15px;
+  text-align:center;
+  background:#17102d;
+  border-bottom:1px solid var(--line);
+}
+
+header h1{
+  margin:0;
+  color:var(--gold);
+  font-size:25px;
+}
+
+header p{
+  color:var(--muted);
+  margin:7px 0 0;
+}
+
+main{
+  max-width:1100px;
+  margin:auto;
+  padding:15px;
+}
+
+section{
+  background:var(--panel);
+  border:1px solid var(--line);
+  border-radius:16px;
+  padding:16px;
+  margin:14px 0;
+}
+
+h2{
+  margin:0 0 15px;
+  font-size:19px;
+  color:var(--gold);
+}
+
+h3{
+  margin:0 0 10px;
+}
+
+input,textarea,button,select{
+  width:100%;
+  padding:12px;
+  border-radius:10px;
+  border:1px solid #594778;
+  margin:6px 0;
+  background:#100b20;
+  color:white;
+  font:inherit;
+}
+
+textarea{
+  min-height:90px;
+  resize:vertical;
+}
+
+button{
+  cursor:pointer;
+  background:var(--gold);
+  color:#241700;
+  border:0;
+  font-weight:800;
+}
+
+button.secondary{
+  background:#33264f;
+  color:white;
+  border:1px solid #594778;
+}
+
+button.green{
+  background:var(--green);
+  color:#062719;
+}
+
+button.red{
+  background:var(--red);
+  color:#30000a;
+}
+
+button:active{
+  transform:scale(.98);
+}
+
+.grid{
+  display:grid;
+  grid-template-columns:repeat(2,minmax(0,1fr));
+  gap:10px;
+}
+
+.stats{
+  display:grid;
+  grid-template-columns:repeat(4,minmax(0,1fr));
+  gap:10px;
+}
+
+.stat{
+  background:#100b20;
+  border:1px solid var(--line);
+  border-radius:13px;
+  padding:14px;
+}
+
+.stat span{
+  display:block;
+  color:var(--muted);
+  font-size:12px;
+}
+
+.stat strong{
+  display:block;
+  color:var(--green);
+  font-size:23px;
+  margin-top:7px;
+  overflow-wrap:anywhere;
+}
+
+.item{
+  border:1px solid var(--line);
+  padding:12px;
+  border-radius:12px;
+  margin:10px 0;
+  overflow-wrap:anywhere;
+}
+
+.item img{
+  max-width:100%;
+  max-height:130px;
+  object-fit:contain;
+  border-radius:10px;
+  display:block;
+  margin:8px 0;
+}
+
+.muted{
+  color:var(--muted);
+  font-size:13px;
+}
+
+.status{
+  padding:12px;
+  background:#100b20;
+  border:1px solid var(--line);
+  border-radius:10px;
+  margin:10px 0;
+  overflow-wrap:anywhere;
+}
+
+.tabs{
+  display:grid;
+  grid-template-columns:repeat(3,1fr);
+  gap:7px;
+  margin:15px 0;
+}
+
+.tabs button{
+  font-size:12px;
+  padding:10px 5px;
+}
+
+.tabs button.active{
+  background:var(--green);
+}
+
+.hidden{
+  display:none!important;
+}
+
+table{
+  width:100%;
+  border-collapse:collapse;
+  font-size:13px;
+}
+
+th,td{
+  padding:10px;
+  border-bottom:1px solid var(--line);
+  text-align:left;
+}
+
+.table-wrap{
+  overflow-x:auto;
+}
+
+.badge{
+  display:inline-block;
+  padding:5px 9px;
+  border-radius:20px;
+  background:#33264f;
+  font-size:11px;
+}
+
+.badge.green{
+  background:#164c38;
+  color:#8dffd0;
+}
+
+.badge.red{
+  background:#541d2b;
+  color:#ffb0bd;
+}
+
+footer{
+  text-align:center;
+  color:var(--muted);
+  padding:25px;
+  font-size:12px;
+}
+
+@media(max-width:650px){
+  .stats{
+    grid-template-columns:repeat(2,minmax(0,1fr));
+  }
+
+  .grid{
+    grid-template-columns:1fr;
+  }
+
+  .tabs{
+    grid-template-columns:repeat(2,1fr);
+  }
+}
+</style>
+</head>
+
+<body>
+
+<header>
+  <h1>PAINEL ADMINISTRATIVO</h1>
+  <p>Compartilhe e Ganhe</p>
+</header>
+
+<main>
+
+<!-- LOGIN -->
+<section id="login">
+  <h2>🔐 Acesso administrativo</h2>
+
+  <input
+    id="password"
+    type="password"
+    placeholder="Senha administrativa"
+  >
+
+  <button id="loginBtn">ENTRAR NO PAINEL</button>
+
+  <div class="status">
+    Este acesso é apenas uma proteção visual.
+    Configure regras seguras no Firebase para proteger os dados.
+  </div>
+</section>
+
+<div id="panel" class="hidden">
+
+<!-- RESUMO -->
+<section>
+  <h2>📊 Resumo geral</h2>
+
+  <div class="stats">
+    <div class="stat">
+      <span>Participantes</span>
+      <strong id="totalUsers">0</strong>
+    </div>
+
+    <div class="stat">
+      <span>Campanhas</span>
+      <strong id="totalCampaigns">0</strong>
+    </div>
+
+    <div class="stat">
+      <span>Cliques</span>
+      <strong id="totalClicks">0</strong>
+    </div>
+
+    <div class="stat">
+      <span>Saldo total</span>
+      <strong id="totalBalance">R$ 0,00</strong>
+    </div>
+  </div>
+</section>
+
+<!-- NAVEGAÇÃO -->
+<div class="tabs">
+  <button class="active" data-tab="campaignSection">CAMPANHAS</button>
+  <button data-tab="clickSection">CLIQUES</button>
+  <button data-tab="userSection">PARTICIPANTES</button>
+  <button data-tab="balanceSection">SALDOS</button>
+</div>
+
+<!-- CAMPANHAS -->
+<section id="campaignSection">
+  <h2>📣 Campanhas</h2>
+
+  <input id="cid" placeholder="ID: lotinha ou multyplay">
+
+  <input id="title" placeholder="Nome da campanha">
+
+  <input id="image" placeholder="URL pública da imagem">
+
+  <input id="link" placeholder="Link de divulgação">
+
+  <textarea id="description" placeholder="Descrição da campanha"></textarea>
+
+  <div class="grid">
+    <input id="reward" type="number" step="0.01" placeholder="Recompensa R$">
+
+    <select id="active">
+      <option value="true">Campanha ativa</option>
+      <option value="false">Campanha desativada</option>
+    </select>
+  </div>
+
+  <button id="saveCampaign">💾 SALVAR CAMPANHA</button>
+
+  <button class="secondary" id="clearCampaign">
+    LIMPAR FORMULÁRIO
+  </button>
+
+  <div id="campaignList"></div>
+</section>
+
+<!-- CLIQUES -->
+<section id="clickSection" class="hidden">
+  <h2>🖱️ Cliques de indicação</h2>
+
+  <input id="clickSearch" placeholder="Pesquisar participante ou campanha">
+
+  <div class="status">
+    Os cliques são registrados quando alguém abre o site
+    através de um link com o parâmetro ref.
+  </div>
+
+  <div id="clickList"></div>
+</section>
+
+<!-- PARTICIPANTES -->
+<section id="userSection" class="hidden">
+  <h2>👥 Participantes cadastrados</h2>
+
+  <input id="userSearch" placeholder="Pesquisar nome ou ID">
+
+  <button class="secondary" id="loadUsers">
+    ATUALIZAR PARTICIPANTES
+  </button>
+
+  <div id="users"></div>
+</section>
+
+<!-- SALDOS -->
+<section id="balanceSection" class="hidden">
+  <h2>💰 Editar saldo</h2>
+
+  <input id="uid" placeholder="ID do participante">
+
+  <div class="status">
+    Saldo atual:
+    <strong id="currentBalance">R$ 0,00</strong>
+  </div>
+
+  <input
+    id="amount"
+    type="number"
+    min="0"
+    step="0.01"
+    placeholder="Novo saldo em reais"
+  >
+
+  <input id="reason" placeholder="Motivo do ajuste">
+
+  <button class="green" id="setBalance">
+    ATUALIZAR SALDO
+  </button>
+
+  <div class="status">
+    O saldo será definido pelo valor informado.
+    O histórico registrará a diferença do ajuste.
+  </div>
+</section>
+
+</div>
+</main>
+
+<footer>
+  Compartilhe e Ganhe • Administração
+</footer>
+
+<script src="https://www.gstatic.com/firebasejs/11.9.1/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/11.9.1/firebase-database-compat.js"></script>
+
+<script>
+const firebaseConfig = {
+  apiKey: "AIzaSyDGLpyhs5-gUSx8jfCqJ2bzB17Bi2WuwhU",
+  authDomain: "karllos-37f02.firebaseapp.com",
+  databaseURL: "https://karllos-37f02-default-rtdb.firebaseio.com",
+  projectId: "karllos-37f02",
+  storageBucket: "karllos-37f02.firebasestorage.app",
+  messagingSenderId: "452617141218",
+  appId: "1:452617141218:web:110f39cf9b204caeefd7bb"
+};
+
+/* ALTERE A SENHA */
+const ADMIN_PASSWORD = "12345";
+
+firebase.initializeApp(firebaseConfig);
+const db = firebase.database();
+
+const $ = id => document.getElementById(id);
+
+const money = n =>
+  Number(n || 0).toLocaleString("pt-BR", {
+    style: "currency",
+    currency: "BRL"
+  });
+
+let usersCache = {};
+let campaignsCache = {};
+let clicksCache = {};
+
+let usersListener = null;
+let campaignsListener = null;
+let clicksListener = null;
+
+let selectedUserId = "";
+
+function esc(value){
+  return String(value ?? "").replace(/[&<>"']/g, m => ({
+    "&":"&amp;",
+    "<":"&lt;",
+    ">":"&gt;",
+    '"':"&quot;",
+    "'":"&#39;"
+  }[m]));
+}
+
+/* LOGIN */
+$("loginBtn").onclick = () => {
+  if($("password").value !== ADMIN_PASSWORD){
+    alert("Senha incorreta.");
+    return;
+  }
+
+  $("login").classList.add("hidden");
+  $("panel").classList.remove("hidden");
+
+  startPanel();
+};
+
+/* ENTER NO LOGIN */
+$("password").addEventListener("keydown", e => {
+  if(e.key === "Enter"){
+    $("loginBtn").click();
+  }
+});
+
+/* ABAS */
+document.querySelectorAll("[data-tab]").forEach(button => {
+  button.onclick = () => {
+    document.querySelectorAll("[data-tab]").forEach(b =>
+      b.classList.remove("active")
+    );
+
+    button.classList.add("active");
+
+    [
+      "campaignSection",
+      "clickSection",
+      "userSection",
+      "balanceSection"
+    ].forEach(id => $(id).classList.add("hidden"));
+
+    $(button.dataset.tab).classList.remove("hidden");
+  };
+});
+
+/* INICIAR PAINEL */
+function startPanel(){
+  listenCampaigns();
+  listenUsers();
+  listenClicks();
+}
+
+/* CAMPANHAS */
+function listenCampaigns(){
+  if(campaignsListener) campaignsListener.off();
+
+  campaignsListener = db.ref("cg_campaigns");
+
+  campaignsListener.on("value", snapshot => {
+    campaignsCache = snapshot.val() || {};
+    renderCampaigns();
+    updateStats();
+  });
+}
+
+function renderCampaigns(){
+  const entries = Object.entries(campaignsCache);
+
+  $("campaignList").innerHTML = entries.map(([id,c]) => `
+    <div class="item">
+      <b>${esc(c.title || id)}</b>
+
+      <div class="muted">ID: ${esc(id)}</div>
+
+      <img
+        src="${esc(c.image || "")}"
+        onerror="this.style.display='none'"
+        alt="Imagem da campanha"
+      >
+
+      <div class="muted">
+        Recompensa: ${money(c.reward || 0)}
+      </div>
+
+      <div class="muted">
+        Status:
+        ${c.active !== false ? "Ativa" : "Desativada"}
+      </div>
+
+      <button data-edit-campaign="${esc(id)}">
+        EDITAR
+      </button>
+
+      <button class="secondary" data-toggle-campaign="${esc(id)}">
+        ${c.active !== false ? "DESATIVAR" : "ATIVAR"}
+      </button>
+    </div>
+  `).join("") || "Nenhuma campanha cadastrada.";
+}
+
+/* EDITAR CAMPANHA */
+$("campaignList").addEventListener("click", async e => {
+  const editId = e.target.dataset.editCampaign;
+  const toggleId = e.target.dataset.toggleCampaign;
+
+  if(editId){
+    const c = campaignsCache[editId] || {};
+
+    $("cid").value = editId;
+    $("title").value = c.title || "";
+    $("image").value = c.image || "";
+    $("link").value = c.link || "";
+    $("description").value = c.description || "";
+    $("reward").value = c.reward || 0;
+    $("active").value = String(c.active !== false);
+
+    window.scrollTo({top:0,behavior:"smooth"});
+  }
+
+  if(toggleId){
+    const c = campaignsCache[toggleId] || {};
+
+    try{
+      await db.ref("cg_campaigns/" + toggleId + "/active")
+        .set(c.active === false);
+
+      alert("Status da campanha atualizado.");
+    }catch(error){
+      alert("Erro: " + error.message);
+    }
+  }
+});
+
+/* SALVAR CAMPANHA */
+$("saveCampaign").onclick = async () => {
+  const id = $("cid").value.trim()
+    .toLowerCase()
+    .replace(/[^a-z0-9_-]/g,"");
+
+  if(!id){
+    alert("Informe o ID da campanha.");
+    return;
+  }
+
+  const data = {
+    title: $("title").value.trim(),
+    image: $("image").value.trim(),
+    link: $("link").value.trim(),
+    description: $("description").value.trim(),
+    reward: Number($("reward").value || 0),
+    active: $("active").value === "true",
+    updatedAt: new Date().toISOString()
+  };
+
+  if(!data.title || !data.link){
+    alert("Informe o nome e o link da campanha.");
+    return;
+  }
+
+  try{
+    await db.ref("cg_campaigns/" + id).set(data);
+    alert("Campanha salva com sucesso.");
+  }catch(error){
+    alert("Erro ao salvar: " + error.message);
+  }
+};
+
+$("clearCampaign").onclick = () => {
+  ["cid","title","image","link","description","reward"]
+    .forEach(id => $(id).value = "");
+
+  $("active").value = "true";
+};
+
+/* PARTICIPANTES */
+function listenUsers(){
+  if(usersListener) usersListener.off();
+
+  usersListener = db.ref("cg_users");
+
+  usersListener.on("value", snapshot => {
+    usersCache = snapshot.val() || {};
+    renderUsers();
+    updateStats();
+  });
+}
+
+$("loadUsers").onclick = renderUsers;
+
+$("userSearch").oninput = renderUsers;
+
+function renderUsers(){
+  const search = $("userSearch").value.toLowerCase();
+
+  const entries = Object.entries(usersCache).filter(([id,u]) =>
+    String(id).toLowerCase().includes(search) ||
+    String(u.name || "").toLowerCase().includes(search)
+  );
+
+  $("users").innerHTML = entries.map(([id,u]) => `
+    <div class="item">
+      <b>${esc(u.name || "Sem nome")}</b>
+
+      <div class="muted">ID: ${esc(id)}</div>
+
+      <div>
+        Saldo:
+        <strong>${money(u.balance || 0)}</strong>
+      </div>
+
+      <div class="muted">
+        Cadastro: ${esc(u.createdAt || "Não informado")}
+      </div>
+
+      <button data-select-user="${esc(id)}">
+        EDITAR SALDO
+      </button>
+
+      <button class="secondary" data-copy-user="${esc(id)}">
+        COPIAR LINK DE INDICAÇÃO
+      </button>
+    </div>
+  `).join("") || "Nenhum participante encontrado.";
+}
+
+$("users").addEventListener("click", async e => {
+  const id = e.target.dataset.selectUser;
+  const copyId = e.target.dataset.copyUser;
+
+  if(id){
+    selectedUserId = id;
+    $("uid").value = id;
+    $("amount").value = Number(usersCache[id]?.balance || 0);
+    $("currentBalance").textContent = money(usersCache[id]?.balance || 0);
+
+    document.querySelector('[data-tab="balanceSection"]').click();
+  }
+
+  if(copyId){
+    const link = "https://multyplay.netlify.app/?ref=" +
+      encodeURIComponent(copyId);
+
+    try{
+      await navigator.clipboard.writeText(link);
+      alert("Link copiado:\n" + link);
+    }catch{
+      prompt("Copie o link:",link);
+    }
+  }
+});
+
+/* CLIQUES */
+function listenClicks(){
+  if(clicksListener) clicksListener.off();
+
+  clicksListener = db.ref("cg_clicks");
+
+  clicksListener.on("value", snapshot => {
+    clicksCache = snapshot.val() || {};
+    renderClicks();
+    updateStats();
+  });
+}
+
+$("clickSearch").oninput = renderClicks;
+
+function renderClicks(){
+  const search = $("clickSearch").value.toLowerCase();
+
+  let total = 0;
+  const rows = [];
+
+  Object.entries(clicksCache).forEach(([refId,records]) => {
+    const user = usersCache[refId] || {};
+
+    Object.entries(records || {}).forEach(([clickId,click]) => {
+      total++;
+
+      const campaign = click.campanha || "Não informada";
+      const name = user.name || "Participante";
+
+      const text = (
+        refId + " " + name + " " + campaign
+      ).toLowerCase();
+
+      if(search && !text.includes(search)) return;
+
+      rows.push({
+        refId,
+        name,
+        campaign,
+        date: click.data || "",
+        timestamp: click.timestamp || 0
+      });
+    });
+  });
+
+  rows.sort((a,b) => b.timestamp - a.timestamp);
+
+  $("clickList").innerHTML = `
+    <div class="status">
+      Total registrado: <b>${total}</b>
+    </div>
+
+    ${rows.slice(0,300).map(c => `
+      <div class="item">
+        <b>${esc(c.name)}</b>
+        <div class="muted">ID: ${esc(c.refId)}</div>
+        <div>Campanha: ${esc(c.campaign)}</div>
+        <div class="muted">${esc(c.date)}</div>
+      </div>
+    `).join("") || "Nenhum clique encontrado."}
+  `;
+}
+
+/* INDICADORES */
+function updateStats(){
+  const userEntries = Object.values(usersCache);
+
+  $("totalUsers").textContent = userEntries.length;
+
+  $("totalCampaigns").textContent =
+    Object.keys(campaignsCache).length;
+
+  let totalBalance = 0;
+
+  userEntries.forEach(u => {
+    totalBalance += Number(u.balance || 0);
+  });
+
+  $("totalBalance").textContent = money(totalBalance);
+
+  let totalClicks = 0;
+
+  Object.values(clicksCache).forEach(records => {
+    totalClicks += Object.keys(records || {}).length;
+  });
+
+  $("totalClicks").textContent = totalClicks;
+}
+
+/* SALDO */
+$("uid").oninput = () => {
+  const id = $("uid").value.trim();
+  const user = usersCache[id];
+
+  $("currentBalance").textContent =
+    money(user ? user.balance : 0);
+};
+
+$("setBalance").onclick = async () => {
+  const id = $("uid").value.trim();
+  const newBalance = Number($("amount").value);
+  const reason = $("reason").value.trim() || "Ajuste administrativo";
+
+  if(!id){
+    alert("Informe o ID do participante.");
+    return;
+  }
+
+  if(!Number.isFinite(newBalance) || newBalance < 0){
+    alert("Informe um saldo válido.");
+    return;
+  }
+
+  const oldBalance = Number(usersCache[id]?.balance || 0);
+  const difference = newBalance - oldBalance;
+
+  try{
+    await db.ref("cg_users/" + id + "/balance").set(newBalance);
+
+    await db.ref("cg_users/" + id + "/history").push({
+      description: reason,
+      amount: difference,
+      saldoAnterior: oldBalance,
+      novoSaldo: newBalance,
+      date: new Date().toLocaleString("pt-BR"),
+      admin: true
+    });
+
+    $("currentBalance").textContent = money(newBalance);
+
+    alert("Saldo atualizado com sucesso.");
+  }catch(error){
+    alert("Erro ao atualizar saldo: " + error.message);
+  }
+};
+</script>
+
+</body>
+</html>
