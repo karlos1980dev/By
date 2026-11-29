@@ -105,19 +105,45 @@ function escapeHtml(v){return String(v||'').replace(/[&<>"']/g,m=>({'&':'&amp;',
 let saved=JSON.parse(localStorage.getItem(localKey)||'null');if(saved)showUser(saved);else{campaignsCache={...fallbackCampaigns};renderCampaigns()}
 if(firebaseOK){db.ref('cg_campaigns').once('value').then(s=>{campaignsCache={...fallbackCampaigns,...(s.val()||{})};renderCampaigns()}).catch(()=>{})}
 
-const parametros = new URLSearchParams(location.search);
-const indicador = parametros.get("ref");
+(function () {
+  const params = new URLSearchParams(window.location.search);
+  const ref = params.get("ref");
 
-if (indicador) {
+  if (!ref) {
+    console.log("Acesso sem código de indicação.");
+    return;
+  }
+
+  // Aceita códigos como CARLOS-829T4
+  if (!/^[a-zA-Z0-9_-]{1,50}$/.test(ref)) {
+    console.warn("Código de indicação inválido.");
+    return;
+  }
+
+  if (!window.firebase || !firebase.apps.length) {
+    console.error("Firebase não está inicializado.");
+    return;
+  }
+
   const db = firebase.database();
 
-  db.ref("cg_clicks/" + indicador).push({
+  const registro = {
     campanha: "MULTYPLAY",
+    ref: ref,
     data: new Date().toISOString(),
     timestamp: Date.now(),
-    pagina: location.href
-  });
-}
+    pagina: window.location.href
+  };
+
+  db.ref("cg_clicks/" + ref)
+    .push(registro)
+    .then(function () {
+      console.log("Clique registrado:", ref);
+    })
+    .catch(function (erro) {
+      console.error("Erro ao registrar clique:", erro);
+    });
+})();
 
 </script>
 </body></html>
