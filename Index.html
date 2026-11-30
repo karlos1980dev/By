@@ -194,11 +194,267 @@ body{
     font-size:22px;
   }
 }
+/* MENU HAMBÚRGUER */
+.menu-hamburguer{
+  position:relative;
+  display:flex;
+  justify-content:flex-end;
+  margin-bottom:10px;
+}
+
+.btn-hamburguer{
+  width:48px;
+  height:45px;
+  border:1px solid #f5c451;
+  border-radius:12px;
+  background:#172238;
+  color:#f5c451;
+  font-size:27px;
+  font-weight:bold;
+  cursor:pointer;
+}
+
+.menu-contatos{
+  display:none;
+  position:absolute;
+  top:52px;
+  right:0;
+  width:230px;
+  padding:12px;
+  background:#101a2c;
+  border:1px solid #f5c451;
+  border-radius:15px;
+  z-index:9999;
+  box-shadow:0 8px 25px #0009;
+}
+
+.menu-contatos.aberto{
+  display:block;
+}
+
+.menu-contatos a{
+  display:flex;
+  align-items:center;
+  gap:10px;
+  padding:12px;
+  margin-bottom:7px;
+  border:1px solid #34445f;
+  border-radius:9px;
+  background:#1b2940;
+  color:white;
+  text-decoration:none;
+  font-size:12px;
+  font-weight:bold;
+}
+
+.menu-contatos a:last-child{
+  margin-bottom:0;
+}
+
+.menu-contatos a:active{
+  transform:scale(.97);
+}
+
+.menu-contatos .titulo-contatos{
+  color:#f5c451;
+  text-align:center;
+  font-weight:900;
+  padding:8px;
+  border-bottom:1px solid #34445f;
+  margin-bottom:10px;
+}
+
 </style>
 </head>
 
 <body>
+    
+<style>
+.modal-numero-overlay{
+  position:fixed;
+  inset:0;
+  z-index:99999;
+  background:#000d;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  padding:18px;
+}
 
+.modal-numero{
+  width:100%;
+  max-width:360px;
+  background:linear-gradient(145deg,#17243b,#0b1220);
+  border:1px solid #f5c451;
+  border-radius:20px;
+  padding:24px 18px;
+  text-align:center;
+  box-shadow:0 15px 50px #000;
+  animation:entradaModal .35s ease;
+}
+
+@keyframes entradaModal{
+  from{transform:scale(.85);opacity:0}
+  to{transform:scale(1);opacity:1}
+}
+
+.modal-numero .icone-modal{
+  font-size:48px;
+  margin-bottom:10px;
+}
+
+.modal-numero h2{
+  color:#f5c451;
+  font-size:22px;
+  margin:8px 0;
+  font-weight:900;
+}
+
+.modal-numero p{
+  color:#c2ccdc;
+  font-size:13px;
+  line-height:1.6;
+  margin:12px 0 18px;
+}
+
+.btn-telegram-modal{
+  display:block;
+  padding:15px;
+  background:#229ed9;
+  color:white;
+  border-radius:12px;
+  font-size:14px;
+  font-weight:900;
+  text-decoration:none;
+  margin-bottom:10px;
+}
+
+.btn-copiar-modal{
+  width:100%;
+  padding:13px;
+  background:#263650;
+  border:1px solid #536681;
+  color:white;
+  border-radius:12px;
+  font-weight:900;
+  margin-bottom:10px;
+}
+
+.btn-fechar-modal{
+  background:none;
+  border:0;
+  color:#8995aa;
+  padding:10px;
+  font-size:12px;
+  cursor:pointer;
+}
+</style>
+
+<div class="modal-numero-overlay" id="modalNumero">
+
+  <div class="modal-numero">
+
+    <div class="icone-modal">📢</div>
+
+    <h2>NÚMERO MUDOU!</h2>
+
+    <p>
+      Nosso atendimento mudou de endereço.
+      <br><br>
+     <b> PARA ENVIAR O CODIGO DA SUA APOSTA</b> <b>ACESSE PELO BOTAO</b>,
+      entre no nosso canal de atendimento pelo Telegram.
+    </p>
+
+    <a class="btn-telegram-modal"
+       href="https://achouganhou.netlify.app/chat.html"
+       target="_blank"
+       rel="noopener">
+      ✈️ ACESSE O SITE 
+    </a>
+
+    
+
+    <button class="btn-fechar-modal"
+      onclick="fecharModalNumero()">
+      FECHAR AVISO
+    </button>
+
+  </div>
+</div>
+
+<script>
+function copiarTelegram(){
+
+  const link = "https://t.me/Savantynew";
+
+  if(navigator.clipboard && window.isSecureContext){
+
+    navigator.clipboard.writeText(link).then(()=>{
+      alert("Link do Telegram copiado!");
+    }).catch(()=>{
+      prompt("Copie o link:",link);
+    });
+
+  }else{
+
+    prompt("Copie o link:",link);
+
+  }
+}
+
+function fecharModalNumero(){
+
+  document.getElementById("modalNumero").style.display="none";
+
+}
+</script>
+
+<!-- MENU HAMBÚRGUER -->
+<div class="menu-hamburguer">
+
+  <button class="btn-hamburguer"
+          onclick="abrirMenuContatos()">
+    ☰
+  </button>
+
+  <div class="menu-contatos" id="menuContatos">
+
+    <div class="titulo-contatos">
+      📞 CONTATOS MULTYPLAY
+    </div>
+
+    <!-- 5 CONTATOS -->
+    <a href="tel:71992290058">
+      👤 CONTATO PRA LIGAR
+    </a>
+
+
+    <!-- 3 WHATSAPP -->
+    <a href="https://wa.me/55719983579955"
+       target="_blank">
+      🟢 WHATSAPP 01
+    </a>
+
+    <a href="https://wa.me/5571991585904"
+       target="_blank">
+      🟢 WHATSAPP 02
+    </a>
+
+
+    <!-- TELEGRAM -->
+    <a href="http://t.me/Savantynew"
+       target="_blank">
+      ✈️ TELEGRAM
+    </a>
+
+    <!-- SITE -->
+    <a href="https://achouganhou.netlify.app/chat.html"
+       target="_blank">
+      🌐 SITE MULTYPLAY
+    </a>
+
+  </div>
+</div>
 <div class="menu-multijogo">
 
   <div class="titulo-menu">🎮 MULTIJOGO</div>
@@ -571,7 +827,68 @@ onValue(
 
 );
 
-</script>
+window.abrirMenuContatos = function(){
 
+  const menu = document.getElementById("menuContatos");
+
+  if(menu){
+    menu.classList.toggle("aberto");
+  }
+
+};
+
+// Fechar ao clicar fora
+document.addEventListener("click", function(event){
+
+  const menu = document.getElementById("menuContatos");
+  const botao = document.querySelector(".btn-hamburguer");
+
+  if(!menu || !botao) return;
+
+  if(
+    !menu.contains(event.target) &&
+    !botao.contains(event.target)
+  ){
+    menu.classList.remove("aberto");
+  }
+
+});
+
+document.querySelectorAll("[data-jogo]").forEach(botao => {
+
+  botao.addEventListener("click", function(event){
+
+    // Se estiver bloqueado, mantém o bloqueio do Firebase
+    if(
+      !window.verificacaoConcluida ||
+      botao.dataset.bloqueado === "true"
+    ){
+      return;
+    }
+
+    event.preventDefault();
+
+    const modal = document.getElementById("modalNumero");
+
+    if(modal){
+      modal.style.display = "flex";
+
+      // Guarda o endereço do jogo
+      window.linkJogoSelecionado = botao.href;
+    }
+
+  });
+
+});
+
+function acessarTelegram(){
+  window.open("https://t.me/Savantynew","_blank");
+}
+
+function fecharModalNumero(){
+  const modal = document.getElementById("modalNumero");
+  if(modal) modal.style.display = "none";
+}
+</script>
 </body>
 </html>
