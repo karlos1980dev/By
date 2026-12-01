@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="pt-BR">
 <head>
@@ -275,7 +274,7 @@ body{
   inset:0;
   z-index:99999;
   background:#000d;
-  display:flex;
+  display:none;
   align-items:center;
   justify-content:center;
   padding:18px;
@@ -348,6 +347,25 @@ body{
   font-size:12px;
   cursor:pointer;
 }
+@keyframes piscarMenuMultijogo{
+
+  0%,100%{
+    opacity:1;
+    box-shadow:0 0 5px #f5c451;
+    transform:scale(1);
+  }
+
+  50%{
+    opacity:.45;
+    box-shadow:0 0 18px #f5c451;
+    transform:scale(1.06);
+  }
+
+}
+
+.btn-hamburguer{
+  animation:piscarMenuMultijogo 1s infinite;
+}
 </style>
 
 <div class="modal-numero-overlay" id="modalNumero">
@@ -361,12 +379,12 @@ body{
     <p>
       Nosso atendimento mudou de endereço.
       <br><br>
-     <b> PARA ENVIAR O CODIGO DA SUA APOSTA</b> <b>ACESSE PELO BOTAO</b>,
-      entre no nosso canal de atendimento.
+     <b> PARA ENVIAR O CODIGO DA SUA APOSTA</b> <b>CONTATO PELO BOTAO</b></br>,
+      entre no nosso canal de atendimento pelo</br>👇👇👇👇👇👇👇
     </p>
 
     <a class="btn-telegram-modal"
-       href="https://multyplay.netlify.app/chatonline"
+       href="https://achouganhou.netlify.app/chat.html"
        target="_blank"
        rel="noopener">
       ✈️ ACESSE O SITE 
@@ -382,32 +400,7 @@ body{
   </div>
 </div>
 
-<script>
-function copiarTelegram(){
 
-  const link = "https://t.me/Savantynew";
-
-  if(navigator.clipboard && window.isSecureContext){
-
-    navigator.clipboard.writeText(link).then(()=>{
-      alert("Link do Telegram copiado!");
-    }).catch(()=>{
-      prompt("Copie o link:",link);
-    });
-
-  }else{
-
-    prompt("Copie o link:",link);
-
-  }
-}
-
-function fecharModalNumero(){
-
-  document.getElementById("modalNumero").style.display="none";
-
-}
-</script>
 
 <!-- MENU HAMBÚRGUER -->
 <div class="menu-hamburguer">
@@ -637,7 +630,7 @@ function fecharModalNumero(){
 
       <a data-jogo="internetilimitada"
          class="card-novo"
-         href="https://internet-new-ilimitada.netlify.app/iptv"
+         href="https://mjonline.netlify.app/internet"
          target="_blank" rel="noopener">
         <span class="icone">🌐</span>
         INTERNET ILIMITADA
@@ -654,7 +647,15 @@ function fecharModalNumero(){
         <span class="descricao">Entretenimento online</span>
         <span class="aviso-bloqueio">🔒 BLOQUEADO</span>
       </a>
-      
+      <a data-jogo="filmes"
+         class="card-novo"
+         href="https://mjonline.netlify.app/memoria"
+         target="_blank" rel="noopener">
+        <span class="icone">🎮</span>
+        PASSATEMPO GRÁTIS
+        <span class="descricao">Entretenimento online</span>
+        <span class="aviso-bloqueio">🔒 BLOQUEADO</span>
+      </a>
       
     </div>
   </section>
@@ -830,13 +831,26 @@ onValue(
 window.abrirMenuContatos = function(){
 
   const menu = document.getElementById("menuContatos");
+  const botao = document.querySelector(".btn-hamburguer");
 
-  if(menu){
+  if(menu && botao){
+
     menu.classList.toggle("aberto");
+
+    if(menu.classList.contains("aberto")){
+
+      botao.style.animation = "none";
+
+    }else{
+
+      botao.style.animation =
+        "piscarMenuMultijogo 1s infinite";
+
+    }
+
   }
 
 };
-
 // Fechar ao clicar fora
 document.addEventListener("click", function(event){
 
@@ -885,10 +899,40 @@ function acessarTelegram(){
   window.open("https://t.me/Savantynew","_blank");
 }
 
-function fecharModalNumero(){
+window.fecharModalNumero = function(){
+
   const modal = document.getElementById("modalNumero");
-  if(modal) modal.style.display = "none";
-}
+
+  if(modal){
+    modal.style.display = "none";
+  }
+
+  localStorage.setItem(
+    "avisoNumeroMultijogoV1",
+    "exibido"
+  );
+
+};
+// MOSTRAR AVISO APENAS UMA VEZ
+document.addEventListener("DOMContentLoaded", function(){
+
+  const avisoExibido = localStorage.getItem(
+    "avisoNumeroMultijogoV1"
+  );
+
+  const modal = document.getElementById("modalNumero");
+
+  if(modal && !avisoExibido){
+
+    modal.style.display = "flex";
+
+  }else if(modal){
+
+    modal.style.display = "none";
+
+  }
+
+});
 </script>
 </body>
 </html>
