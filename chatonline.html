@@ -32,6 +32,18 @@ input,textarea{background:#0a1322;color:white;border:1px solid #29435f;border-ra
 #callModal .modalcard{text-align:center}.videos{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:12px 0}.videos video{width:100%;background:#000;border-radius:10px;max-height:220px;min-height:110px;object-fit:cover}
 .status{font-size:12px;color:var(--green)}.hidden{display:none!important}
 @media(max-width:700px){.app{display:flex;flex-direction:column;height:calc(100dvh - 58px);padding:8px;gap:8px}.sidebar{height:34%;min-height:160px}.chatbox{flex:1}.chathead{padding:9px}.msg{max-width:90%}.sidebar-actions{padding:7px}#lista{max-height:130px}.profile{padding:8px 12px}.tabs{padding:6px}}
+.composer{
+  padding: 10px 10px 65px !important;
+  position: relative;
+  z-index: 10;
+  align-items: flex-start;
+}
+
+@media(max-width:700px){
+  .composer{
+    padding-bottom: 75px !important;
+  }
+}
 </style>
 </head>
 <body>
