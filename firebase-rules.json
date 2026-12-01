@@ -1,0 +1,8 @@
+{
+  "rules": {
+    "chatNew": {
+      ".read": true,
+      ".write": true
+    }
+  }
+}
