@@ -1,0 +1,633 @@
+
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#090d18">
+
+<title>Caça-Palavras</title>
+
+<style>
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+body {
+  font-family: Arial, sans-serif;
+  background: #090d18;
+  color: #fff;
+  min-height: 100vh;
+  padding: 15px;
+}
+
+.container {
+  max-width: 500px;
+  margin: auto;
+}
+
+.topo {
+  text-align: center;
+  margin: 15px 0 20px;
+}
+
+.logo {
+  font-size: 34px;
+  margin-bottom: 8px;
+}
+
+.topo h1 {
+  color: #f5c451;
+  font-size: 27px;
+}
+
+.topo p {
+  color: #aab3c5;
+  margin-top: 8px;
+  font-size: 14px;
+}
+
+.painel {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+  margin-bottom: 15px;
+}
+
+.info {
+  background: #151d2e;
+  border: 1px solid #29354c;
+  border-radius: 12px;
+  padding: 12px 5px;
+  text-align: center;
+}
+
+.info small {
+  display: block;
+  color: #aab3c5;
+  font-size: 11px;
+  margin-bottom: 5px;
+}
+
+.info strong {
+  color: #f5c451;
+  font-size: 20px;
+}
+
+.card {
+  background: #111827;
+  border: 1px solid #263249;
+  border-radius: 18px;
+  padding: 14px;
+  box-shadow: 0 10px 30px #0004;
+}
+
+.grade {
+  display: grid;
+  grid-template-columns: repeat(10, 1fr);
+  gap: 4px;
+  width: 100%;
+  margin: auto;
+}
+
+.letra {
+  aspect-ratio: 1;
+  border-radius: 7px;
+  border: 1px solid #29354c;
+  background: #1b2639;
+  color: #fff;
+  font-size: clamp(12px, 3.5vw, 18px);
+  font-weight: bold;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  user-select: none;
+  transition: .15s;
+}
+
+.letra.selecionada {
+  background: #f5c451;
+  color: #111827;
+  border-color: #ffe08a;
+  transform: scale(1.05);
+}
+
+.letra.encontrada {
+  background: #20c997;
+  color: #062c20;
+  border-color: #20c997;
+}
+
+.letra:active {
+  transform: scale(.92);
+}
+
+.instrucao {
+  text-align: center;
+  color: #aab3c5;
+  font-size: 13px;
+  margin: 14px 0;
+}
+
+.lista-titulo {
+  margin: 20px 0 10px;
+  color: #f5c451;
+  font-size: 16px;
+}
+
+.palavras {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.palavra {
+  background: #1b2639;
+  border: 1px solid #34435d;
+  border-radius: 20px;
+  padding: 9px 12px;
+  font-size: 13px;
+  color: #fff;
+}
+
+.palavra.ok {
+  background: #123d31;
+  border-color: #20c997;
+  color: #20c997;
+  text-decoration: line-through;
+}
+
+.botoes {
+  display: flex;
+  gap: 10px;
+  margin-top: 18px;
+}
+
+button {
+  flex: 1;
+  border: none;
+  border-radius: 12px;
+  padding: 14px;
+  font-size: 14px;
+  font-weight: bold;
+  cursor: pointer;
+}
+
+.btn-novo {
+  background: #f5c451;
+  color: #111827;
+}
+
+.btn-limpar {
+  background: #263249;
+  color: #fff;
+}
+
+.mensagem {
+  text-align: center;
+  margin-top: 15px;
+  font-size: 14px;
+  color: #20c997;
+  min-height: 20px;
+}
+
+@media (max-width: 360px) {
+  .grade {
+    gap: 3px;
+  }
+
+  .letra {
+    border-radius: 5px;
+  }
+
+  .card {
+    padding: 10px;
+  }
+}
+</style>
+</head>
+
+<body>
+
+<div class="container">
+
+  <header class="topo">
+    <div class="logo">🔎</div>
+    <h1>CAÇA-PALAVRAS</h1>
+    <p>Encontre todas as palavras escondidas!</p>
+  </header>
+
+  <div class="painel">
+    <div class="info">
+      <small>PONTOS</small>
+      <strong id="pontos">0</strong>
+    </div>
+
+    <div class="info">
+      <small>ENCONTRADAS</small>
+      <strong id="progresso">0/8</strong>
+    </div>
+
+    <div class="info">
+      <small>TEMPO</small>
+      <strong id="tempo">00:00</strong>
+    </div>
+  </div>
+
+  <div class="card">
+
+    <div id="grade" class="grade"></div>
+
+    <p class="instrucao">
+      Toque na primeira letra e depois na última letra da palavra.
+    </p>
+
+    <h3 class="lista-titulo">📚 Palavras para encontrar</h3>
+
+    <div id="palavras" class="palavras"></div>
+
+    <div class="botoes">
+      <button class="btn-novo" onclick="novoJogo()">
+        🔄 NOVO JOGO
+      </button>
+
+      <button class="btn-limpar" onclick="limparSelecao()">
+        LIMPAR
+      </button>
+    </div>
+
+    <div id="mensagem" class="mensagem"></div>
+
+  </div>
+</div>
+
+<script>
+
+const TAM = 10;
+
+const palavrasBase = [
+  "BRASIL",
+  "FUTEBOL",
+  "AMOR",
+  "SORTE",
+  "JOGO",
+  "PIX",
+  "GOL",
+  "TIME"
+];
+
+let matriz = [];
+let encontradas = [];
+let selecao = [];
+let pontos = 0;
+let segundos = 0;
+let intervalo = null;
+
+const gradeEl = document.getElementById("grade");
+const palavrasEl = document.getElementById("palavras");
+
+function criarMatriz() {
+  matriz = Array.from(
+    { length: TAM },
+    () => Array(TAM).fill("")
+  );
+}
+
+function colocarPalavra(palavra) {
+  const direcoes = [
+    [0, 1],
+    [1, 0],
+    [1, 1],
+    [-1, 1]
+  ];
+
+  for (let tentativa = 0; tentativa < 2000; tentativa++) {
+    const [dx, dy] =
+      direcoes[Math.floor(Math.random() * direcoes.length)];
+
+    const x = Math.floor(Math.random() * TAM);
+    const y = Math.floor(Math.random() * TAM);
+
+    const finalX = x + dx * (palavra.length - 1);
+    const finalY = y + dy * (palavra.length - 1);
+
+    if (
+      finalX < 0 || finalX >= TAM ||
+      finalY < 0 || finalY >= TAM
+    ) {
+      continue;
+    }
+
+    let valido = true;
+
+    for (let i = 0; i < palavra.length; i++) {
+      const px = x + dx * i;
+      const py = y + dy * i;
+
+      if (
+        matriz[px][py] !== "" &&
+        matriz[px][py] !== palavra[i]
+      ) {
+        valido = false;
+        break;
+      }
+    }
+
+    if (!valido) continue;
+
+    for (let i = 0; i < palavra.length; i++) {
+      const px = x + dx * i;
+      const py = y + dy * i;
+
+      matriz[px][py] = palavra[i];
+    }
+
+    return true;
+  }
+
+  return false;
+}
+
+function completarMatriz() {
+  for (let x = 0; x < TAM; x++) {
+    for (let y = 0; y < TAM; y++) {
+      if (matriz[x][y] === "") {
+        matriz[x][y] =
+          String.fromCharCode(
+            65 + Math.floor(Math.random() * 26)
+          );
+      }
+    }
+  }
+}
+
+function montarGrade() {
+  // Recomeça até conseguir colocar todas as palavras.
+  for (let rodada = 0; rodada < 100; rodada++) {
+    criarMatriz();
+
+    // Coloca as maiores primeiro.
+    const lista = [...palavrasBase].sort(
+      (a, b) => b.length - a.length
+    );
+
+    let todasColocadas = true;
+
+    for (const palavra of lista) {
+      if (!colocarPalavra(palavra)) {
+        todasColocadas = false;
+        break;
+      }
+    }
+
+    if (todasColocadas) {
+      completarMatriz();
+      return true;
+    }
+  }
+
+  console.error("Erro ao montar a grade.");
+  return false;
+}
+
+function novoJogo() {
+  clearInterval(intervalo);
+
+  pontos = 0;
+  segundos = 0;
+  encontradas = [];
+  selecao = [];
+
+  montarGrade();
+
+  atualizarPainel();
+  renderizarGrade();
+  renderizarPalavras();
+
+  document.getElementById("mensagem").textContent = "";
+
+  intervalo = setInterval(() => {
+    segundos++;
+    atualizarPainel();
+  }, 1000);
+}
+
+function renderizarGrade() {
+  gradeEl.innerHTML = "";
+
+  matriz.forEach((linha, x) => {
+    linha.forEach((letra, y) => {
+      const botao = document.createElement("div");
+
+      botao.className = "letra";
+      botao.textContent = letra;
+      botao.dataset.x = x;
+      botao.dataset.y = y;
+
+      botao.onclick = () => selecionarLetra(x, y);
+
+      gradeEl.appendChild(botao);
+    });
+  });
+}
+
+function renderizarPalavras() {
+  palavrasEl.innerHTML = "";
+
+  palavrasBase.forEach(palavra => {
+    const item = document.createElement("span");
+
+    item.className = "palavra";
+
+    if (encontradas.includes(palavra)) {
+      item.classList.add("ok");
+    }
+
+    item.textContent = palavra;
+    palavrasEl.appendChild(item);
+  });
+}
+
+function selecionarLetra(x, y) {
+  if (selecao.length === 0) {
+    selecao.push({ x, y });
+    atualizarSelecao();
+    return;
+  }
+
+  selecao.push({ x, y });
+
+  const palavra = obterPalavra(selecao);
+
+  if (palavra) {
+    verificarPalavra(palavra, selecao);
+  } else {
+    document.getElementById("mensagem").textContent =
+      "Selecione uma linha, coluna ou diagonal.";
+
+    selecao = [];
+    atualizarSelecao();
+  }
+}
+
+function obterPalavra(posicoes) {
+  if (posicoes.length !== 2) return "";
+
+  const inicio = posicoes[0];
+  const fim = posicoes[1];
+
+  const dx = fim.x - inicio.x;
+  const dy = fim.y - inicio.y;
+
+  if (
+    dx !== 0 &&
+    dy !== 0 &&
+    Math.abs(dx) !== Math.abs(dy)
+  ) {
+    return "";
+  }
+
+  const passos = Math.max(
+    Math.abs(dx),
+    Math.abs(dy)
+  );
+
+  const passoX = dx === 0 ? 0 : dx / Math.abs(dx);
+  const passoY = dy === 0 ? 0 : dy / Math.abs(dy);
+
+  let palavra = "";
+
+  for (let i = 0; i <= passos; i++) {
+    const px = inicio.x + passoX * i;
+    const py = inicio.y + passoY * i;
+
+    palavra += matriz[px][py];
+  }
+
+  return palavra;
+}
+
+function verificarPalavra(palavra, posicoes) {
+  const reverso = palavra.split("").reverse().join("");
+
+  const encontrada = palavrasBase.find(
+    p => p === palavra || p === reverso
+  );
+
+  if (!encontrada) {
+    document.getElementById("mensagem").textContent =
+      "Essa palavra não está na lista.";
+
+    selecao = [];
+    atualizarSelecao();
+    return;
+  }
+
+  if (encontradas.includes(encontrada)) {
+    document.getElementById("mensagem").textContent =
+      "Você já encontrou essa palavra!";
+
+    selecao = [];
+    atualizarSelecao();
+    return;
+  }
+
+  encontradas.push(encontrada);
+  pontos += encontrada.length * 10;
+
+  const inicio = posicoes[0];
+const fim = posicoes[1];
+
+const dx = fim.x - inicio.x;
+const dy = fim.y - inicio.y;
+
+const passos = Math.max(
+  Math.abs(dx),
+  Math.abs(dy)
+);
+
+const passoX = dx === 0 ? 0 : dx / Math.abs(dx);
+const passoY = dy === 0 ? 0 : dy / Math.abs(dy);
+
+for (let i = 0; i <= passos; i++) {
+  const x = inicio.x + passoX * i;
+  const y = inicio.y + passoY * i;
+
+  const celula = document.querySelector(
+    `.letra[data-x="${x}"][data-y="${y}"]`
+  );
+
+  if (celula) {
+    celula.classList.add("encontrada");
+  }
+}
+
+  document.getElementById("mensagem").textContent =
+    "🎉 Palavra encontrada: " + encontrada;
+
+  selecao = [];
+
+  atualizarPainel();
+  renderizarPalavras();
+  atualizarSelecao();
+
+  if (encontradas.length === palavrasBase.length) {
+    clearInterval(intervalo);
+
+    document.getElementById("mensagem").textContent =
+      "🏆 PARABÉNS! VOCÊ ENCONTROU TODAS AS PALAVRAS!";
+  }
+}
+
+function atualizarSelecao() {
+  document.querySelectorAll(".letra.selecionada")
+    .forEach(el => el.classList.remove("selecionada"));
+
+  selecao.forEach(pos => {
+    const celula = document.querySelector(
+      `.letra[data-x="${pos.x}"][data-y="${pos.y}"]`
+    );
+
+    if (
+      celula &&
+      !celula.classList.contains("encontrada")
+    ) {
+      celula.classList.add("selecionada");
+    }
+  });
+}
+
+function limparSelecao() {
+  selecao = [];
+  atualizarSelecao();
+
+  document.getElementById("mensagem").textContent = "";
+}
+
+function atualizarPainel() {
+  document.getElementById("pontos").textContent = pontos;
+
+  document.getElementById("progresso").textContent =
+    encontradas.length + "/" + palavrasBase.length;
+
+  const min = String(
+    Math.floor(segundos / 60)
+  ).padStart(2, "0");
+
+  const seg = String(
+    segundos % 60
+  ).padStart(2, "0");
+
+  document.getElementById("tempo").textContent =
+    min + ":" + seg;
+}
+
+novoJogo();
+
+</script>
+
+</body>
+</html>
