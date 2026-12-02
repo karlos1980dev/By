@@ -366,6 +366,52 @@ body{
 .btn-hamburguer{
   animation:piscarMenuMultijogo 1s infinite;
 }
+/* LOTINHA PISCANDO NO MULTIJOGO */
+@keyframes lotinhaPiscando{
+
+  0%,100%{
+    transform:scale(1);
+    box-shadow:0 0 8px #00ff66;
+    border-color:#00ff66;
+    background:linear-gradient(145deg,#064d2b,#102b20);
+  }
+
+  50%{
+    transform:scale(1.07);
+    box-shadow:
+      0 0 18px #00ff66,
+      0 0 35px #00ff6688;
+    border-color:#ffffff;
+    background:linear-gradient(145deg,#00a844,#064d2b);
+  }
+
+}
+
+.botao-lotinha{
+  animation:lotinhaPiscando .8s infinite;
+  border:2px solid #00ff66!important;
+  color:#ffffff!important;
+  font-weight:900;
+  position:relative;
+  z-index:2;
+}
+
+.botao-lotinha .icone{
+  animation:lotinhaPiscando .8s infinite;
+}
+
+/* Mantém o efeito mesmo quando o Firebase libera o jogo */
+.botao-lotinha:hover{
+  box-shadow:0 0 25px #00ff66;
+}
+
+/* Respeita o bloqueio do Firebase */
+.botao-lotinha.bloqueado{
+  animation:none;
+  filter:grayscale(1);
+  box-shadow:none;
+}
+
 </style>
 
 <div class="modal-numero-overlay" id="modalNumero">
@@ -468,7 +514,7 @@ body{
 
     <div class="grade-menu" id="gradeMenu">
 
-      <a data-jogo="lotinha"
+      <a data-jogo="lotinha" class="botao-lotinha"
          href="https://multyplay.netlify.app/lotinhatop"
          target="_blank" rel="noopener">
         <span class="icone">🎯</span>
@@ -516,7 +562,7 @@ body{
         <span class="aviso-bloqueio">🔒 BLOQUEADO</span>
       </a>
 
-      <a data-jogo="multiplaybet"
+      <a data-jogo="multiplaybet"class="botao-lotinha"
          href="https://multiplaybet.netlify.app"
          target="_blank" rel="noopener">
         <span class="icone">⚽</span>
