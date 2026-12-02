@@ -1,0 +1,768 @@
+
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#00a86b">
+<title>Gerador Pix meradopago ativo</title>
+
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Arial,sans-serif;background:#f2f5f9;color:#222;padding:15px}
+.container{max-width:450px;margin:20px auto;background:white;padding:22px;border-radius:18px;box-shadow:0 5px 25px #00000012}
+.header{text-align:center;margin-bottom:22px}
+.logo{font-size:34px;color:#00a86b;font-weight:bold}
+.header p{color:#777;margin-top:8px}
+label{display:block;font-weight:bold;margin:15px 0 8px}
+input,textarea,select{width:100%;padding:14px;border:1px solid #ddd;border-radius:10px;font-size:16px;outline:none;background:white}
+input:focus{border-color:#00a86b}
+button{width:100%;padding:14px;margin-top:12px;border:none;border-radius:10px;font-size:14px;font-weight:bold;cursor:pointer}
+button:disabled{opacity:.6;cursor:not-allowed}
+.btn-editar{background:#e9f2ff;color:#1557a6;border:1px solid #c9ddff}
+.btn-salvar,.btn-gerar{background:#00a86b;color:white}
+.btn-copiar{background:#111;color:white}
+.btn-whatsapp{background:#25d366;color:white}
+.btn-atualizar{background:#e9f2ff;color:#1557a6}
+.edicao{display:none;background:#f7f9fb;padding:15px;border:1px solid #e2e7ed;border-radius:12px;margin-top:12px}
+.edicao h3{text-align:center;margin-bottom:10px}
+.dados-resumo{background:#f0f8f4;color:#087443;padding:12px;border-radius:10px;text-align:center;font-size:13px;margin-top:12px}
+.resultado{display:none;margin-top:25px;text-align:center}
+.valor{font-size:27px;font-weight:bold;margin:15px 0}
+#qrcode{display:flex;justify-content:center;padding:15px 0}
+#qrcode img{max-width:230px;width:100%;height:auto;border:8px solid white}
+textarea{min-height:110px;font-size:12px;resize:vertical}
+.mensagem{margin-top:15px;padding:12px;background:#e8f8ef;color:#087443;border-radius:9px;text-align:center;display:none;overflow-wrap:anywhere}
+.lista-area{margin-top:30px;border-top:2px solid #eee;padding-top:20px}
+.lista-area h3{text-align:center;margin-bottom:15px}
+.item-pix{background:#f7f9fb;border:1px solid #e2e7ed;border-radius:12px;padding:13px;margin-bottom:12px}
+.item-topo{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.item-valor{font-size:20px;font-weight:bold}
+.item-nome{font-size:13px;color:#555;margin-top:6px;word-break:break-word}
+.status{font-size:11px;font-weight:bold;padding:6px 9px;border-radius:20px}
+.pendente{background:#fff0d5;color:#a46500}
+.confirmado{background:#d9f8e7;color:#087443}
+.item-data{color:#888;font-size:11px;margin-top:8px}
+.acoes{display:flex;gap:8px;margin-top:10px}
+.acoes button{margin:0;padding:11px 5px;font-size:12px;flex:1}
+.btn-excluir{background:#ffe5e5;color:#c62828}
+.total-area{background:#111827;color:white;border-radius:13px;padding:18px;margin-top:18px;text-align:center}
+.total-area small{color:#b8c3d1;font-size:13px}
+.total-valor{font-size:30px;font-weight:bold;margin-top:7px}
+.contagem{color:#777;font-size:12px;text-align:center;margin-top:12px}
+.vazio{text-align:center;color:#999;font-size:13px;padding:20px 5px}
+.salvo{text-align:center;color:#087443;background:#e8f8ef;border-radius:8px;padding:9px;margin-top:12px;font-size:12px}
+.dica{font-size:12px;color:#777;line-height:1.5;margin-top:7px}
+.subtitulo-lista{font-size:14px;margin:22px 0 12px;padding-bottom:9px;border-bottom:1px solid #eee}
+.recebido-hoje{color:#087443}
+.pendente-hoje{color:#a46500}
+.aviso-api{font-size:12px;line-height:1.5;color:#805600;background:#fff7df;padding:11px;border-radius:9px;margin-top:12px}
+</style>
+</head>
+
+<body>
+<div class="container">
+
+<div class="header">
+<button type="button" class="btn-atualizar" id="btnAtualizar">🔄 GERAR OUTRO PIX</button>
+<div class="logo">PIX</div>
+<h2>Gerador de Pix</h2>
+<p>QR Code e Pix Copia e Cola</p>
+</div>
+
+<div class="edicao" id="edicao">
+<h3>Dados de identificação</h3>
+
+<label for="nome">Nome de identificação</label>
+<input id="nome" type="text" maxlength="25" placeholder="Nome que será exibido">
+
+<label for="tipoChave">Tipo da chave antiga (não utilizada)</label>
+<select id="tipoChave">
+<option value="cpf">CPF</option>
+<option value="cnpj">CNPJ</option>
+<option value="telefone">Telefone</option>
+<option value="email">E-mail</option>
+<option value="aleatoria">Chave aleatória</option>
+</select>
+
+<label for="chave">Chave Pix antiga (opcional)</label>
+<input id="chave" type="text" placeholder="Não é utilizada pelo Mercado Pago">
+
+<label for="cidade">Cidade</label>
+<input id="cidade" type="text" maxlength="30" placeholder="Cidade">
+
+<button type="button" class="btn-salvar" id="btnSalvar">💾 SALVAR DADOS</button>
+
+<div class="aviso-api">
+O recebimento deste sistema é feito pela conta Mercado Pago vinculada ao Access Token do servidor. A chave Pix acima é mantida apenas para compatibilidade com seus dados antigos.
+</div>
+</div>
+
+<div class="dados-resumo" id="dadosResumo">
+Configure seus dados de identificação.
+</div>
+
+<form id="formPix">
+
+<label for="nomeCliente">Nome do cliente</label>
+<input id="nomeCliente" type="text" maxlength="80" placeholder="Nome de quem vai pagar" required>
+
+<label for="emailCliente">E-mail do cliente</label>
+<input id="emailCliente" type="email" placeholder="cliente@email.com" required>
+
+<label for="valor">Valor do Pix (R$)</label>
+<input id="valor" type="number" min="0.01" max="100000" step="0.01" placeholder="Ex.: 50.00" inputmode="decimal" required>
+
+<button class="btn-gerar" id="btnGerar" type="submit">GERAR PIX PELO MERCADO PAGO</button>
+</form>
+
+<div id="resultado" class="resultado">
+
+<h3>Escaneie para pagar</h3>
+
+<div id="qrcode"></div>
+
+<div id="valorGerado" class="valor"></div>
+<div id="nomeGerado"></div>
+<div id="statusAtual" class="status pendente">AGUARDANDO PAGAMENTO</div>
+
+<label for="codigoPix">Pix Copia e Cola</label>
+<textarea id="codigoPix" readonly></textarea>
+
+<button type="button" class="btn-copiar" id="btnCopiar">COPIAR CÓDIGO PIX</button>
+<button type="button" class="btn-whatsapp" id="btnWhatsApp">📲 COMPARTILHAR PELO WHATSAPP</button>
+
+<p class="dica">Após o pagamento, o sistema consultará o Mercado Pago para atualizar o status.</p>
+</div>
+
+<div id="mensagem" class="mensagem"></div>
+
+<div class="lista-area">
+
+<h3 class="recebido-hoje">💰 PIX RECEBIDOS HOJE</h3>
+
+<div id="listaPix">
+<div class="vazio">Nenhum Pix recebido hoje.</div>
+</div>
+
+<div class="total-area">
+<small>TOTAL RECEBIDO HOJE</small>
+<div id="totalGeral" class="total-valor">R$ 0,00</div>
+</div>
+
+<div class="contagem" id="contagem">0 Pix recebidos hoje</div>
+
+<h3 class="subtitulo-lista pendente-hoje">⏳ PIX AGUARDANDO CONFIRMAÇÃO</h3>
+
+<div id="listaPendentes">
+<div class="vazio">Nenhum Pix pendente hoje.</div>
+</div>
+
+<div class="salvo">✓ Histórico salvo neste aparelho e pedidos registrados no Firebase</div>
+</div>
+
+<button type="button" class="btn-editar" id="btnEditar">⚙ EDITAR DADOS</button>
+
+</div>
+
+<script>
+"use strict";
+
+/* =================================================
+   CONFIGURAÇÃO DA API
+   Se estiver usando no mesmo aparelho do Termux,
+   mantenha localhost.
+   Se hospedar o site, troque pela URL HTTPS pública.
+================================================= */
+
+const API_BASE = "http://localhost:3000";
+
+const CHAVE_STORAGE = "geradorPixMercadoPagoV1";
+const DADOS_STORAGE = "geradorPixDadosV3";
+
+const campoNome = document.getElementById("nome");
+const campoChave = document.getElementById("chave");
+const campoTipo = document.getElementById("tipoChave");
+const campoCidade = document.getElementById("cidade");
+
+const nomeCliente = document.getElementById("nomeCliente");
+const emailCliente = document.getElementById("emailCliente");
+const campoValor = document.getElementById("valor");
+
+const form = document.getElementById("formPix");
+const btnGerar = document.getElementById("btnGerar");
+const edicao = document.getElementById("edicao");
+const btnEditar = document.getElementById("btnEditar");
+
+const resultado = document.getElementById("resultado");
+const qrContainer = document.getElementById("qrcode");
+const codigoPix = document.getElementById("codigoPix");
+const valorGerado = document.getElementById("valorGerado");
+const nomeGerado = document.getElementById("nomeGerado");
+const statusAtual = document.getElementById("statusAtual");
+
+const dadosResumo = document.getElementById("dadosResumo");
+const mensagem = document.getElementById("mensagem");
+
+const listaPix = document.getElementById("listaPix");
+const listaPendentes = document.getElementById("listaPendentes");
+const totalGeral = document.getElementById("totalGeral");
+const contagem = document.getElementById("contagem");
+
+let registros = [];
+let pedidoAtual = null;
+let intervaloConsulta = null;
+let consultando = false;
+
+/* MENSAGENS */
+
+function avisar(texto){
+  mensagem.textContent = texto;
+  mensagem.style.display = "block";
+}
+
+function moeda(valor){
+  return Number(valor).toLocaleString("pt-BR",{
+    style:"currency",
+    currency:"BRL"
+  });
+}
+
+function dataLocalISO(data = new Date()){
+  const ano = data.getFullYear();
+  const mes = String(data.getMonth()+1).padStart(2,"0");
+  const dia = String(data.getDate()).padStart(2,"0");
+  return `${ano}-${mes}-${dia}`;
+}
+
+function formatarData(data){
+  return new Date(data).toLocaleString("pt-BR");
+}
+
+function escapeHTML(texto){
+  return String(texto).replace(/[&<>"']/g,function(c){
+    return {
+      "&":"&amp;",
+      "<":"&lt;",
+      ">":"&gt;",
+      '"':"&quot;",
+      "'":"&#39;"
+    }[c];
+  });
+}
+
+/* DADOS DE IDENTIFICAÇÃO */
+
+function salvarDados(){
+  const dados = {
+    nome:campoNome.value.trim(),
+    chave:campoChave.value.trim(),
+    tipo:campoTipo.value,
+    cidade:campoCidade.value.trim()
+  };
+
+  localStorage.setItem(DADOS_STORAGE,JSON.stringify(dados));
+  atualizarResumo();
+}
+
+function carregarDados(){
+  try{
+    const dados = JSON.parse(localStorage.getItem(DADOS_STORAGE));
+
+    if(dados){
+      campoNome.value = dados.nome || "";
+      campoChave.value = dados.chave || "";
+      campoCidade.value = dados.cidade || "";
+
+      if(dados.tipo){
+        campoTipo.value = dados.tipo;
+      }
+    }
+  }catch(e){}
+
+  atualizarResumo();
+}
+
+function atualizarResumo(){
+  const completo =
+    campoNome.value.trim() &&
+    campoCidade.value.trim();
+
+  dadosResumo.textContent = completo
+    ? "✓ Dados de identificação configurados."
+    : "Configure seus dados de identificação.";
+}
+
+document.getElementById("btnEditar").addEventListener("click",function(){
+  const aberto = edicao.style.display === "block";
+
+  edicao.style.display = aberto ? "none" : "block";
+
+  btnEditar.textContent = aberto
+    ? "⚙ EDITAR DADOS"
+    : "✖ FECHAR EDIÇÃO";
+});
+
+document.getElementById("btnSalvar").addEventListener("click",function(){
+  if(!campoNome.value.trim() || !campoCidade.value.trim()){
+    avisar("Preencha o nome e a cidade.");
+    return;
+  }
+
+  salvarDados();
+  edicao.style.display = "none";
+  btnEditar.textContent = "⚙ EDITAR DADOS";
+  avisar("Dados salvos!");
+});
+
+/* HISTÓRICO LOCAL */
+
+function salvarRegistros(){
+  try{
+    localStorage.setItem(CHAVE_STORAGE,JSON.stringify(registros));
+    return true;
+  }catch(e){
+    avisar("Erro ao salvar o histórico neste aparelho.");
+    return false;
+  }
+}
+
+function carregarRegistros(){
+  try{
+    const dados = JSON.parse(localStorage.getItem(CHAVE_STORAGE));
+    registros = Array.isArray(dados) ? dados : [];
+  }catch(e){
+    registros = [];
+  }
+}
+
+/* ADICIONAR PEDIDO */
+
+function adicionarRegistro(dados){
+  const agora = new Date();
+
+  const registro = {
+    id:dados.id,
+    orderId:dados.orderId,
+    paymentId:dados.paymentId,
+    nome:dados.nome,
+    email:dados.email,
+    valor:Number(dados.valor),
+    status:dados.status || "action_required",
+    pago:false,
+    dataISO:agora.toISOString(),
+    confirmadoEm:null
+  };
+
+  registros.unshift(registro);
+  salvarRegistros();
+  atualizarLista();
+
+  return registro;
+}
+
+/* STATUS */
+
+function estaPago(item){
+  return item.pago === true;
+}
+
+function atualizarLista(){
+  listaPix.innerHTML = "";
+  listaPendentes.innerHTML = "";
+
+  const hoje = dataLocalISO();
+
+  const recebidosHoje = registros.filter(item =>
+    estaPago(item) &&
+    item.confirmadoEm &&
+    dataLocalISO(new Date(item.confirmadoEm)) === hoje
+  );
+
+  const pendentesHoje = registros.filter(item =>
+    !estaPago(item) &&
+    dataLocalISO(new Date(item.dataISO)) === hoje
+  );
+
+  let total = 0;
+
+  if(recebidosHoje.length === 0){
+    listaPix.innerHTML =
+      '<div class="vazio">Nenhum Pix recebido hoje.</div>';
+  }
+
+  recebidosHoje.forEach(item=>{
+    total += Number(item.valor);
+
+    const div = document.createElement("div");
+    div.className = "item-pix";
+
+    div.innerHTML = `
+      <div class="item-topo">
+        <div class="item-valor">${moeda(item.valor)}</div>
+        <span class="status confirmado">✓ RECEBIDO</span>
+      </div>
+
+      <div class="item-nome">
+        Cliente: ${escapeHTML(item.nome)}
+      </div>
+
+      <div class="item-data">
+        Recebido em: ${formatarData(item.confirmadoEm)}
+      </div>
+
+      <div class="acoes">
+        <button class="btn-excluir" data-acao="excluir" data-id="${escapeHTML(item.id)}">
+          🗑 EXCLUIR DA LISTA
+        </button>
+      </div>
+    `;
+
+    listaPix.appendChild(div);
+  });
+
+  if(pendentesHoje.length === 0){
+    listaPendentes.innerHTML =
+      '<div class="vazio">Nenhum Pix pendente hoje.</div>';
+  }
+
+  pendentesHoje.forEach(item=>{
+    const div = document.createElement("div");
+    div.className = "item-pix";
+
+    div.innerHTML = `
+      <div class="item-topo">
+        <div class="item-valor">${moeda(item.valor)}</div>
+        <span class="status pendente">PENDENTE</span>
+      </div>
+
+      <div class="item-nome">
+        Cliente: ${escapeHTML(item.nome)}
+      </div>
+
+      <div class="item-data">
+        Gerado em: ${formatarData(item.dataISO)}
+      </div>
+
+      <div class="item-data">
+        Pedido: ${escapeHTML(item.orderId)}
+      </div>
+
+      <div class="acoes">
+        <button class="btn-excluir" data-acao="excluir" data-id="${escapeHTML(item.id)}">
+          🗑 EXCLUIR DA LISTA
+        </button>
+      </div>
+    `;
+
+    listaPendentes.appendChild(div);
+  });
+
+  totalGeral.textContent = moeda(total);
+
+  contagem.textContent =
+    recebidosHoje.length +
+    (recebidosHoje.length === 1
+      ? " Pix recebido hoje"
+      : " Pix recebidos hoje");
+}
+
+/* EXCLUIR SOMENTE DO HISTÓRICO LOCAL */
+
+function tratarAcaoLista(event){
+  const botao = event.target.closest("button");
+  if(!botao) return;
+
+  if(botao.dataset.acao !== "excluir") return;
+
+  const id = botao.dataset.id;
+
+  if(!confirm("Excluir este registro apenas da lista deste aparelho?")){
+    return;
+  }
+
+  registros = registros.filter(item => String(item.id) !== String(id));
+
+  salvarRegistros();
+  atualizarLista();
+  avisar("Registro retirado da lista local. O pedido permanece no Firebase e no Mercado Pago.");
+}
+
+listaPix.addEventListener("click",tratarAcaoLista);
+listaPendentes.addEventListener("click",tratarAcaoLista);
+
+/* CRIAR PIX PELO MERCADO PAGO */
+
+form.addEventListener("submit",async function(event){
+  event.preventDefault();
+
+  if(btnGerar.disabled) return;
+
+  const nome = nomeCliente.value.trim();
+  const email = emailCliente.value.trim();
+  const valor = Number(campoValor.value);
+
+  if(!nome){
+    avisar("Informe o nome do cliente.");
+    return;
+  }
+
+  if(!email || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)){
+    avisar("Informe um e-mail válido.");
+    return;
+  }
+
+  if(!Number.isFinite(valor) || valor < 0.01 || valor > 100000){
+    avisar("Digite um valor entre R$ 0,01 e R$ 100.000,00.");
+    return;
+  }
+
+  btnGerar.disabled = true;
+  btnGerar.textContent = "GERANDO PIX...";
+
+  try{
+    const resposta = await fetch(API_BASE + "/api/pix",{
+      method:"POST",
+      headers:{
+        "Content-Type":"application/json"
+      },
+      body:JSON.stringify({
+        valor:valor,
+        nome:nome,
+        email:email
+      })
+    });
+
+    const dados = await resposta.json();
+
+    if(!resposta.ok || !dados.sucesso){
+      throw new Error(dados.erro || "Não foi possível gerar o Pix.");
+    }
+
+    if(!dados.pixCopiaECola){
+      throw new Error("O Mercado Pago não retornou o código Pix.");
+    }
+
+    pedidoAtual = {
+      id:dados.id,
+      orderId:dados.orderId,
+      paymentId:dados.paymentId,
+      pixCopiaECola:dados.pixCopiaECola,
+      valor:Number(dados.valor),
+      nome:nome,
+      email:email
+    };
+
+    adicionarRegistro({
+      id:dados.id,
+      orderId:dados.orderId,
+      paymentId:dados.paymentId,
+      valor:dados.valor,
+      nome:nome,
+      email:email,
+      status:dados.status
+    });
+
+    mostrarPix(dados);
+
+    iniciarConsulta(dados.id);
+
+    avisar("Pix criado com sucesso! Aguardando pagamento.");
+
+  }catch(erro){
+    avisar("Erro: " + erro.message);
+  }finally{
+    btnGerar.disabled = false;
+    btnGerar.textContent = "GERAR PIX PELO MERCADO PAGO";
+  }
+});
+
+/* MOSTRAR QR CODE */
+
+function mostrarPix(dados){
+  resultado.style.display = "block";
+
+  valorGerado.textContent = moeda(dados.valor);
+  nomeGerado.textContent = "Cliente: " + nomeCliente.value.trim();
+
+  codigoPix.value = dados.pixCopiaECola;
+
+  qrContainer.innerHTML = "";
+
+  if(dados.qrCodeBase64){
+    const img = document.createElement("img");
+    img.alt = "QR Code Pix";
+    img.src = "data:image/png;base64," + dados.qrCodeBase64;
+    qrContainer.appendChild(img);
+  }else{
+    qrContainer.textContent = "QR Code não retornado.";
+  }
+
+  statusAtual.textContent = "⏳ AGUARDANDO PAGAMENTO";
+  statusAtual.className = "status pendente";
+}
+
+/* CONSULTAR STATUS REAL */
+
+async function consultarStatus(id){
+  if(consultando) return;
+
+  consultando = true;
+
+  try{
+    const resposta = await fetch(
+      API_BASE + "/api/pix/" + encodeURIComponent(id) + "/status",
+      {cache:"no-store"}
+    );
+
+    const dados = await resposta.json();
+
+    if(!resposta.ok){
+      throw new Error(dados.erro || "Falha na consulta.");
+    }
+
+    const item = registros.find(
+      registro => String(registro.id) === String(id)
+    );
+
+    if(!item) return;
+
+    item.status = dados.status;
+
+    if(dados.pago === true && item.pago !== true){
+      item.pago = true;
+      item.confirmadoEm = new Date().toISOString();
+
+      avisar("✓ Pagamento confirmado pelo Mercado Pago!");
+    }
+
+    salvarRegistros();
+    atualizarLista();
+
+    if(pedidoAtual && String(pedidoAtual.id) === String(id)){
+      if(dados.pago === true){
+        statusAtual.textContent = "✓ PAGAMENTO CONFIRMADO";
+        statusAtual.className = "status confirmado";
+      }else{
+        statusAtual.textContent = "⏳ AGUARDANDO PAGAMENTO";
+        statusAtual.className = "status pendente";
+      }
+    }
+
+    if(dados.pago === true){
+      pararConsulta();
+    }
+
+  }catch(erro){
+    console.log("Consulta de pagamento:",erro.message);
+  }finally{
+    consultando = false;
+  }
+}
+
+/* CONSULTAR PEDIDOS PENDENTES */
+
+function iniciarConsulta(id){
+  pararConsulta();
+
+  consultarStatus(id);
+
+  intervaloConsulta = setInterval(()=>{
+    consultarStatus(id);
+  },15000);
+}
+
+function pararConsulta(){
+  if(intervaloConsulta){
+    clearInterval(intervaloConsulta);
+    intervaloConsulta = null;
+  }
+}
+
+/* REVISAR PENDENTES AO ABRIR */
+
+async function revisarPendentes(){
+  const pendentes = registros.filter(item => !estaPago(item));
+
+  for(const item of pendentes){
+    await consultarStatus(item.id);
+  }
+}
+
+/* COPIAR PIX */
+
+document.getElementById("btnCopiar").addEventListener("click",async function(){
+  if(!codigoPix.value){
+    avisar("Gere um Pix primeiro.");
+    return;
+  }
+
+  try{
+    await navigator.clipboard.writeText(codigoPix.value);
+    avisar("Código Pix copiado!");
+  }catch(e){
+    codigoPix.focus();
+    codigoPix.select();
+
+    const sucesso = document.execCommand("copy");
+
+    avisar(sucesso
+      ? "Código Pix copiado!"
+      : "Selecione e copie manualmente.");
+  }
+});
+
+/* WHATSAPP */
+
+document.getElementById("btnWhatsApp").addEventListener("click",function(){
+  if(!codigoPix.value){
+    avisar("Gere o Pix primeiro.");
+    return;
+  }
+
+  const texto =
+    "Segue o código Pix para pagamento:\n\n" +
+    codigoPix.value;
+
+  window.open(
+    "https://wa.me/?text=" + encodeURIComponent(texto),
+    "_blank"
+  );
+});
+
+/* GERAR OUTRO PIX */
+
+document.getElementById("btnAtualizar").addEventListener("click",function(){
+  pararConsulta();
+
+  pedidoAtual = null;
+
+  campoValor.value = "";
+  qrContainer.innerHTML = "";
+  codigoPix.value = "";
+  valorGerado.textContent = "";
+  nomeGerado.textContent = "";
+
+  resultado.style.display = "none";
+  mensagem.style.display = "none";
+
+  campoValor.focus();
+});
+
+/* INICIAR */
+
+carregarDados();
+carregarRegistros();
+atualizarLista();
+
+revisarPendentes();
+
+document.addEventListener("visibilitychange",function(){
+  if(!document.hidden){
+    revisarPendentes();
+  }
+});
+
+</script>
+</body>
+</html>
