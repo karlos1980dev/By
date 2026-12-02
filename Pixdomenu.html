@@ -1,0 +1,1219 @@
+
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#00a86b">
+<title>Gerador Pix</title>
+
+<script src="https://cdn.jsdelivr.net/npm/qrcodejs@1.0.0/qrcode.min.js"></script>
+
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+
+body{
+    font-family:Arial,sans-serif;
+    background:#f2f5f9;
+    color:#222;
+    padding:15px;
+}
+
+.container{
+    max-width:480px;
+    margin:20px auto;
+    background:white;
+    padding:22px;
+    border-radius:18px;
+    box-shadow:0 5px 25px #00000012;
+}
+
+.header{text-align:center;margin-bottom:22px}
+.logo{font-size:34px;color:#00a86b;font-weight:bold}
+.header p{color:#777;margin-top:8px}
+
+label{
+    display:block;
+    font-weight:bold;
+    margin:15px 0 8px;
+}
+
+input,textarea,select{
+    width:100%;
+    padding:14px;
+    border:1px solid #ddd;
+    border-radius:10px;
+    font-size:16px;
+    outline:none;
+    background:white;
+}
+
+input:focus,textarea:focus,select:focus{
+    border-color:#00a86b;
+}
+
+button{
+    width:100%;
+    padding:14px;
+    margin-top:12px;
+    border:none;
+    border-radius:10px;
+    font-size:14px;
+    font-weight:bold;
+    cursor:pointer;
+}
+
+button:disabled{opacity:.6;cursor:not-allowed}
+
+.btn-editar,.btn-atualizar{
+    background:#e9f2ff;
+    color:#1557a6;
+}
+
+.btn-salvar,.btn-gerar,.btn-confirmar{
+    background:#00a86b;
+    color:white;
+}
+
+.btn-copiar{background:#111;color:white}
+.btn-whatsapp{background:#25d366;color:white}
+
+.edicao{
+    display:none;
+    background:#f7f9fb;
+    padding:15px;
+    border:1px solid #e2e7ed;
+    border-radius:12px;
+    margin-top:12px;
+}
+
+.edicao h3{text-align:center;margin-bottom:10px}
+
+.dados-resumo{
+    background:#f0f8f4;
+    color:#087443;
+    padding:12px;
+    border-radius:10px;
+    text-align:center;
+    font-size:13px;
+    margin-top:12px;
+}
+
+.resultado{
+    display:none;
+    margin-top:25px;
+    text-align:center;
+}
+
+.valor{
+    font-size:27px;
+    font-weight:bold;
+    margin:15px 0;
+}
+
+#qrcode{
+    display:flex;
+    justify-content:center;
+    padding:15px 0;
+}
+
+textarea{
+    min-height:110px;
+    font-size:12px;
+    resize:vertical;
+}
+
+.mensagem{
+    margin-top:15px;
+    padding:12px;
+    background:#e8f8ef;
+    color:#087443;
+    border-radius:9px;
+    text-align:center;
+    display:none;
+    overflow-wrap:anywhere;
+}
+
+.lista-area{
+    margin-top:30px;
+    border-top:2px solid #eee;
+    padding-top:20px;
+}
+
+.lista-area h3{text-align:center;margin-bottom:15px}
+
+.item-pix{
+    background:#f7f9fb;
+    border:1px solid #e2e7ed;
+    border-radius:12px;
+    padding:13px;
+    margin-bottom:12px;
+}
+
+.item-topo{
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    gap:10px;
+}
+
+.item-valor{font-size:20px;font-weight:bold}
+
+.item-nome{
+    font-size:13px;
+    color:#555;
+    margin-top:6px;
+    word-break:break-word;
+}
+
+.status{
+    font-size:11px;
+    font-weight:bold;
+    padding:6px 9px;
+    border-radius:20px;
+}
+
+.pendente{background:#fff0d5;color:#a46500}
+.confirmado{background:#d9f8e7;color:#087443}
+
+.item-data{
+    color:#888;
+    font-size:11px;
+    margin-top:8px;
+}
+
+.acoes{
+    display:flex;
+    gap:8px;
+    margin-top:10px;
+}
+
+.acoes button{
+    margin:0;
+    padding:11px 5px;
+    font-size:12px;
+}
+
+.acoes .btn-confirmar,.acoes .btn-excluir{flex:1}
+
+.btn-excluir{background:#ffe5e5;color:#c62828}
+
+.total-area{
+    background:#111827;
+    color:white;
+    border-radius:13px;
+    padding:18px;
+    margin-top:18px;
+    text-align:center;
+}
+
+.total-area small{color:#b8c3d1;font-size:13px}
+
+.total-valor{
+    font-size:30px;
+    font-weight:bold;
+    margin-top:7px;
+}
+
+.contagem{
+    color:#777;
+    font-size:12px;
+    text-align:center;
+    margin-top:12px;
+}
+
+.vazio{
+    text-align:center;
+    color:#999;
+    font-size:13px;
+    padding:20px 5px;
+}
+
+.salvo{
+    text-align:center;
+    color:#087443;
+    background:#e8f8ef;
+    border-radius:8px;
+    padding:9px;
+    margin-top:12px;
+    font-size:12px;
+}
+
+.dica{
+    font-size:12px;
+    color:#777;
+    line-height:1.5;
+    margin-top:7px;
+}
+
+.identificado{
+    font-size:12px;
+    color:#087443;
+    margin-top:7px;
+    font-weight:bold;
+}
+</style>
+</head>
+
+<body>
+
+<div class="container">
+
+<div class="header">
+
+<button type="button" class="btn-atualizar" id="btnAtualizar">
+🔄 GERAR OUTRO PIX
+</button>
+
+<div class="logo">PIX</div>
+<h2>Gerador de Pix</h2>
+<p>Gere seu QR Code e Pix Copia e Cola</p>
+
+</div>
+
+<div class="edicao" id="edicao">
+
+<h3>Dados do recebedor</h3>
+
+<label for="nome">Nome do recebedor</label>
+<input id="nome" type="text" maxlength="25"
+placeholder="Nome do recebedor">
+
+<label for="tipoChave">Tipo da chave Pix</label>
+
+<select id="tipoChave">
+<option value="cpf">CPF</option>
+<option value="cnpj">CNPJ</option>
+<option value="telefone">Telefone</option>
+<option value="email">E-mail</option>
+<option value="aleatoria">Chave aleatória</option>
+</select>
+
+<label for="chave">Chave Pix</label>
+<input id="chave" type="text"
+placeholder="Digite sua chave Pix"
+autocomplete="off">
+
+<div class="dica" id="dicaChave"></div>
+<div class="identificado" id="identificado"></div>
+
+<label for="cidade">Cidade</label>
+<input id="cidade" type="text" maxlength="15"
+placeholder="Cidade do recebedor">
+
+<button type="button" class="btn-salvar" id="btnSalvar">
+💾 SALVAR DADOS
+</button>
+
+</div>
+
+<div class="dados-resumo" id="dadosResumo">
+Dados do recebedor ainda não configurados.
+</div>
+
+<form id="formPix">
+
+<label for="nomeCliente">Nome do cliente</label>
+
+<input
+id="nomeCliente"
+type="text"
+maxlength="60"
+placeholder="Digite o nome do cliente"
+autocomplete="name"
+required
+>
+
+<label for="valor">Valor do Pix (R$)</label>
+
+<input
+id="valor"
+type="number"
+min="0.01"
+max="999999.99"
+step="0.01"
+placeholder="Ex.: 50.00"
+inputmode="decimal"
+required
+>
+
+<button class="btn-gerar" type="submit">
+GERAR QR CODE PIX
+</button>
+
+</form>
+
+<div id="resultado" class="resultado">
+
+<h3>Escaneie para pagar</h3>
+
+<div id="qrcode"></div>
+
+<div id="valorGerado" class="valor"></div>
+<div id="nomeGerado"></div>
+<div id="clienteGerado"></div>
+
+<label for="codigoPix">Pix Copia e Cola</label>
+<textarea id="codigoPix" readonly></textarea>
+
+<button type="button" class="btn-copiar" id="btnCopiar">
+COPIAR CÓDIGO PIX
+</button>
+
+<button style="display:none"type="button" class="btn-whatsapp" id="btnWhatsApp">
+📲 COMPARTILHAR PELO WHATSAPP
+</button>
+
+</div>
+
+<div id="mensagem" class="mensagem"></div>
+
+<div class="lista-area">
+
+<h3>📋 Lista de Pix Gerados</h3>
+
+<div id="listaPix">
+<div class="vazio">Nenhum Pix gerado ainda.</div>
+</div>
+
+<div style="display:none"class="total-area">
+<small>TOTAL DE TODOS OS PIX</small>
+<div id="totalGeral" class="total-valor">R$ 0,00</div>
+</div>
+
+<div style="display:none"class="contagem" id="contagem">0 registros</div>
+
+<div class="salvo">
+✓ Salvamento automático ativado
+</div>
+
+</div>
+
+<button style="display:none" type="button" class="btn-editar" id="btnEditar">
+⚙ EDITAR DADOS DO RECEBEDOR
+</button>
+
+</div>
+
+<script>
+"use strict";
+
+const CHAVE_STORAGE = "geradorPixRegistrosV3";
+const DADOS_STORAGE = "geradorPixDadosV3";
+
+const campoNome = document.getElementById("nome");
+const campoChave = document.getElementById("chave");
+const campoTipo = document.getElementById("tipoChave");
+const campoCidade = document.getElementById("cidade");
+const campoValor = document.getElementById("valor");
+const campoNomeCliente = document.getElementById("nomeCliente");
+
+const form = document.getElementById("formPix");
+const edicao = document.getElementById("edicao");
+const btnEditar = document.getElementById("btnEditar");
+const resultado = document.getElementById("resultado");
+const qrContainer = document.getElementById("qrcode");
+const codigoPix = document.getElementById("codigoPix");
+const valorGerado = document.getElementById("valorGerado");
+const nomeGerado = document.getElementById("nomeGerado");
+const clienteGerado = document.getElementById("clienteGerado");
+const dadosResumo = document.getElementById("dadosResumo");
+const mensagem = document.getElementById("mensagem");
+const listaPix = document.getElementById("listaPix");
+const totalGeral = document.getElementById("totalGeral");
+const contagem = document.getElementById("contagem");
+const dicaChave = document.getElementById("dicaChave");
+const identificado = document.getElementById("identificado");
+
+let registros = [];
+let proximoId = 1;
+
+function avisar(texto){
+    mensagem.textContent = texto;
+    mensagem.style.display = "block";
+}
+
+function moeda(valor){
+    return Number(valor).toLocaleString("pt-BR",{
+        style:"currency",
+        currency:"BRL"
+    });
+}
+
+function limparTexto(texto){
+    return String(texto)
+        .normalize("NFD")
+        .replace(/[\u0300-\u036f]/g,"")
+        .replace(/[^a-zA-Z0-9 ]/g," ")
+        .replace(/\s+/g," ")
+        .trim();
+}
+
+function escapeHTML(texto){
+    return String(texto).replace(/[&<>"']/g,function(c){
+        return {
+            "&":"&amp;",
+            "<":"&lt;",
+            ">":"&gt;",
+            '"':"&quot;",
+            "'":"&#39;"
+        }[c];
+    });
+}
+
+function tamanhoBytes(texto){
+    return new TextEncoder().encode(String(texto)).length;
+}
+
+function campoPix(id,valor){
+    valor = String(valor);
+    const tamanho = tamanhoBytes(valor);
+
+    if(tamanho > 99){
+        throw new Error("Campo Pix ultrapassou o tamanho permitido.");
+    }
+
+    return id + String(tamanho).padStart(2,"0") + valor;
+}
+
+function crc16(texto){
+    const bytes = new TextEncoder().encode(texto);
+    let crc = 0xFFFF;
+
+    for(let i=0;i<bytes.length;i++){
+        crc ^= bytes[i] << 8;
+
+        for(let j=0;j<8;j++){
+            if(crc & 0x8000){
+                crc = (crc << 1) ^ 0x1021;
+            }else{
+                crc <<= 1;
+            }
+
+            crc &= 0xFFFF;
+        }
+    }
+
+    return crc.toString(16).toUpperCase().padStart(4,"0");
+}
+
+function cpfValido(cpf){
+    cpf = cpf.replace(/\D/g,"");
+
+    if(cpf.length !== 11 || /^(\d)\1+$/.test(cpf)){
+        return false;
+    }
+
+    let soma = 0;
+
+    for(let i=0;i<9;i++){
+        soma += Number(cpf[i]) * (10-i);
+    }
+
+    let digito = (soma * 10) % 11;
+
+    if(digito === 10) digito = 0;
+
+    if(digito !== Number(cpf[9])) return false;
+
+    soma = 0;
+
+    for(let i=0;i<10;i++){
+        soma += Number(cpf[i]) * (11-i);
+    }
+
+    digito = (soma * 10) % 11;
+
+    if(digito === 10) digito = 0;
+
+    return digito === Number(cpf[10]);
+}
+
+function cnpjValido(cnpj){
+    cnpj = cnpj.replace(/\D/g,"");
+
+    if(cnpj.length !== 14 || /^(\d)\1+$/.test(cnpj)){
+        return false;
+    }
+
+    function calcular(base,pesos){
+        let soma = 0;
+
+        for(let i=0;i<pesos.length;i++){
+            soma += Number(base[i]) * pesos[i];
+        }
+
+        const resto = soma % 11;
+
+        return resto < 2 ? 0 : 11-resto;
+    }
+
+    const d1 = calcular(
+        cnpj,
+        [5,4,3,2,9,8,7,6,5,4,3,2]
+    );
+
+    if(d1 !== Number(cnpj[12])) return false;
+
+    const d2 = calcular(
+        cnpj,
+        [6,5,4,3,2,9,8,7,6,5,4,3,2]
+    );
+
+    return d2 === Number(cnpj[13]);
+}
+
+function telefoneValido(numero){
+    numero = numero.replace(/\D/g,"");
+
+    if(numero.startsWith("55") &&
+       (numero.length === 12 || numero.length === 13)){
+        numero = numero.substring(2);
+    }
+
+    if(numero.length !== 10 && numero.length !== 11){
+        return false;
+    }
+
+    const ddd = Number(numero.substring(0,2));
+
+    if(ddd < 11 || ddd > 99) return false;
+
+    if(numero.length === 11){
+        return numero[2] === "9";
+    }
+
+    return /^[2-5]/.test(numero[2]);
+}
+
+function identificarTipoChave(chave){
+    chave = String(chave).trim();
+
+    if(!chave) return null;
+
+    if(/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(chave)){
+        return "email";
+    }
+
+    if(/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(chave)){
+        return "aleatoria";
+    }
+
+    const numeros = chave.replace(/\D/g,"");
+
+    if(numeros.length === 14 && cnpjValido(numeros)){
+        return "cnpj";
+    }
+
+    if(numeros.length === 11 && cpfValido(numeros)){
+        return "cpf";
+    }
+
+    if(telefoneValido(numeros)){
+        return "telefone";
+    }
+
+    if(numeros.length === 11) return "cpf";
+    if(numeros.length === 14) return "cnpj";
+
+    return null;
+}
+
+function atualizarDica(){
+    const dicas = {
+        cpf:"Digite o CPF cadastrado como chave Pix.",
+        cnpj:"Digite o CNPJ cadastrado como chave Pix.",
+        telefone:"Digite DDD e telefone.",
+        email:"Digite o e-mail cadastrado como chave Pix.",
+        aleatoria:"Digite a chave aleatória UUID."
+    };
+
+    dicaChave.textContent = dicas[campoTipo.value] || "";
+}
+
+campoChave.addEventListener("input",function(){
+    const tipo = identificarTipoChave(campoChave.value);
+
+    if(tipo){
+        campoTipo.value = tipo;
+        atualizarDica();
+
+        const nomes = {
+            cpf:"✓ CPF IDENTIFICADO",
+            cnpj:"✓ CNPJ IDENTIFICADO",
+            telefone:"✓ TELEFONE IDENTIFICADO",
+            email:"✓ E-MAIL IDENTIFICADO",
+            aleatoria:"✓ CHAVE ALEATÓRIA IDENTIFICADA"
+        };
+
+        identificado.textContent = nomes[tipo];
+    }else{
+        identificado.textContent = "";
+    }
+});
+
+campoTipo.addEventListener("change",function(){
+    atualizarDica();
+});
+
+function prepararChave(chave,tipo){
+    chave = String(chave).trim();
+
+    if(!chave){
+        throw new Error("Digite a chave Pix.");
+    }
+
+    if(tipo === "cpf"){
+        const numeros = chave.replace(/\D/g,"");
+
+        if(!cpfValido(numeros)){
+            throw new Error("CPF inválido.");
+        }
+
+        return numeros;
+    }
+
+    if(tipo === "cnpj"){
+        const numeros = chave.replace(/\D/g,"");
+
+        if(!cnpjValido(numeros)){
+            throw new Error("CNPJ inválido.");
+        }
+
+        return numeros;
+    }
+
+    if(tipo === "telefone"){
+        let numeros = chave.replace(/\D/g,"");
+
+        if(numeros.startsWith("55") &&
+           (numeros.length === 12 || numeros.length === 13)){
+            numeros = numeros.substring(2);
+        }
+
+        if(!telefoneValido(numeros)){
+            throw new Error("Telefone inválido.");
+        }
+
+        return "+55" + numeros;
+    }
+
+    if(tipo === "email"){
+        if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(chave)){
+            throw new Error("Digite um e-mail válido.");
+        }
+
+        if(tamanhoBytes(chave) > 77){
+            throw new Error("E-mail muito longo.");
+        }
+
+        return chave.toLowerCase();
+    }
+
+    if(tipo === "aleatoria"){
+        if(!/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(chave)){
+            throw new Error("Chave aleatória inválida.");
+        }
+
+        return chave.toLowerCase();
+    }
+
+    throw new Error("Selecione o tipo da chave Pix.");
+}
+
+function criarPix(nome,chave,cidade,valor){
+    nome = limparTexto(nome).substring(0,25).toUpperCase();
+    cidade = limparTexto(cidade).substring(0,15).toUpperCase();
+
+    if(!nome || !cidade){
+        throw new Error("Nome e cidade são obrigatórios.");
+    }
+
+    const contaPix =
+        campoPix("00","BR.GOV.BCB.PIX") +
+        campoPix("01",chave);
+
+    let payload = campoPix("00","01");
+    payload += campoPix("26",contaPix);
+    payload += campoPix("52","0000");
+    payload += campoPix("53","986");
+    payload += campoPix("54",valor.toFixed(2));
+    payload += campoPix("58","BR");
+    payload += campoPix("59",nome);
+    payload += campoPix("60",cidade);
+    payload += campoPix("62",campoPix("05","***"));
+
+    const semCRC = payload + "6304";
+
+    return semCRC + crc16(semCRC);
+}
+
+function salvarDados(){
+    const dados = {
+        nome:campoNome.value.trim(),
+        chave:campoChave.value.trim(),
+        tipo:campoTipo.value,
+        cidade:campoCidade.value.trim()
+    };
+
+    try{
+        localStorage.setItem(
+            DADOS_STORAGE,
+            JSON.stringify(dados)
+        );
+
+        atualizarResumo();
+        return true;
+
+    }catch(e){
+        avisar("Erro ao salvar os dados.");
+        return false;
+    }
+}
+
+function carregarDados(){
+    try{
+        const dados = JSON.parse(
+            localStorage.getItem(DADOS_STORAGE)
+        );
+
+        if(dados){
+            campoNome.value = dados.nome || "";
+            campoChave.value = dados.chave || "";
+            campoCidade.value = dados.cidade || "";
+
+            const tipo = identificarTipoChave(dados.chave || "");
+
+            if(tipo){
+                campoTipo.value = tipo;
+            }else if(dados.tipo){
+                campoTipo.value = dados.tipo;
+            }
+        }
+
+    }catch(e){}
+
+    atualizarDica();
+}
+
+function atualizarResumo(){
+    const completo =
+        campoNome.value.trim() &&
+        campoChave.value.trim() &&
+        campoCidade.value.trim();
+
+    dadosResumo.textContent = completo
+        ? "✓ Dados do recebedor configurados."
+        : "Configure os dados em EDITAR DADOS.";
+}
+
+btnEditar.addEventListener("click",function(){
+    const aberto = edicao.style.display === "block";
+
+    edicao.style.display = aberto ? "none" : "block";
+
+    btnEditar.textContent = aberto
+        ? "⚙ EDITAR DADOS DO RECEBEDOR"
+        : "✖ FECHAR EDIÇÃO";
+});
+
+document.getElementById("btnSalvar").addEventListener("click",function(){
+    if(!campoNome.value.trim() ||
+       !campoChave.value.trim() ||
+       !campoCidade.value.trim()){
+        avisar("Preencha todos os dados do recebedor.");
+        return;
+    }
+
+    const tipo = identificarTipoChave(campoChave.value);
+
+    if(tipo){
+        campoTipo.value = tipo;
+    }
+
+    try{
+        prepararChave(campoChave.value,campoTipo.value);
+    }catch(e){
+        avisar(e.message);
+        return;
+    }
+
+    if(!salvarDados()) return;
+
+    edicao.style.display = "none";
+    btnEditar.textContent = "⚙ EDITAR DADOS DO RECEBEDOR";
+
+    avisar("Dados do recebedor salvos!");
+}
+
+);
+
+function salvarRegistros(){
+    try{
+        localStorage.setItem(
+            CHAVE_STORAGE,
+            JSON.stringify(registros)
+        );
+
+        return true;
+
+    }catch(e){
+        avisar("Não foi possível salvar os registros.");
+        return false;
+    }
+}
+
+function carregarRegistros(){
+    try{
+        const dados = JSON.parse(
+            localStorage.getItem(CHAVE_STORAGE)
+        );
+
+        registros = Array.isArray(dados) ? dados : [];
+
+        registros = registros.filter(item =>
+            item &&
+            Number.isFinite(Number(item.id)) &&
+            Number.isFinite(Number(item.valor))
+        );
+
+        proximoId = registros.length
+            ? Math.max(...registros.map(item=>Number(item.id)))+1
+            : 1;
+
+    }catch(e){
+        registros = [];
+        proximoId = 1;
+    }
+}
+
+function adicionarRegistro(
+    nome,
+    chave,
+    tipo,
+    cidade,
+    valor,
+    nomeCliente
+){
+    const registro = {
+        id:proximoId,
+        nome:nome,
+        chave:chave,
+        tipo:tipo,
+        cidade:cidade,
+        valor:valor,
+        nomeCliente:nomeCliente,
+        status:"PENDENTE",
+        data:new Date().toLocaleString("pt-BR")
+    };
+
+    registros.push(registro);
+
+    if(!salvarRegistros()){
+        registros.pop();
+        return false;
+    }
+
+    proximoId++;
+    atualizarLista();
+
+    return true;
+}
+
+function atualizarLista(){
+    listaPix.innerHTML = "";
+
+    let total = 0;
+
+    if(registros.length === 0){
+        listaPix.innerHTML =
+            '<div class="vazio">Nenhum Pix gerado ainda.</div>';
+    }
+
+    registros.forEach(function(item){
+        total += Number(item.valor);
+
+        const confirmado = item.status === "CONFIRMADO";
+
+        const div = document.createElement("div");
+        div.className = "item-pix";
+
+        div.innerHTML = `
+            <div class="item-topo">
+                <div class="item-valor">${moeda(item.valor)}</div>
+
+                <span style="display:none" class="status ${confirmado?"confirmado":"pendente"}">
+                    ${confirmado?"CONFIRMADO":"PENDENTE"}
+                </span>
+            </div>
+
+            <div class="item-nome">
+                Cliente: ${escapeHTML(item.nomeCliente||"Não informado")}
+            </div>
+
+            <div class="item-nome">
+                Recebedor: ${escapeHTML(item.nome||"")}
+            </div>
+
+            <div class="item-data">
+                ${escapeHTML(item.data||"")}
+            </div>
+
+            <div class="acoes">
+
+                <button style="display:none" class="btn-confirmar"
+                    type="button"
+                    data-acao="confirmar"
+                    data-id="${Number(item.id)}"
+                    ${confirmado?"disabled":""}>
+                    ${confirmado?"✓ CONFIRMADO":"CONFIRMAR"}
+                </button>
+
+                <button style="display:none" class="btn-excluir"
+                    type="button"
+                    data-acao="excluir"
+                    data-id="${Number(item.id)}">
+                    🗑 EXCLUIR
+                </button>
+
+            </div>
+        `;
+
+        listaPix.appendChild(div);
+    });
+
+    totalGeral.textContent = moeda(total);
+
+    contagem.textContent = registros.length +
+        (registros.length===1?" registro":" registros");
+}
+
+listaPix.addEventListener("click",function(event){
+    const botao = event.target.closest("button");
+
+    if(!botao) return;
+
+    const id = Number(botao.dataset.id);
+    const acao = botao.dataset.acao;
+
+    const indice = registros.findIndex(
+        item=>Number(item.id)===id
+    );
+
+    if(indice === -1) return;
+
+    if(acao === "confirmar"){
+        if(registros[indice].status === "CONFIRMADO"){
+            return;
+        }
+
+        registros[indice].status = "CONFIRMADO";
+
+        if(!salvarRegistros()){
+            registros[indice].status = "PENDENTE";
+            atualizarLista();
+            return;
+        }
+
+        atualizarLista();
+        avisar("Registro confirmado manualmente!");
+    }
+
+    if(acao === "excluir"){
+        if(!confirm("Deseja excluir este registro?")){
+            return;
+        }
+
+        const removido = registros.splice(indice,1)[0];
+
+        if(!salvarRegistros()){
+            registros.splice(indice,0,removido);
+            atualizarLista();
+            return;
+        }
+
+        atualizarLista();
+        avisar("Registro excluído!");
+    }
+});
+
+form.addEventListener("submit",function(event){
+    event.preventDefault();
+
+    const nomeOriginal = campoNome.value.trim();
+    const cidadeOriginal = campoCidade.value.trim();
+    const nomeCliente = campoNomeCliente.value.trim();
+    const valor = Number(campoValor.value);
+
+    if(!nomeCliente){
+        avisar("Informe o nome do cliente.");
+        campoNomeCliente.focus();
+        return;
+    }
+
+    if(!nomeOriginal ||
+       !campoChave.value.trim() ||
+       !cidadeOriginal){
+
+        avisar("Configure os dados do recebedor.");
+
+        edicao.style.display = "block";
+        btnEditar.textContent = "✖ FECHAR EDIÇÃO";
+
+        return;
+    }
+
+    if(!Number.isFinite(valor) ||
+       valor < 0.01 ||
+       valor > 999999.99){
+
+        avisar("Digite um valor válido.");
+        return;
+    }
+
+    if(typeof QRCode === "undefined"){
+        avisar("QR Code não carregado. Verifique a internet.");
+        return;
+    }
+
+    let chave;
+
+    const tipoDetectado =
+        identificarTipoChave(campoChave.value);
+
+    if(tipoDetectado){
+        campoTipo.value = tipoDetectado;
+    }
+
+    try{
+        chave = prepararChave(
+            campoChave.value,
+            campoTipo.value
+        );
+    }catch(e){
+        avisar(e.message);
+        edicao.style.display = "block";
+        return;
+    }
+
+    try{
+        const nome = limparTexto(nomeOriginal)
+            .substring(0,25)
+            .toUpperCase();
+
+        const cidade = limparTexto(cidadeOriginal)
+            .substring(0,15)
+            .toUpperCase();
+
+        const payload = criarPix(
+            nome,
+            chave,
+            cidade,
+            valor
+        );
+
+        codigoPix.value = payload;
+        valorGerado.textContent = moeda(valor);
+        nomeGerado.textContent = "Recebedor: " + nome;
+
+        clienteGerado.textContent =
+            "Cliente: " + nomeCliente;
+
+        qrContainer.innerHTML = "";
+
+        new QRCode(qrContainer,{
+            text:payload,
+            width:230,
+            height:230,
+            correctLevel:QRCode.CorrectLevel.M
+        });
+
+        if(!adicionarRegistro(
+            nome,
+            chave,
+            campoTipo.value,
+            cidade,
+            valor,
+            nomeCliente
+        )){
+            resultado.style.display = "block";
+            avisar("Pix gerado, mas não foi possível salvar.");
+            return;
+        }
+
+        resultado.style.display = "block";
+        mensagem.style.display = "none";
+
+        salvarDados();
+
+    }catch(e){
+        avisar("Erro ao gerar Pix: " + e.message);
+    }
+});
+
+document.getElementById("btnCopiar").addEventListener("click",async function(){
+    if(!codigoPix.value){
+        avisar("Gere o Pix primeiro!");
+        return;
+    }
+
+    try{
+        await navigator.clipboard.writeText(codigoPix.value);
+        avisar("Código Pix copiado!");
+
+    }catch(e){
+        codigoPix.focus();
+        codigoPix.select();
+
+        const sucesso = document.execCommand("copy");
+
+        avisar(sucesso
+            ? "Código Pix copiado!"
+            : "Copie manualmente.");
+    }
+});
+
+document.getElementById("btnWhatsApp").addEventListener("click",function(){
+    if(!codigoPix.value){
+        avisar("Gere o Pix primeiro!");
+        return;
+    }
+
+    const texto =
+        "Olá! Segue o Pix para pagamento:\n\n" +
+        "Cliente: " + campoNomeCliente.value.trim() +
+        "\nValor: " + campoValor.value +
+        "\n\n" + codigoPix.value;
+
+    window.open(
+        "https://wa.me/?text=" + encodeURIComponent(texto),
+        "_blank"
+    );
+});
+
+document.getElementById("btnAtualizar").addEventListener("click",function(){
+    campoValor.value = "";
+    campoNomeCliente.value = "";
+
+    qrContainer.innerHTML = "";
+    codigoPix.value = "";
+    valorGerado.textContent = "";
+    nomeGerado.textContent = "";
+    clienteGerado.textContent = "";
+
+    resultado.style.display = "none";
+    mensagem.style.display = "none";
+
+    campoNomeCliente.focus();
+});
+
+carregarDados();
+carregarRegistros();
+atualizarResumo();
+atualizarLista();
+atualizarDica();
+
+</script>
+
+</body>
+</html>
