@@ -268,17 +268,18 @@ button {
 
 const TAM = 10;
 
-const palavrasBase = [
-  "BRASIL",
-  "FUTEBOL",
-  "AMOR",
-  "SORTE",
-  "JOGO",
-  "PIX",
-  "GOL",
-  "TIME"
+const bancoPalavras = [
+  "BRASIL", "CHARLES","FUTEBOL", "AMOR", "SORTE","BIBLIA",
+  "JOGO", "PIX", "GOL", "TIME","SUELI","BARRACA","RICO","VENTILADOR",
+  "CASA", "CARRO", "MOTO", "AMIGO",
+  "FAMILIA", "DINHEIRO", "PREMIO",
+  "CAMPO", "BOLA","CANDOMBLÉ","CHAPEU", "LIVRO","MOANA","MULTYPLAY","JESUS", "ESCOLA","SCARLET","MOTOCICLISTA",
+  "ANIMAL", "PRAIA", "FLORESTA",
+  "ESTRELA", "PLANETA", "MUSICA",
+  "FELICIDADE", "PEROLLA","COMPUTADOR", "CELULAR","143"
 ];
 
+let palavrasBase = [];
 let matriz = [];
 let encontradas = [];
 let selecao = [];
@@ -400,7 +401,11 @@ function novoJogo() {
   segundos = 0;
   encontradas = [];
   selecao = [];
-
+  
+// Sorteia 8 palavras diferentes a cada partida.
+palavrasBase = [...bancoPalavras]
+  .sort(() => Math.random() - 0.5)
+  .slice(0, 8);
   montarGrade();
 
   atualizarPainel();
