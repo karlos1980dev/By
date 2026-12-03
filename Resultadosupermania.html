@@ -1,0 +1,1288 @@
+
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#071b3a">
+<title>SUPER MANIA ADMIN</title>
+
+<script src="https://www.gstatic.com/firebasejs/11.9.1/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/11.9.1/firebase-database-compat.js"></script>
+
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{
+ font-family:Arial,sans-serif;
+ background:#071426;
+ color:#fff;
+ padding:12px
+}
+.container{max-width:1100px;margin:auto}
+header{
+ background:linear-gradient(135deg,#0878df,#063b85);
+ padding:20px;border-radius:15px;
+ margin-bottom:15px;
+ box-shadow:0 5px 20px #0878df30
+}
+header h1{color:#fff;font-size:27px}
+header p{margin-top:7px;font-size:13px;color:#dcecff}
+.topo{
+ display:flex;justify-content:space-between;
+ align-items:center;gap:10px;flex-wrap:wrap
+}
+.status-conexao{
+ font-size:12px;margin-top:12px;
+ color:#dcecff;overflow-wrap:anywhere
+}
+.grid{
+ display:grid;
+ grid-template-columns:repeat(4,minmax(0,1fr));
+ gap:10px;margin-bottom:15px
+}
+.card,.painel{
+ background:#102642;
+ border:1px solid #28517e;
+ border-radius:12px;padding:14px
+}
+.card{min-width:0}
+.card small{display:block;color:#b8cde5;font-size:12px}
+.card strong{
+ display:block;margin-top:9px;color:#62b5ff;
+ font-size:21px;overflow-wrap:anywhere
+}
+.painel{margin-bottom:15px}
+h2{font-size:17px;margin-bottom:12px;color:#72bdff}
+.filtros{
+ display:grid;grid-template-columns:2fr 1fr;
+ gap:8px;margin-bottom:12px
+}
+input,select,textarea{
+ width:100%;min-width:0;padding:12px;
+ border:1px solid #41658c;border-radius:8px;
+ background:#07182d;color:#fff;font-size:14px;
+ outline:none
+}
+input:focus,select:focus,textarea:focus{border-color:#55b1ff}
+button{
+ border:0;border-radius:7px;padding:10px;
+ font-weight:bold;cursor:pointer;font-size:12px
+}
+button:disabled{opacity:.5;cursor:wait}
+.btn-atualizar{background:#fff;color:#07509c}
+.btn-pago{background:#20c878;color:#062b19}
+.btn-pendente{background:#ffbd45;color:#352000}
+.btn-copiar{background:#147bd1;color:#fff}
+.lista{display:grid;gap:12px}
+.aposta{
+ background:#0a1d34;border:1px solid #31577d;
+ border-radius:12px;padding:14px;min-width:0
+}
+.aposta-topo{
+ display:flex;justify-content:space-between;
+ align-items:flex-start;gap:10px;
+ flex-wrap:wrap;margin-bottom:12px
+}
+.codigo{
+ font-size:17px;color:#76c2ff;
+ font-weight:bold;overflow-wrap:anywhere
+}
+.badge{
+ display:inline-block;padding:6px 9px;
+ border-radius:20px;font-size:11px;font-weight:bold
+}
+.badge-pendente{background:#ffbd45;color:#241800}
+.badge-pago,.badge-ganhou{background:#20c878;color:#062b19}
+.badge-perdeu{background:#d94352;color:white}
+.badge-sem-regra{background:#63758b;color:#fff}
+.dados{
+ display:grid;grid-template-columns:repeat(3,minmax(0,1fr));
+ gap:12px;margin-bottom:12px
+}
+.dado{min-width:0;overflow-wrap:anywhere}
+.dado small{
+ display:block;color:#a9c0d9;
+ font-size:11px;margin-bottom:5px
+}
+.dado strong{
+ font-size:14px;overflow-wrap:anywhere;word-break:break-word
+}
+.secao-cliente{
+ border:1px solid #31577d;background:#102642;
+ border-radius:10px;padding:12px;margin-bottom:12px
+}
+.secao-cliente h3{
+ color:#72bdff;font-size:14px;margin-bottom:12px
+}
+.pix-linha{
+ display:flex;gap:7px;align-items:stretch;margin-top:6px
+}
+.pix-linha .pix-texto{
+ flex:1;min-width:0;padding:10px;
+ background:#07182d;border:1px solid #31577d;
+ border-radius:7px;font-size:13px;
+ overflow-wrap:anywhere;word-break:break-word
+}
+.pix-linha button{flex-shrink:0}
+.numeros{
+ padding:10px;background:#102b49;
+ border-radius:8px;margin-bottom:12px;
+ line-height:1.8;overflow-wrap:anywhere;word-break:break-word
+}
+.acoes{display:flex;gap:7px;flex-wrap:wrap}
+.acoes button{flex:1;min-width:140px}
+.vazio{text-align:center;padding:30px;color:#b8cde5}
+.erro{color:#ff8888}
+.aviso{
+ font-size:12px;color:#b8cde5;
+ line-height:1.6;margin-top:10px
+}
+.rodape{
+ text-align:center;font-size:11px;
+ color:#8da7c2;padding:15px
+}
+.toast{
+ position:fixed;bottom:18px;left:50%;
+ transform:translateX(-50%);
+ background:#fff;color:#073568;
+ padding:12px 18px;border-radius:9px;
+ font-size:13px;font-weight:bold;z-index:9999;
+ box-shadow:0 5px 20px #0008;
+ display:none;max-width:90%;text-align:center
+}
+.resultado-admin{
+ background:#102642;border:2px solid #3189d9;
+ border-radius:12px;padding:15px;margin-bottom:15px
+}
+.resultado-admin h2{color:#72bdff;margin-bottom:12px}
+.resultado-admin label{
+ display:block;margin:12px 0 6px;
+ font-size:13px;font-weight:bold
+}
+.resultado-admin textarea{
+ min-height:100px;resize:vertical
+}
+.resultado-admin button{
+ width:100%;margin-top:12px;padding:14px;
+ background:#20c878;color:#062b19;font-weight:900
+}
+.resultado-atual{
+ margin-top:12px;padding:12px;
+ background:#071b32;border-radius:8px;
+ color:#8ccaff;line-height:1.8;
+ overflow-wrap:anywhere;white-space:pre-line
+}
+.resultado-atual strong{display:block;margin-bottom:5px}
+.conferencia-aposta{border:1px solid #31577d}
+.btn-excluir{
+ background:#d94352;color:#fff;width:38px;height:38px;
+ padding:0;border-radius:9px;font-size:23px;
+ font-weight:900;display:flex;align-items:center;
+ justify-content:center;flex-shrink:0
+}
+.btn-excluir:hover{background:#ff3048}
+.regra{
+ background:#071b32;border:1px solid #31577d;
+ border-radius:9px;padding:12px;margin-bottom:12px;
+ line-height:1.8;font-size:13px
+}
+.regra strong{color:#72bdff}
+@media(max-width:700px){
+ body{padding:7px}
+ header{padding:15px}
+ header h1{font-size:23px}
+ .grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+ .card{padding:12px}
+ .card strong{font-size:19px}
+ .filtros{grid-template-columns:1fr}
+ .dados{grid-template-columns:repeat(2,minmax(0,1fr));gap:13px}
+ .painel{padding:10px}
+ .aposta{padding:11px}
+ .pix-linha{flex-direction:column}
+ .pix-linha button{width:100%}
+ .acoes button{min-width:100%}
+}
+@media(max-width:350px){
+ .dados{grid-template-columns:1fr}
+}
+</style>
+</head>
+
+<body>
+<div class="container">
+
+<header>
+ <div class="topo">
+  <div>
+   <h1>🔵 SUPER MANIA ADMIN</h1>
+   <p>Painel de gerenciamento de apostas</p>
+  </div>
+  <button class="btn-atualizar" id="btnAtualizar" type="button">
+   ↻ ATUALIZAR
+  </button>
+ </div>
+ <div class="status-conexao" id="conexao">
+  ● Conectando ao Firebase...
+ </div>
+</header>
+
+<section class="resultado-admin">
+ <h2>🎯 PUBLICAR RESULTADO SUPER MANIA</h2>
+
+ <label for="dataResultado">Data do sorteio</label>
+ <input type="date" id="dataResultado">
+
+ <label for="extracaoResultado">Extração</label>
+ <input type="text" id="extracaoResultado" value="21:00">
+
+ <label for="numerosResultado">
+  20 números sorteados (00 a 99)
+ </label>
+ <textarea id="numerosResultado"
+ placeholder="00 05 10 15 20 25 30 35 40 45 50 55 60 65 70 75 80 85 90 99"></textarea>
+
+ <button id="btnSalvarResultado" type="button">
+  💾 PUBLICAR RESULTADO
+ </button>
+
+ <div class="resultado-atual">
+  <strong>RESULTADO DA DATA SELECIONADA</strong>
+  <div id="resultadoAtual">Nenhum resultado cadastrado.</div>
+ </div>
+
+ <div class="resultado-atual">
+  <strong>CONFERÊNCIA GERAL</strong>
+  <div id="resumoConferencia">Aguardando resultado.</div>
+ </div>
+</section>
+
+<section class="regra">
+ <strong>🏆 REGRA DE PREMIAÇÃO — APOSTA DE 60 NÚMEROS</strong><br>
+ 19 acertos: <strong>R$ 50,00</strong><br>
+ 18 acertos: <strong>R$ 40,00</strong><br>
+ 17 acertos: <strong>R$ 20,00</strong><br>
+ 20 acertos: sem prêmio automático configurado.<br>
+ Apostas de 65, 70, 75, 80 e 85 números: sem essas premiações.
+</section>
+
+<section class="grid">
+ <div class="card">
+  <small>Total de apostas</small>
+  <strong id="totalApostas">0</strong>
+ </div>
+ <div class="card">
+  <small>Aguardando pagamento</small>
+  <strong id="totalPendentes">0</strong>
+ </div>
+ <div class="card">
+  <small>Pagamentos confirmados</small>
+  <strong id="totalPagos">0</strong>
+ </div>
+ <div class="card">
+  <small>Valor recebido confirmado</small>
+  <strong id="valorRecebido">R$ 0,00</strong>
+ </div>
+</section>
+
+<section class="painel">
+ <h2>🔎 Buscar apostas e clientes</h2>
+
+ <div class="filtros">
+  <input id="busca" type="search"
+   placeholder="Nome, Pix, telefone, código ou número..."
+   autocomplete="off">
+
+  <select id="filtroStatus">
+   <option value="TODOS">Todos os pagamentos</option>
+   <option value="PENDENTE">Aguardando pagamento</option>
+   <option value="PAGO">Pagamento confirmado</option>
+  </select>
+ </div>
+
+ <div id="resumoFiltro" style="font-size:12px;color:#b8cde5">
+  Carregando apostas...
+ </div>
+
+ <div class="aviso">
+  Os dados pessoais exibidos são os que estiverem gravados no Firebase.
+  Se algum dado não estiver cadastrado na aposta, será necessário salvá-lo
+  também na página principal.
+ </div>
+</section>
+
+<section class="painel">
+ <h2>📋 Apostas registradas</h2>
+ <div id="listaApostas" class="lista">
+  <div class="vazio">Carregando dados do Firebase...</div>
+ </div>
+</section>
+
+<div class="rodape">
+ SUPER MANIA • Painel administrativo • Firebase Realtime Database
+</div>
+
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+/* FIREBASE */
+const firebaseConfig = {
+ databaseURL:"https://loteriasmj-274f9-default-rtdb.firebaseio.com/"
+};
+
+if(!firebase.apps.length){
+ firebase.initializeApp(firebaseConfig);
+}
+
+const db=firebase.database();
+
+const apostasRef=db.ref("apostas/SUPERMANIA");
+const resultadosRef=db.ref("resultados/SUPERMANIA");
+
+/* ELEMENTOS E ESTADO */
+const el=id=>document.getElementById(id);
+
+let apostas={};
+let resultadosPorData={};
+let toastTimer=null;
+let listenerApostasAtivo=false;
+
+/* PREMIAÇÃO FIXA EXCLUSIVA PARA 60 NÚMEROS */
+const tabelaPremios={
+ 60:{
+  19:50,
+  18:40,
+  17:20
+ }
+};
+
+/* UTILITÁRIOS */
+function moeda(valor){
+ return Number(valor||0).toLocaleString("pt-BR",{
+  style:"currency",
+  currency:"BRL"
+ });
+}
+
+function textoSeguro(valor){
+ return String(valor??"").replace(/[&<>"']/g,char=>({
+  "&":"&amp;",
+  "<":"&lt;",
+  ">":"&gt;",
+  '"':"&quot;",
+  "'":"&#39;"
+ })[char]);
+}
+
+function valorCampo(obj,campos){
+ for(const campo of campos){
+  const v=obj&&obj[campo];
+
+  if(v!==undefined&&v!==null&&String(v).trim()!==""){
+   if(typeof v!=="object")return String(v).trim();
+  }
+ }
+ return "";
+}
+
+function obterNome(a){
+ return valorCampo(a,[
+  "nome","nomeCliente","nomeCompleto","nomeApostador",
+  "apostador","clienteNome","cliente","usuarioNome"
+ ]);
+}
+
+function obterPix(a){
+ return valorCampo(a,[
+  "chavePix","pix","pixKey","chave","chaveDoPix",
+  "pixCliente","chavePixCliente","dadosPix"
+ ]);
+}
+
+function obterTipoPix(a){
+ return valorCampo(a,[
+  "tipoPix","tipoChavePix","tipoChave","pixTipo","tipoDaChave"
+ ]);
+}
+
+function obterTelefone(a){
+ return valorCampo(a,[
+  "telefone","celular","whatsapp","numeroTelefone",
+  "telefoneCliente","contato"
+ ]);
+}
+
+function obterDocumento(a){
+ return valorCampo(a,["cpf","documento","cpfCliente"]);
+}
+
+function normalizarStatus(a){
+ return String(a.statusPagamento||"PENDENTE").toUpperCase()==="PAGO"
+  ?"PAGO":"PENDENTE";
+}
+
+function dataOrdenacao(a){
+ return Number(a.criadoEm||a.timestamp||a.dataCriacao||0);
+}
+
+function mostrarToast(msg){
+ const t=el("toast");
+ t.textContent=msg;
+ t.style.display="block";
+
+ clearTimeout(toastTimer);
+
+ toastTimer=setTimeout(()=>{
+  t.style.display="none";
+ },2800);
+}
+
+function dataISOAtual(){
+ const p=new Intl.DateTimeFormat("en-CA",{
+  timeZone:"America/Sao_Paulo",
+  year:"numeric",
+  month:"2-digit",
+  day:"2-digit"
+ }).formatToParts(new Date());
+
+ const o={};
+ p.forEach(x=>o[x.type]=x.value);
+
+ return `${o.year}-${o.month}-${o.day}`;
+}
+
+function formatarDataBR(iso){
+ if(!/^\d{4}-\d{2}-\d{2}$/.test(String(iso||"")))return "-";
+
+ const [a,m,d]=iso.split("-");
+ return `${d}/${m}/${a}`;
+}
+
+/* DATA DA APOSTA */
+function chaveDataAposta(a){
+ const dataISO=String(a.dataISO||"").trim();
+
+ if(/^\d{4}-\d{2}-\d{2}$/.test(dataISO)){
+  return dataISO;
+ }
+
+ const d=String(a.data||"").trim();
+
+ if(/^\d{4}-\d{2}-\d{2}$/.test(d)){
+  return d;
+ }
+
+ const m=d.match(/^(\d{2})\/(\d{2})\/(\d{4})$/);
+
+ return m?`${m[3]}-${m[2]}-${m[1]}`:"";
+}
+
+/* QUANTIDADE DE NÚMEROS DO JOGO */
+function quantidadeJogo(jogo){
+ const quantidade=Number(jogo.quantidade);
+
+ if(Number.isInteger(quantidade)&&quantidade>0){
+  return quantidade;
+ }
+
+ return Array.isArray(jogo.numeros)
+  ?jogo.numeros.length
+  :0;
+}
+
+/* JOGOS DA APOSTA */
+function obterJogos(a){
+ return Array.isArray(a.jogos)
+  ?a.jogos
+  :[{numeros:a.numeros||[]}];
+}
+
+/* NORMALIZAR NÚMEROS DO RESULTADO */
+function normalizarNumerosResultado(texto){
+ const partes=String(texto||"")
+  .trim()
+  .split(/[\s,;.-]+/)
+  .filter(Boolean);
+
+ const nums=partes.map(x=>Number(x));
+
+ if(nums.length!==20){
+  throw new Error("Informe exatamente 20 números sorteados.");
+ }
+
+ if(nums.some(n=>!Number.isInteger(n)||n<0||n>99)){
+  throw new Error("Use somente números de 00 a 99.");
+ }
+
+ if(new Set(nums).size!==20){
+  throw new Error("Não pode repetir números no resultado.");
+ }
+
+ return nums
+  .sort((a,b)=>a-b)
+  .map(n=>String(n).padStart(2,"0"));
+}
+
+/* CALCULAR PRÊMIO DE UM JOGO */
+function calcularPremioJogo(quantidade,acertos){
+ const regra=tabelaPremios[quantidade];
+
+ if(!regra){
+  return null;
+ }
+
+ return regra[acertos]||0;
+}
+
+/* CONFERIR APOSTA */
+function conferirAposta(a){
+ const data=chaveDataAposta(a);
+
+ if(!data)return null;
+
+ const r=resultadosPorData[data];
+
+ if(!r||!Array.isArray(r.numeros))return null;
+
+ const sorteados=new Set(
+  r.numeros.map(n=>String(n).padStart(2,"0"))
+ );
+
+ const jogos=obterJogos(a);
+
+ const conferencias=jogos.map((jogo,index)=>{
+  const numeros=Array.isArray(jogo.numeros)
+   ?jogo.numeros.map(n=>String(n).padStart(2,"0"))
+   :[];
+
+  const acertos=numeros.filter(n=>sorteados.has(n)).length;
+  const quantidade=quantidadeJogo(jogo);
+  const premio=calcularPremioJogo(quantidade,acertos);
+
+  let status="SEM_REGRA";
+  let valorPremio=0;
+
+  if(premio!==null){
+   if(premio>0){
+    status="GANHOU";
+    valorPremio=premio;
+   }else{
+    status="PERDEU";
+   }
+  }
+
+  return{
+   jogo:index+1,
+   numeros,
+   quantidade,
+   acertos,
+   status,
+   premio:valorPremio
+  };
+ });
+
+ return{
+  data,
+  jogos:conferencias,
+  quantidade:conferencias.length,
+  ganhadores:conferencias.filter(j=>j.status==="GANHOU").length,
+  perdedores:conferencias.filter(j=>j.status==="PERDEU").length,
+  semRegra:conferencias.filter(j=>j.status==="SEM_REGRA").length,
+  premioTotal:conferencias.reduce((s,j)=>s+j.premio,0)
+ };
+}
+
+/* PUBLICAR RESULTADO */
+async function salvarResultado(){
+ const botao=el("btnSalvarResultado");
+
+ try{
+  const data=el("dataResultado").value;
+
+  if(!data){
+   throw new Error("Selecione a data do sorteio.");
+  }
+
+  const numeros=normalizarNumerosResultado(
+   el("numerosResultado").value
+  );
+
+  botao.disabled=true;
+  botao.textContent="PUBLICANDO...";
+
+  const registro={
+   data:formatarDataBR(data),
+   dataISO:data,
+   extracao:el("extracaoResultado").value.trim()||"21:00",
+   numeros,
+   atualizadoEm:firebase.database.ServerValue.TIMESTAMP
+  };
+
+  await resultadosRef.child(data).set(registro);
+
+  el("numerosResultado").value=numeros.join(" ");
+
+  mostrarToast("Resultado publicado! Conferência atualizada.");
+
+ }catch(e){
+  mostrarToast(e.message||"Erro ao publicar resultado.");
+ }finally{
+  botao.disabled=false;
+  botao.textContent="💾 PUBLICAR RESULTADO";
+ }
+}
+
+/* MOSTRAR RESULTADO SELECIONADO */
+function mostrarResultadoSelecionado(){
+ const data=el("dataResultado").value;
+ const r=resultadosPorData[data];
+
+ if(!r){
+  el("resultadoAtual").textContent=
+   "Nenhum resultado cadastrado para esta data.";
+  el("numerosResultado").value="";
+  return;
+ }
+
+ el("numerosResultado").value=Array.isArray(r.numeros)
+  ?r.numeros.join(" ")
+  :"";
+
+ el("extracaoResultado").value=r.extracao||"21:00";
+
+ el("resultadoAtual").textContent=
+  `${r.data||formatarDataBR(data)} • Extração ${r.extracao||"21:00"}\n`+
+  `${(r.numeros||[]).join(" - ")}`;
+}
+
+/* RESUMO DA CONFERÊNCIA */
+function atualizarResumoConferencia(){
+ let totalJogos=0;
+ let conferidos=0;
+ let ganhou=0;
+ let perdeu=0;
+ let semRegra=0;
+ let premios=0;
+
+ Object.values(apostas).forEach(a=>{
+  if(!a||typeof a!=="object")return;
+
+  const jogos=obterJogos(a);
+  totalJogos+=jogos.length;
+
+  const conferencia=conferirAposta(a);
+
+  if(!conferencia)return;
+
+  conferidos+=conferencia.quantidade;
+  ganhou+=conferencia.ganhadores;
+  perdeu+=conferencia.perdedores;
+  semRegra+=conferencia.semRegra;
+  premios+=conferencia.premioTotal;
+ });
+
+ el("resumoConferencia").textContent=
+  `${conferidos} de ${totalJogos} jogos conferidos • `+
+  `${ganhou} premiados • ${perdeu} sem prêmio • `+
+  `${semRegra} sem regra configurada • `+
+  `Prêmios calculados: ${moeda(premios)}`;
+}
+
+/* COPIAR PIX */
+async function copiarTexto(texto){
+ texto=String(texto||"").trim();
+
+ if(!texto){
+  mostrarToast("Não há informação para copiar.");
+  return;
+ }
+
+ try{
+  if(navigator.clipboard&&window.isSecureContext){
+   await navigator.clipboard.writeText(texto);
+  }else{
+   const c=document.createElement("textarea");
+   c.value=texto;
+   c.style.position="fixed";
+   c.style.left="-9999px";
+   c.setAttribute("readonly","");
+   document.body.appendChild(c);
+   c.select();
+   c.setSelectionRange(0,c.value.length);
+
+   const ok=document.execCommand("copy");
+   c.remove();
+
+   if(!ok)throw new Error("Falha ao copiar");
+  }
+
+  mostrarToast("Copiado com sucesso!");
+
+ }catch(e){
+  mostrarToast("Não foi possível copiar automaticamente.");
+ }
+}
+
+/* RESUMO FINANCEIRO */
+function atualizarResumo(){
+ const lista=Object.values(apostas)
+  .filter(a=>a&&typeof a==="object");
+
+ const pendentes=lista.filter(a=>normalizarStatus(a)==="PENDENTE");
+ const pagos=lista.filter(a=>normalizarStatus(a)==="PAGO");
+
+ const recebido=pagos.reduce((s,a)=>{
+  return s+Number(
+   a.valorCobrancaPix??
+   a.valorTotal??
+   a.valorDigitado??
+   0
+  );
+ },0);
+
+ el("totalApostas").textContent=lista.length;
+ el("totalPendentes").textContent=pendentes.length;
+ el("totalPagos").textContent=pagos.length;
+ el("valorRecebido").textContent=moeda(recebido);
+
+ atualizarResumoConferencia();
+}
+
+/* RENDERIZAR APOSTAS */
+function renderizarApostas(){
+ const lista=el("listaApostas");
+
+ const busca=el("busca").value
+  .trim()
+  .toLocaleLowerCase("pt-BR");
+
+ const filtro=el("filtroStatus").value;
+
+ const entradas=Object.entries(apostas)
+  .filter(([id,a])=>a&&typeof a==="object")
+  .sort((x,y)=>dataOrdenacao(y[1])-dataOrdenacao(x[1]));
+
+ const filtradas=entradas.filter(([id,a])=>{
+  const status=normalizarStatus(a);
+
+  if(filtro!=="TODOS"&&filtro!==status)return false;
+
+  const jogos=obterJogos(a);
+
+  const todosNumeros=jogos
+   .map(j=>(j.numeros||[]).join(" "))
+   .join(" ");
+
+  const conteudo=[
+   id,
+   a.numeroControle,
+   obterNome(a),
+   obterPix(a),
+   obterTipoPix(a),
+   obterTelefone(a),
+   obterDocumento(a),
+   a.valorDigitado,
+   a.valorTotal,
+   a.totalReceber,
+   a.data,
+   a.hora,
+   todosNumeros,
+   a.extracao,
+   a.nomeJogo
+  ].join(" ").toLocaleLowerCase("pt-BR");
+
+  return conteudo.includes(busca);
+ });
+
+ el("resumoFiltro").textContent=
+  `${filtradas.length} aposta(s) encontrada(s)`;
+
+ if(!filtradas.length){
+  lista.innerHTML='<div class="vazio">Nenhuma aposta encontrada.</div>';
+  return;
+ }
+
+ lista.innerHTML=filtradas.map(([id,a])=>{
+  const status=normalizarStatus(a);
+  const nome=obterNome(a);
+  const pix=obterPix(a);
+  const tipoPix=obterTipoPix(a);
+  const telefone=obterTelefone(a);
+  const documento=obterDocumento(a);
+
+  const jogos=obterJogos(a);
+  const conferencia=conferirAposta(a);
+
+  const jogosHTML=jogos.map((jogo,index)=>{
+   const numeros=(jogo.numeros||[])
+    .map(n=>String(n).padStart(2,"0"))
+    .join(" • ");
+
+   return`
+    <div style="
+     background:#071b32;
+     border:1px solid #287ac0;
+     border-radius:9px;
+     padding:12px;
+     margin-top:9px;
+    ">
+     <div style="
+      color:#72bdff;
+      font-size:16px;
+      font-weight:900;
+      margin-bottom:7px;
+     ">
+      🎫 JOGO ${index+1} — ${quantidadeJogo(jogo)} NÚMEROS
+     </div>
+
+     <div style="
+      color:#ffffff;
+      font-weight:bold;
+      line-height:1.8;
+      overflow-wrap:anywhere;
+     ">
+      ${textoSeguro(numeros||"Números não informados")}
+     </div>
+    </div>
+   `;
+  }).join("");
+
+  let conferenciaHTML="";
+
+  if(conferencia){
+   const resultadosHTML=conferencia.jogos.map(j=>{
+    const ganhou=j.status==="GANHOU";
+    const perdeu=j.status==="PERDEU";
+
+    const badgeClass=ganhou
+     ?"badge-ganhou"
+     :perdeu
+      ?"badge-perdeu"
+      :"badge-sem-regra";
+
+    const statusTexto=ganhou
+     ?"GANHOU"
+     :perdeu
+      ?"SEM PREMIAÇÃO"
+      :"SEM REGRA CONFIGURADA";
+
+    return`
+     <div style="
+      background:#071b32;
+      border:1px solid ${ganhou?"#20c878":"#31577d"};
+      border-radius:8px;
+      padding:10px;
+      margin-top:8px;
+     ">
+      <strong style="color:#72bdff;font-size:14px">
+       JOGO ${j.jogo}
+      </strong>
+
+      <div style="margin-top:6px">
+       Quantidade: ${j.quantidade} números
+      </div>
+
+      <div style="margin-top:5px">
+       Acertos: ${j.acertos}/20
+      </div>
+
+      <div style="margin-top:5px">
+       Prêmio: <strong>${moeda(j.premio)}</strong>
+      </div>
+
+      <span class="badge ${badgeClass}">
+       ${statusTexto}
+      </span>
+     </div>
+    `;
+   }).join("");
+
+   conferenciaHTML=`
+    <div class="numeros conferencia-aposta">
+     <strong>🎯 CONFERÊNCIA DOS JOGOS</strong>
+
+     ${resultadosHTML}
+
+     <div style="margin-top:12px;color:#20c878;font-weight:bold">
+      🏆 Jogos premiados: ${conferencia.ganhadores}
+     </div>
+
+     <div style="margin-top:5px">
+      Jogos sem premiação: ${conferencia.perdedores}
+     </div>
+
+     <div style="margin-top:5px">
+      Jogos sem regra configurada: ${conferencia.semRegra}
+     </div>
+
+     <div style="margin-top:8px;color:#72bdff;font-weight:bold">
+      Total de prêmios: ${moeda(conferencia.premioTotal)}
+     </div>
+    </div>
+   `;
+  }else{
+   conferenciaHTML=`
+    <div class="numeros conferencia-aposta">
+     <strong>🎯 CONFERÊNCIA</strong><br>
+     Aguardando resultado da data
+     ${textoSeguro(a.data||"-")}
+     • Extração ${textoSeguro(a.extracao||"21:00")}
+    </div>
+   `;
+  }
+
+  const badgeClass=status==="PAGO"
+   ?"badge-pago"
+   :"badge-pendente";
+
+  const statusTexto=status==="PAGO"
+   ?"PAGAMENTO CONFIRMADO"
+   :"AGUARDANDO PAGAMENTO";
+
+  const valorPorJogo=a.valorPorJogo??a.valorDigitado??0;
+  const valorTotal=a.valorCobrancaPix??a.valorTotal??a.valorDigitado??0;
+
+  return`
+   <article class="aposta">
+
+    <div class="aposta-topo">
+     <button type="button"
+      class="btn-excluir"
+      data-acao="excluir"
+      data-id="${textoSeguro(id)}"
+      title="Excluir aposta">
+      ×
+     </button>
+
+     <div>
+      <div class="codigo">
+       🎫 Código: ${textoSeguro(a.numeroControle||id)}
+      </div>
+
+      <div style="font-size:12px;color:#b8cde5;margin-top:6px">
+       📅 ${textoSeguro(a.data||"Data não informada")}
+       ${textoSeguro(a.hora||"")}
+      </div>
+     </div>
+
+     <span class="badge ${badgeClass}">
+      ${statusTexto}
+     </span>
+    </div>
+
+    <section class="secao-cliente">
+     <h3>👤 Dados do apostador</h3>
+
+     <div class="dados">
+      <div class="dado">
+       <small>Nome do apostador</small>
+       <strong>${textoSeguro(nome||"Não informado")}</strong>
+      </div>
+
+      <div class="dado">
+       <small>Telefone / contato</small>
+       <strong>${textoSeguro(telefone||"Não informado")}</strong>
+      </div>
+
+      <div class="dado">
+       <small>CPF / documento</small>
+       <strong>${textoSeguro(documento||"Não informado")}</strong>
+      </div>
+     </div>
+
+     <div class="dado">
+      <small>Chave Pix do apostador</small>
+
+      <div class="pix-linha">
+       <div class="pix-texto">
+        ${textoSeguro(pix||"Chave Pix não cadastrada")}
+       </div>
+
+       ${pix?`
+        <button type="button"
+         class="btn-copiar"
+         data-acao="copiar-pix"
+         data-id="${textoSeguro(id)}">
+         📋 COPIAR PIX
+        </button>
+       `:""}
+      </div>
+     </div>
+
+     ${tipoPix?`
+      <div class="dado" style="margin-top:12px">
+       <small>Tipo da chave Pix</small>
+       <strong>${textoSeguro(tipoPix)}</strong>
+      </div>
+     `:""}
+    </section>
+
+    <div class="numeros">
+     <strong>🎮 JOGOS REGISTRADOS: ${jogos.length}</strong>
+     ${jogosHTML}
+    </div>
+
+    ${conferenciaHTML}
+
+    <div class="dados">
+     <div class="dado">
+      <small>Quantidade de jogos</small>
+      <strong>${jogos.length}</strong>
+     </div>
+
+     <div class="dado">
+      <small>VALOR DA APOSTA POR JOGO</small>
+      <strong style="color:#72bdff">
+       ${moeda(valorPorJogo)}
+      </strong>
+     </div>
+
+     <div class="dado">
+      <small>TOTAL PAGO</small>
+      <strong>${moeda(valorTotal)}</strong>
+     </div>
+
+     <div class="dado">
+      <small>PRÊMIO CALCULADO</small>
+      <strong style="color:#20c878">
+       ${moeda(conferencia?conferencia.premioTotal:0)}
+      </strong>
+     </div>
+
+     <div class="dado">
+      <small>Extração</small>
+      <strong>${textoSeguro(a.extracao||"21:00")}</strong>
+     </div>
+
+     <div class="dado">
+      <small>Identificação Firebase</small>
+      <strong>${textoSeguro(id)}</strong>
+     </div>
+    </div>
+
+    <div class="acoes">
+     ${status!=="PAGO"?`
+      <button type="button"
+       class="btn-pago"
+       data-acao="status"
+       data-status="PAGO"
+       data-id="${textoSeguro(id)}">
+       ✓ CONFIRMAR PAGAMENTO
+      </button>
+     `:`
+      <button type="button"
+       class="btn-pendente"
+       data-acao="status"
+       data-status="PENDENTE"
+       data-id="${textoSeguro(id)}">
+       ↻ VOLTAR PARA PENDENTE
+      </button>
+     `}
+    </div>
+
+   </article>
+  `;
+ }).join("");
+}
+
+/* ALTERAR PAGAMENTO */
+async function alterarPagamento(id,novoStatus,botao){
+ const a=apostas[id];
+
+ if(!a){
+  alert("Aposta não encontrada.");
+  return;
+ }
+
+ if(!["PAGO","PENDENTE"].includes(novoStatus)){
+  alert("Status inválido.");
+  return;
+ }
+
+ if(novoStatus==="PAGO"){
+  const conferencia=conferirAposta(a);
+
+  const premio=conferencia
+   ?conferencia.premioTotal
+   :0;
+
+  const ok=confirm(
+   "Confirma que recebeu o Pix desta aposta?\n\n"+
+   "Apostador: "+(obterNome(a)||"Não informado")+"\n"+
+   "Código: "+(a.numeroControle||id)+"\n"+
+   "Quantidade de jogos: "+obterJogos(a).length+"\n"+
+   "Valor por jogo: "+moeda(a.valorPorJogo??a.valorDigitado)+"\n"+
+   "Total da cobrança: "+moeda(a.valorCobrancaPix??a.valorTotal??a.valorDigitado)+"\n"+
+   "Prêmio calculado: "+moeda(premio)+"\n\n"+
+   "Confirme somente após verificar o recebimento."
+  );
+
+  if(!ok)return;
+
+ }else if(!confirm("Deseja voltar esta aposta para pendente?")){
+  return;
+ }
+
+ if(botao)botao.disabled=true;
+
+ try{
+  await apostasRef.child(id).update({
+   statusPagamento:novoStatus,
+   atualizadoEm:firebase.database.ServerValue.TIMESTAMP
+  });
+
+  mostrarToast(
+   novoStatus==="PAGO"
+    ?"Pagamento confirmado."
+    :"Aposta voltou para pendente."
+  );
+
+ }catch(e){
+  alert("Erro ao atualizar: "+e.message);
+ }finally{
+  if(botao)botao.disabled=false;
+ }
+}
+
+/* EXCLUIR APOSTA */
+async function excluirAposta(id,botao){
+ const aposta=apostas[id];
+
+ if(!aposta){
+  mostrarToast("Aposta não encontrada.");
+  return;
+ }
+
+ const confirmar=confirm(
+  "⚠️ DESEJA EXCLUIR ESTA APOSTA?\n\n"+
+  "Cliente: "+(obterNome(aposta)||"Não informado")+"\n"+
+  "Código: "+(aposta.numeroControle||id)+"\n"+
+  "Valor: "+moeda(aposta.valorCobrancaPix||aposta.valorTotal||0)+"\n\n"+
+  "Esta ação excluirá permanentemente a aposta do Firebase."
+ );
+
+ if(!confirmar)return;
+
+ if(botao)botao.disabled=true;
+
+ try{
+  await apostasRef.child(id).remove();
+  mostrarToast("Aposta excluída com sucesso!");
+
+ }catch(erro){
+  console.error("Erro ao excluir:",erro);
+  mostrarToast("Erro ao excluir aposta: "+erro.message);
+
+  if(botao)botao.disabled=false;
+ }
+}
+
+/* CLIQUES NOS BOTÕES */
+el("listaApostas").addEventListener("click",event=>{
+ const b=event.target.closest("button[data-acao]");
+
+ if(!b)return;
+
+ const acao=b.dataset.acao;
+ const id=b.dataset.id;
+
+ if(acao==="excluir"){
+  excluirAposta(id,b);
+  return;
+ }
+
+ if(acao==="copiar-pix"){
+  const a=apostas[id];
+
+  if(!a){
+   mostrarToast("Aposta não encontrada.");
+   return;
+  }
+
+  copiarTexto(obterPix(a));
+  return;
+ }
+
+ if(acao==="status"){
+  alterarPagamento(id,b.dataset.status,b);
+  return;
+ }
+});
+
+/* FIREBASE - APOSTAS */
+function receberApostas(snapshot){
+ apostas=snapshot.val()||{};
+
+ el("conexao").textContent=
+  "● Firebase conectado • Atualização em tempo real";
+
+ atualizarResumo();
+ renderizarApostas();
+}
+
+function carregarApostas(){
+ el("conexao").textContent="● Atualizando informações...";
+
+ if(listenerApostasAtivo){
+  apostasRef.off("value",receberApostas);
+ }
+
+ listenerApostasAtivo=true;
+
+ apostasRef.on("value",receberApostas,error=>{
+  el("conexao").textContent="● Erro: "+error.message;
+  el("conexao").classList.add("erro");
+
+  el("listaApostas").innerHTML=
+   '<div class="vazio">Não foi possível carregar as apostas. Verifique a conexão e as regras do Firebase.</div>';
+
+  el("resumoFiltro").textContent="Falha ao carregar os dados.";
+ });
+}
+
+/* FIREBASE - RESULTADOS */
+function receberResultados(snapshot){
+ resultadosPorData=snapshot.val()||{};
+
+ mostrarResultadoSelecionado();
+ atualizarResumo();
+ renderizarApostas();
+}
+
+/* INICIALIZAÇÃO */
+el("dataResultado").value=dataISOAtual();
+
+el("dataResultado").addEventListener("change",()=>{
+ mostrarResultadoSelecionado();
+});
+
+el("btnSalvarResultado").addEventListener(
+ "click",
+ salvarResultado
+);
+
+el("btnAtualizar").addEventListener(
+ "click",
+ carregarApostas
+);
+
+el("busca").addEventListener(
+ "input",
+ renderizarApostas
+);
+
+el("filtroStatus").addEventListener(
+ "change",
+ renderizarApostas
+);
+
+resultadosRef.on("value",receberResultados,error=>{
+ el("resultadoAtual").textContent=
+  "Erro ao carregar resultados: "+error.message;
+});
+
+carregarApostas();
+</script>
+</body>
+</html>
