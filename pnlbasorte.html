@@ -3,447 +3,183 @@
 <html lang="pt-BR">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="theme-color" content="#ff00dc">
-<title>Painel - Bahia da Sorte</title>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#101522">
+<title>PAINEL ADM</title>
 
 <style>
-*{box-sizing:border-box}
+*{
+  box-sizing:border-box;
+}
 
 body{
- margin:0;
- padding:18px;
- min-height:100vh;
- display:flex;
- justify-content:center;
- align-items:center;
- font-family:Arial,sans-serif;
- background:#ff00dc;
+  margin:0;
+  padding:12px;
+  background:#080e19;
+  font-family:Arial,sans-serif;
 }
 
-.painel{
- width:100%;
- max-width:430px;
- padding:22px;
- background:white;
- border-radius:18px;
- box-shadow:0 8px 25px #0003;
+.menu-multijogo{
+  width:100%;
+  padding:14px;
+  background:#0c1220;
+  border:1px solid #263650;
+  border-radius:18px;
 }
 
-h2{
- text-align:center;
- color:#8b008b;
- margin-top:0;
+.titulo-menu{
+  text-align:center;
+  color:#f5c451;
+  font-size:23px;
+  font-weight:900;
+  letter-spacing:2px;
+  padding:12px 5px 5px;
 }
 
-.secao{
- margin-top:20px;
- padding:15px;
- border-radius:12px;
- background:#f7f7f7;
+.subtitulo-menu{
+  text-align:center;
+  color:#aab5c8;
+  font-size:10px;
+  margin-bottom:18px;
+  letter-spacing:1px;
 }
 
-.secao h3{
- margin:0 0 12px;
- color:#8b008b;
- font-size:17px;
+.secao-menu{
+  color:#f5c451;
+  font-size:12px;
+  font-weight:900;
+  margin:20px 0 10px;
+  padding-bottom:8px;
+  border-bottom:1px solid #34445f;
 }
 
-label{
- display:block;
- margin-top:12px;
- font-weight:bold;
- font-size:14px;
+.grade-menu{
+  display:grid;
+  grid-template-columns:repeat(3,minmax(0,1fr));
+  gap:9px;
 }
 
-input,button{
- width:100%;
- padding:14px;
- margin-top:10px;
- border-radius:10px;
- font-size:16px;
+.grade-menu a{
+  min-width:0;
+  min-height:85px;
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  justify-content:center;
+  gap:8px;
+  padding:8px 3px;
+  border-radius:13px;
+  border:1px solid #34445f;
+  background:linear-gradient(145deg,#202e47,#121c30);
+  color:white;
+  text-decoration:none;
+  text-align:center;
+  font-size:10px;
+  font-weight:800;
+  transition:.2s;
 }
 
-input{
- border:1px solid #ccc;
- outline-color:#ff00dc;
+.grade-menu a:active{
+  transform:scale(.95);
+  background:#34445f;
 }
 
-button{
- border:none;
- background:#16a34a;
- color:white;
- font-weight:bold;
- cursor:pointer;
+.grade-menu a:hover{
+  border-color:#f5c451;
+  box-shadow:0 0 12px #f5c45135;
 }
 
-button:disabled{opacity:.6}
-
-.secundario{background:#333}
-.visualizar{background:#8b008b}
-
-#mensagem{
- margin-top:15px;
- text-align:center;
- font-size:14px;
- overflow-wrap:anywhere;
+.icone{
+  font-size:25px;
+  line-height:1;
 }
 
-#areaPainel{display:none}
-
-#previa{
- display:none;
- width:100%;
- max-height:220px;
- object-fit:contain;
- margin-top:15px;
- border-radius:10px;
- background:white;
+.rodape-menu{
+  color:#8995aa;
+  text-align:center;
+  font-size:10px;
+  padding-top:20px;
 }
-
-.preco-atual{
- text-align:center;
- color:#15803d;
- font-size:26px;
- font-weight:900;
- margin:12px 0;
-}
-
-.pequeno{
- font-size:12px;
- color:#666;
- line-height:1.5;
+.linha-separadora{
+  grid-column: 1 / -1;
+  width:100%;
+  height:2px;
+  margin:2px 0;
+  background:linear-gradient(
+    90deg,
+    transparent,
+    #f5c451,
+    #fff0a6,
+    #f5c451,
+    transparent
+  );
+  box-shadow:0 0 6px #f5c45166;
 }
 </style>
 </head>
 
 <body>
 
-<div class="painel">
+<div class="menu-multijogo">
 
-<h2>🎯 BAHIA DA SORTE</h2>
-<p style="text-align:center">Painel administrativo</p>
+  <div class="titulo-menu">PAINEL</div>
 
-<div id="areaLogin">
+  <div class="subtitulo-menu">
+    SEU MUNDO DE JOGOS E OPORTUNIDADES
+  </div>
 
-<input
- id="senha"
- type="password"
- placeholder="Senha administrativa"
- autocomplete="current-password"
->
+  <div class="secao-menu">🎯 ADMINISTRAÇÃO</div>
 
-<button id="entrar">ENTRAR NO PAINEL</button>
+  <div class="grade-menu">
 
-</div>
+    <a href="https://multyplay.netlify.app/pnltotinhabloquear" target="_blank">
+      <span class="icone">🎯</span>
+      INDEX BAHIA DA SORTE
+    </a>
 
-<div id="areaPainel">
+    <a href="https://comprarplace.netlify.app/painebahiafire" target="_blank">
+      <span class="icone">⚙️</span>
+      PAINEL CLIENTE
+    </a>
 
-<!-- PREÇO -->
+    <a  href="https://comprarplace.netlify.app/plnbahiadasorte" target="_blank">
+      <span class="icone">🍀</span>
+      PAINEL EDITAR IMAGEM
+    </a>
+<div class="linha-separadora"></div>
+  </div>
 
-<div class="secao">
+  <div class="secao-menu">🌟 RESULTADOS PUBLICAR</div>
 
-<h3>💰 VALOR DO TÍTULO</h3>
+  <div class="grade-menu">
 
-<label>Preço atual</label>
+    <a style="display:none" href="https://multyplay.netlify.app/lotinharesultadoadm" target="_blank">
+      <span class="icone">📢</span>
+      PUBLICAR RESULTADO
+    </a>
 
-<div class="preco-atual" id="precoAtual">
-R$ 5,00
-</div>
+    <a style="display:none" href="https://multyplay.netlify.app/resultadoslotinha" target="_blank">
+      <span class="icone">🏆</span>
+      VER RESULTADOS
+    </a>
 
-<label for="novoPreco">Novo valor por título</label>
+    <a style="display:none" href="https://lototecamultijogo.netlify.app/lotinha" target="_blank">
+      <span class="icone">🎟️</span>
+      LOTINHA COM CÓDIGO
+    </a>
 
-<input
- id="novoPreco"
- type="number"
- min="0.01"
- max="100000"
- step="0.01"
- placeholder="Exemplo: 5.00"
->
+    <a style="display:none" href="https://lototecamultijogo.netlify.app/buscarcodigojb" target="_blank">
+      <span class="icone">🔎</span>
+      CONSULTAR CÓDIGO
+    </a>
 
-<button id="salvarPreco">
-💾 SALVAR NOVO VALOR
-</button>
+  </div>
 
-<p class="pequeno">
-O novo preço será atualizado automaticamente na página principal.
-</p>
-
-</div>
-
-<!-- IMAGEM -->
-
-<div class="secao">
-
-<h3>🖼️ IMAGEM DA PROMOÇÃO</h3>
-
-<label for="urlImagem">Link público da imagem</label>
-
-<input
- id="urlImagem"
- type="url"
- placeholder="https://exemplo.com/imagem.webp"
->
-
-<button class="visualizar" id="verImagem">
-VISUALIZAR IMAGEM
-</button>
-
-<img id="previa" alt="Prévia da promoção">
-
-<button id="salvarImagem">
-💾 SALVAR IMAGEM
-</button>
+  <div class="rodape-menu">
+    MULTIJOGO • TODOS OS JOGOS EM UM SÓ LUGAR
+  </div>
 
 </div>
-
-<button class="secundario" id="sair">
-SAIR DO PAINEL
-</button>
-
-</div>
-
-<div id="mensagem" role="status"></div>
-
-</div>
-
-<script type="module">
-
-import {
- initializeApp,
- getApps
-} from "https://www.gstatic.com/firebasejs/12.19.0/firebase-app.js";
-
-import {
- getDatabase,
- ref,
- get,
- set
-} from "https://www.gstatic.com/firebasejs/12.19.0/firebase-database.js";
-
-/* FIREBASE */
-
-const firebaseConfig = {
- apiKey: "AIzaSyB1lFw3PKVYqezBmf-TlcWlIoH_dG2EwkY",
- authDomain: "marketplace-af9c4.firebaseapp.com",
- databaseURL: "https://marketplace-af9c4-default-rtdb.firebaseio.com",
- projectId: "marketplace-af9c4",
- storageBucket: "marketplace-af9c4.firebasestorage.app",
- messagingSenderId: "655705511573",
- appId: "1:655705511573:web:3bb3728ca75c217374ed9c"
-};
-
-const app = getApps().length
- ? getApps()[0]
- : initializeApp(firebaseConfig);
-
-const db = getDatabase(app);
-
-/* CONFIGURAÇÕES */
-
-const SENHA = "313120";
-
-const CAMINHO_IMAGEM = "triplaChance/imagemUrl";
-const CAMINHO_PRECO = "triplaChance/preco";
-
-const $ = id => document.getElementById(id);
-
-function dinheiro(valor){
- return Number(valor).toLocaleString("pt-BR",{
-  style:"currency",
-  currency:"BRL"
- });
-}
-
-function mensagem(texto,erro=false){
- $("mensagem").textContent = texto;
- $("mensagem").style.color =
-  erro ? "#dc2626" : "#15803d";
-}
-
-/* LOGIN */
-
-$("entrar").addEventListener("click", async()=>{
-
- if($("senha").value !== SENHA){
-  mensagem("Senha incorreta!",true);
-  return;
- }
-
- $("entrar").disabled = true;
-
- try{
-
-  const [imagemSnapshot,precoSnapshot] =
-   await Promise.all([
-    get(ref(db,CAMINHO_IMAGEM)),
-    get(ref(db,CAMINHO_PRECO))
-   ]);
-
-  if(imagemSnapshot.exists()){
-   $("urlImagem").value = imagemSnapshot.val();
-  }
-
-  let preco = 5;
-
-  if(precoSnapshot.exists()){
-   const valor = Number(precoSnapshot.val());
-
-   if(Number.isFinite(valor) && valor > 0){
-    preco = valor;
-   }
-  }else{
-   await set(ref(db,CAMINHO_PRECO),5);
-  }
-
-  $("precoAtual").textContent = dinheiro(preco);
-  $("novoPreco").value = preco.toFixed(2);
-
-  $("areaLogin").style.display = "none";
-  $("areaPainel").style.display = "block";
-
-  mensagem("Painel carregado com sucesso!");
-
- }catch(erro){
-
-  console.error(erro);
-
-  mensagem(
-   "Erro ao conectar com Firebase. Verifique as permissões.",
-   true
-  );
-
- }finally{
-  $("entrar").disabled = false;
- }
-
-});
-
-$("senha").addEventListener("keydown",e=>{
- if(e.key==="Enter") $("entrar").click();
-});
-
-/* SALVAR PREÇO */
-
-$("salvarPreco").addEventListener("click",async()=>{
-
- const preco = Number($("novoPreco").value);
-
- if(!Number.isFinite(preco) || preco <= 0 || preco > 100000){
-  mensagem("Digite um preço válido.",true);
-  return;
- }
-
- const botao = $("salvarPreco");
-
- botao.disabled = true;
- botao.textContent = "SALVANDO...";
-
- try{
-
-  await set(ref(db,CAMINHO_PRECO),Number(preco.toFixed(2)));
-
-  $("precoAtual").textContent = dinheiro(preco);
-
-  mensagem("✅ Novo preço salvo com sucesso!");
-
- }catch(erro){
-
-  console.error(erro);
-  mensagem("Não foi possível salvar o preço.",true);
-
- }finally{
-
-  botao.disabled = false;
-  botao.textContent = "💾 SALVAR NOVO VALOR";
-
- }
-
-});
-
-/* VISUALIZAR IMAGEM */
-
-$("verImagem").addEventListener("click",()=>{
-
- const url = $("urlImagem").value.trim();
-
- try{
-
-  const endereco = new URL(url);
-
-  if(endereco.protocol !== "https:"){
-   throw new Error();
-  }
-
-  $("previa").onload = ()=>{
-   mensagem("Imagem carregada!");
-  };
-
-  $("previa").onerror = ()=>{
-   $("previa").style.display = "none";
-   mensagem("Não foi possível carregar a imagem.",true);
-  };
-
-  $("previa").src = url;
-  $("previa").style.display = "block";
-
- }catch{
-  mensagem("Digite um link HTTPS válido.",true);
- }
-
-});
-
-/* SALVAR IMAGEM */
-
-$("salvarImagem").addEventListener("click",async()=>{
-
- const url = $("urlImagem").value.trim();
-
- try{
-
-  const endereco = new URL(url);
-
-  if(endereco.protocol !== "https:"){
-   throw new Error();
-  }
-
-  $("salvarImagem").disabled = true;
-  $("salvarImagem").textContent = "SALVANDO...";
-
-  await set(ref(db,CAMINHO_IMAGEM),url);
-
-  mensagem("✅ Imagem salva com sucesso!");
-
- }catch(erro){
-
-  console.error(erro);
-  mensagem("Erro ao salvar imagem.",true);
-
- }finally{
-
-  $("salvarImagem").disabled = false;
-  $("salvarImagem").textContent = "💾 SALVAR IMAGEM";
-
- }
-
-});
-
-/* SAIR */
-
-$("sair").addEventListener("click",()=>{
-
- $("areaPainel").style.display = "none";
- $("areaLogin").style.display = "block";
-
- $("senha").value = "";
- $("previa").style.display = "none";
-
- mensagem("Você saiu do painel.");
-
-});
-
-</script>
 
 </body>
 </html>
