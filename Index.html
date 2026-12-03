@@ -213,8 +213,9 @@ body{
 /* MENU HAMBÚRGUER */
 .menu-hamburguer{
   position:absolute;
-  right:18px;
-  top:12px;
+  top:14px;
+  right:14px;
+  margin:0;
   z-index:1000;
 }
 
@@ -489,14 +490,19 @@ body{
 <!-- MENU HAMBÚRGUER -->
 
 <div class="menu-multijogo">
-<div class="menu-hamburguer">
 
-  <button class="btn-hamburguer"
-          onclick="abrirMenuContatos()">
-    ☰
-  </button>
+<div class="cabecalho-menu">
 
-  <div class="menu-contatos" id="menuContatos">
+  <div class="titulo-menu">🎮 MULTYPLAYER</div>
+
+  <div class="menu-hamburguer">
+
+    <button class="btn-hamburguer"
+            onclick="abrirMenuContatos()">
+      ☰
+    </button>
+
+    <div class="menu-contatos" id="menuContatos">
 
     <div class="titulo-contatos">
       📞 CONTATOS MULTYPLAY
@@ -534,18 +540,14 @@ body{
 
 
 
+      </div>
   </div>
+
 </div>
-  <div class="titulo-menu">🎮 MULTYPLAYER</div>
 
-  
-
-  <!-- DIVISÃO 1: JOGOS -->
-  <section class="divisao">
 <div class="subtitulo-menu">
-    SEU MUNDO DE JOGOS E OPORTUNIDADES
-  </div>
-
+  SEU MUNDO DE JOGOS E OPORTUNIDADES
+</div>
   <div id="carregando" class="carregando">
     Verificando disponibilidade...
   </div>
