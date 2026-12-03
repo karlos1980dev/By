@@ -35,7 +35,7 @@
 
 .menu-multijogo .grade-menu{
   display:grid;
-  grid-template-columns:repeat(3,minmax(0,1fr));
+  grid-template-columns:repeat(4,minmax(0,1fr));
   gap:9px;
 }
 
@@ -85,6 +85,21 @@
     display:flex;
     
 }
+.linha-separadora{
+  grid-column: 1 / -1;
+  width:100%;
+  height:2px;
+  margin:2px 0;
+  background:linear-gradient(
+    90deg,
+    transparent,
+    #f5c451,
+    #fff0a6,
+    #f5c451,
+    transparent
+  );
+  box-shadow:0 0 6px #f5c45166;
+}
 </style>
 </head>
 <body>
@@ -99,6 +114,7 @@
       <span class="indexmenu"></span>BLOQUEIO DO MENU
     </a>
 </div>
+<div class="linha-separadora"></div>
     <a href="https://multyplay.netlify.app/Painelgerallotinha" target="_blank">
       <span class="icone">🎯</span>LOTINHA
     </a>
@@ -114,7 +130,7 @@
     <a href="https://lototecamultijogo.netlify.app/supermania/" target="_blank">
       <span class="icone">🌟</span>SUPER MANIA
     </a>
-
+<div class="linha-separadora"></div>
     <a href='https://multyplay.netlify.app/pnladmtc' target='_blank'>
       <span class="icone">⏰</span>TIME CERTO
     </a>
@@ -130,7 +146,7 @@
     <a href="https://multiplaybet.netlify.app/painelstatus" target="_blank">
       <span class="icone">🔮</span>PALPITE CERTEIRO
     </a>
-
+<div class="linha-separadora"></div>
     <a href='https://achouganhou.netlify.app/' target='_blank'>
       <span class="icone">🎁</span>ACHOU GANHOU
     </a>
@@ -148,14 +164,15 @@
     <a href="https://mjbicho.netlify.app/mextra" target="_blank">
       <span class="icone">🎟️</span>JOGO DO BICHO
     </a>
-
+<div class="linha-separadora"></div>
     <a href="https://comprarplace.netlify.app/pnlvivasuasorte" target="_blank">
       <span class="icone">🍀</span>VIVA SORTE
     </a>
 
-    <a href="https://comprarplace.netlify.app/sortesua" target="_blank">
+    <a href="https://multyplay.netlify.app/pnlbasorte" target="_blank">
       <span class="icone">🌴</span>BAHIA DA SORTE
     </a>
+    <div class="linha-separadora"></div>
 <a href="https://mjonline.netlify.app/rifafederalonline1pra85" target="_blank">
       <span class="icone">🔢</span>RIFA DEZENAS <br>1.00 pra 85.00
     </a>
