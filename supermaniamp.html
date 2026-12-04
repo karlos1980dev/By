@@ -368,7 +368,7 @@ button:disabled{opacity:.4;cursor:not-allowed;filter:grayscale(.6)}
     Clique para consultar os resultados anteriores.
   </div>
 </div>
-  <div class="bloco"><h3>👤 Dados do cliente</h3><div class="linha-info">Nome: <strong id="menuNome">-</strong></div><div class="linha-info">Chave Pix: <span id="menuPixCliente">-</span></div><button style="display:none;" class="btn-principal btn-secundario" onclick="abrirPerfil()">Editar cadastro</button></div>
+  <div class="bloco"><h3>👤 Dados do cliente</h3><div class="linha-info">Nome: <strong id="menuNome">-</strong></div><div class="linha-info">Chave Pix: <span id="menuPixCliente">-</span></div><button style="display:none" class="btn-principal btn-secundario" onclick="abrirPerfil()">EDITAR CADASTRO</button></div>
   <div class="bloco"><h3>💳 Pix da aposta selecionada</h3><div id="pixSemAposta" class="vazio">Selecione uma aposta no histórico para visualizar o Pix aqui.</div>
    <div id="pixArea" style="display:none"><div class="linha-info">Código: <strong id="pixControle">-</strong></div><div class="linha-info">Data: <span id="pixData">-</span></div><div class="linha-info">Valor: <strong id="pixValor">-</strong></div><div class="linha-info">Recebedor: <span id="pixRecebedor">-</span></div><div id="qrcode" class="qr"></div><textarea id="pixCopiaCola" class="pix-codigo" readonly></textarea><button class="btn-principal btn-pix" onclick="copiarPixMenu()">📋 COPIAR PIX COPIA E COLA</button></div>
   </div>
@@ -435,6 +435,9 @@ let quantidadeJogosSelecionada=0;
 let db=null,perfil=null,clientId=null,apostaAtual=null,salvando=false;
 let pagamentoSupermaniaPendente=null;
 let timerPagamentoSupermania=null;
+let timerExpiracaoPixSupermania=null;
+
+const TEMPO_EXPIRACAO_PIX=2*60*1000;
 let consultandoPagamentoSupermania=false;
 
 let bloqueioPixAte=Number(localStorage.getItem("supermania_bloqueio_pix_ate")||0);
@@ -470,9 +473,9 @@ function semAcentos(s){
 }
 
 function criarIdCliente(){
- return window.crypto?.randomUUID
- ?crypto.randomUUID().replace(/-/g,"")
- :"C"+Date.now().toString(36)+Math.random().toString(36).slice(2,14);
+  return window.crypto?.randomUUID
+    ? crypto.randomUUID().replace(/-/g,"")
+    : "C"+Date.now().toString(36)+Math.random().toString(36).slice(2,14);
 }
 
 function horarioBrasilia(){
@@ -715,30 +718,30 @@ try{
 
 /* CADASTRO */
 function carregarPerfil(){
- try{
-  clientId=localStorage.getItem("supermania_clientId");
+  try{
+    clientId=localStorage.getItem("supermania_clientId");
 
-  if(!clientId){
-   clientId=criarIdCliente();
-   localStorage.setItem("supermania_clientId",clientId);
+    if(!clientId){
+      clientId=criarIdCliente();
+      localStorage.setItem("supermania_clientId",clientId);
+    }
+
+    const salvo=localStorage.getItem("supermania_perfil");
+    if(salvo) perfil=JSON.parse(salvo);
+
+  }catch(e){
+    console.error(e);
+    toast("Não foi possível carregar o cadastro local.");
   }
 
-  const salvo=localStorage.getItem("supermania_perfil");
-  if(salvo)perfil=JSON.parse(salvo);
+  atualizarDadosPerfil();
 
- }catch(e){
-  console.error(e);
-  toast("Não foi possível carregar o cadastro local.");
- }
-
- atualizarDadosPerfil();
-
- if(!perfil?.nome){
-  $("cancelarPerfil").style.display="none";
-  $("perfilOverlay").style.display="block";
- }else{
-  $("perfilOverlay").style.display="none";
- }
+  if(!perfil?.nome){
+    $("cancelarPerfil").style.display="none";
+    $("perfilOverlay").style.display="block";
+  }else{
+    $("perfilOverlay").style.display="none";
+  }
 }
 
 function atualizarDadosPerfil(){
@@ -755,8 +758,8 @@ function abrirPerfil(){
 }
 
 function fecharPerfil(){
- if(!perfil?.nome){
-  toast("Cadastre seu nome para continuar.");
+ if(!perfil?.nome || !perfil?.pix){
+  toast("Cadastre seu nome e sua chave Pix para continuar.");
   return;
  }
 
@@ -764,7 +767,7 @@ function fecharPerfil(){
 }
 
 function fecharPerfilFundo(e){
- if(e.target.id==="perfilOverlay"&&perfil?.nome)fecharPerfil();
+ if(e.target.id==="perfilOverlay"&&perfil?.nome&&perfil?.pix)fecharPerfil();
 }
 
 function salvarPerfil(){
@@ -1116,9 +1119,9 @@ function gerarControle(){
 }
 
 function enviarAposta(){
- if(!perfil?.nome){
+ if(!perfil?.nome || !perfil?.pix){
   abrirPerfil();
-  toast("Cadastre seu nome antes de apostar.");
+  toast("Cadastre seu nome e sua chave Pix antes de apostar.");
   return;
  }
 
@@ -1168,30 +1171,123 @@ function fecharModalApostaFora(e){
  if(e.target.id==="modalAposta")fecharModalAposta();
 }
 
+function carregarClientId(){
+ clientId=localStorage.getItem("supermania_clientId");
+
+ if(!clientId){
+  clientId=criarIdCliente();
+  localStorage.setItem("supermania_clientId",clientId);
+ }
+
+ return clientId;
+}
+
+function limparPixExpirado(){
+ // Não apaga o registro do pagamento no Firebase.
+ // Apenas deixa de reutilizar o Pix antigo neste aparelho.
+
+ pagamentoSupermaniaPendente=null;
+ codigoPixAtual="";
+
+ localStorage.removeItem("supermania_pagamento_pendente");
+
+ if(timerPagamentoSupermania){
+  clearInterval(timerPagamentoSupermania);
+  timerPagamentoSupermania=null;
+ }
+
+ if(timerExpiracaoPixSupermania){
+  clearTimeout(timerExpiracaoPixSupermania);
+  timerExpiracaoPixSupermania=null;
+ }
+
+ $("qrcodePix").innerHTML="";
+ $("codigoPixTexto").value="";
+ $("qrcode").innerHTML="";
+ $("pixCopiaCola").value="";
+ $("pixArea").style.display="none";
+ $("pixSemAposta").style.display="block";
+
+ $("modalPix").classList.remove("aberto");
+ document.body.style.overflow="";
+
+ toast("O Pix anterior expirou. Gere um novo Pix para pagar.");
+}
+
+function agendarExpiracaoPixSupermania(p){
+ if(timerExpiracaoPixSupermania){
+  clearTimeout(timerExpiracaoPixSupermania);
+ }
+
+ const criadoEm=Number(p.criadoEm||Date.now());
+ const restante=TEMPO_EXPIRACAO_PIX-(Date.now()-criadoEm);
+
+ if(restante<=0){
+  limparPixExpirado();
+  return;
+ }
+
+ timerExpiracaoPixSupermania=setTimeout(()=>{
+  if(pagamentoSupermaniaPendente?.id===p.id){
+   limparPixExpirado();
+  }
+ },restante);
+}
 
 async function confirmarAposta(){
  if(salvando)return;
 
- // Recupera um Pix pendente se a página foi recarregada.
+ // Recupera o Pix salvo, mas somente se ainda estiver dentro dos 2 minutos.
  if(!pagamentoSupermaniaPendente){
   try{
-   const salvo=JSON.parse(localStorage.getItem("supermania_pagamento_pendente")||"null");
+   const salvo=JSON.parse(
+    localStorage.getItem("supermania_pagamento_pendente")||"null"
+   );
+
    if(salvo&&salvo.id&&salvo.pixCopiaECola){
-    pagamentoSupermaniaPendente=salvo;
-    iniciarMonitoramentoPagamentoSupermania();
-    mostrarPix({
-     numeroControle:salvo.controle,
-     dataHora:salvo.dataHora,
-     valorCobrancaPix:salvo.valor,
-     pixCopiaECola:salvo.pixCopiaECola
-    });
-    abrirModalPix(salvo.pixCopiaECola);
-    toast("Você já possui um Pix pendente. Conclua esse pagamento primeiro.");
-    return;
+    const idade=Date.now()-Number(salvo.criadoEm||0);
+
+    if(idade<TEMPO_EXPIRACAO_PIX){
+     pagamentoSupermaniaPendente=salvo;
+
+     agendarExpiracaoPixSupermania(salvo);
+     iniciarMonitoramentoPagamentoSupermania();
+
+     mostrarPix({
+      numeroControle:salvo.controle,
+      dataHora:salvo.dataHora,
+      valorCobrancaPix:salvo.valor,
+      pixCopiaECola:salvo.pixCopiaECola
+     });
+
+     abrirModalPix(salvo.pixCopiaECola);
+
+     toast("Você ainda possui um Pix válido.");
+     return;
+
+    }else{
+     // Expirou: não reutilizar o código antigo.
+     localStorage.removeItem("supermania_pagamento_pendente");
+    }
    }
   }catch(e){
-   console.warn("Não foi possível recuperar o Pix pendente:",e);
+   console.warn("Erro ao verificar Pix salvo:",e);
+   localStorage.removeItem("supermania_pagamento_pendente");
   }
+ }
+
+ // Se o Pix atual ainda está válido, não cria outro.
+ if(pagamentoSupermaniaPendente){
+  const idade=Date.now()-
+   Number(pagamentoSupermaniaPendente.criadoEm||0);
+
+  if(idade<TEMPO_EXPIRACAO_PIX){
+   abrirModalPix(pagamentoSupermaniaPendente.pixCopiaECola);
+   toast("Seu Pix ainda está válido.");
+   return;
+  }
+
+  limparPixExpirado();
  }
 
  if(pagamentoSupermaniaPendente){
@@ -1257,9 +1353,10 @@ async function confirmarAposta(){
 
   // O servidor gera o controle e cria a cobrança Pix.
   // A aposta NÃO é gravada diretamente pelo navegador.
+  carregarClientId();
   const aposta={
    nomeJogo:"supermania",
-   clienteId,
+   clienteId:clientId,
    nome:perfil.nome,
    nomeCliente:perfil.nome,
    chavePixCliente:perfil.pix,
@@ -1324,7 +1421,7 @@ async function confirmarAposta(){
    "supermania_pagamento_pendente",
    JSON.stringify(pagamentoSupermaniaPendente)
   );
-
+agendarExpiracaoPixSupermania(pagamentoSupermaniaPendente);
   apostaAtual={
    ...aposta,
    numeroControle:controle,
@@ -1388,6 +1485,10 @@ function iniciarMonitoramentoPagamentoSupermania(){
 
     pagamentoSupermaniaPendente=null;
     localStorage.removeItem("supermania_pagamento_pendente");
+    if(timerExpiracaoPixSupermania){
+ clearTimeout(timerExpiracaoPixSupermania);
+ timerExpiracaoPixSupermania=null;
+}
 
     jogosPreparados=[];
     renderizarJogosPreparados();
