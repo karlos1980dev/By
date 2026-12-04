@@ -1,0 +1,283 @@
+
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#100018">
+<title>LOTINHA ADMIN</title>
+
+<script src="https://www.gstatic.com/firebasejs/11.9.1/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/11.9.1/firebase-database-compat.js"></script>
+
+<style>
+*{box-sizing:border-box}
+body{
+ margin:0;padding:15px;background:#100018;color:white;
+ font-family:Arial,sans-serif
+}
+.container{max-width:550px;margin:auto}
+h1{text-align:center;color:#ffdd00}
+.card{
+ background:#21102a;border:1px solid #ff27cf;
+ border-radius:13px;padding:16px;margin:15px 0
+}
+h3{color:#ffdd00;margin-top:0}
+input{
+ width:100%;padding:13px;margin:7px 0;
+ border:1px solid #ff27cf;border-radius:8px;
+ background:#09060b;color:white;font-size:15px
+}
+button{
+ width:100%;padding:13px;margin-top:8px;
+ border:0;border-radius:9px;font-weight:bold;
+ background:#ffdd00;color:#160014;font-size:14px
+}
+.sec{background:#00c853;color:white}
+.dark{background:#403044;color:white}
+pre{
+ white-space:pre-wrap;overflow-wrap:anywhere;
+ background:#08060b;color:#00ff91;
+ padding:12px;border-radius:8px;font-size:12px
+}
+.status{padding:10px;border-radius:8px;background:#08060b;margin-top:10px;line-height:1.7;overflow-wrap:anywhere}
+.ok{color:#00ff91}.erro{color:#ff6464}
+#painel{display:none}
+small{color:#d7c5dc;line-height:1.5}
+</style>
+</head>
+
+<body>
+<div class="container">
+
+<h1>🍀 LOTINHA ADMIN</h1>
+
+<div class="card" id="login">
+<h3>🔐 Acesso administrativo</h3>
+<input id="senha" type="password" placeholder="Código de acesso">
+<button onclick="entrar()">ENTRAR</button>
+<div id="loginMsg"></div>
+</div>
+
+<div id="painel">
+
+<div class="card">
+<h3>🌐 URL DO SERVIDOR</h3>
+
+<label>URL atual do backend</label>
+<input id="urlApi" placeholder="https://seu-tunel.trycloudflare.com">
+
+<small>
+Altere o endereço do Cloudflare aqui. A página principal da LOTINHA receberá a nova URL automaticamente pelo Firebase.
+</small>
+
+<button onclick="salvarURL()">💾 SALVAR URL NO FIREBASE</button>
+<button class="sec" onclick="testarURL()">🔎 TESTAR SERVIDOR</button>
+
+<div class="status" id="resultado">Aguardando...</div>
+</div>
+
+<div class="card">
+<h3>📱 COMANDOS PARA TERMUX</h3>
+
+<p>1. Iniciar o servidor Node:</p>
+<pre id="cmd1">cd ~/gerador-pix
+node server.js</pre>
+<button class="dark" onclick="copiar('cmd1')">COPIAR COMANDO</button>
+
+<p>2. Em outra sessão, iniciar o túnel:</p>
+<pre id="cmd2">cd ~/gerador-pix
+bash iniciar-tunel.sh</pre>
+<button class="dark" onclick="copiar('cmd2')">COPIAR COMANDO</button>
+
+<p>3. Consultar a URL pública:</p>
+<pre id="cmd3">cd ~/gerador-pix
+cat tunel-url.txt</pre>
+<button class="dark" onclick="copiar('cmd3')">COPIAR COMANDO</button>
+
+<p>4. Testar o servidor local:</p>
+<pre id="cmd4">curl -s http://127.0.0.1:3000/health</pre>
+<button class="dark" onclick="copiar('cmd4')">COPIAR COMANDO</button>
+</div>
+
+<div class="card">
+<h3>📋 INFORMAÇÕES</h3>
+
+<p>Caminho Firebase:</p>
+<pre>configuracoes/LOTINHA/urlApi</pre>
+
+<p id="firebaseStatus">Conectando ao Firebase...</p>
+
+<button class="dark" onclick="sair()">SAIR DO PAINEL</button>
+</div>
+
+</div>
+</div>
+
+<script>
+"use strict";
+
+const firebaseConfig={
+ databaseURL:"https://loteriasmj-274f9-default-rtdb.firebaseio.com/"
+};
+
+const CODIGO_ADMIN="12345";
+const CAMINHO="configuracoes/LOTINHA/urlApi";
+
+let db=null;
+
+try{
+ if(!firebase.apps.length){
+  firebase.initializeApp(firebaseConfig);
+ }
+
+ db=firebase.database();
+
+ db.ref(".info/connected").on("value",s=>{
+  document.getElementById("firebaseStatus").textContent=
+   s.val()?"🟢 Firebase conectado":"🔴 Firebase desconectado";
+ });
+
+ db.ref(CAMINHO).on("value",s=>{
+  if(s.exists()){
+   document.getElementById("urlApi").value=s.val();
+  }
+ });
+
+}catch(e){
+ document.getElementById("firebaseStatus").textContent=
+ "Erro Firebase: "+e.message;
+}
+
+function entrar(){
+ const senha=document.getElementById("senha").value;
+
+ if(senha!==CODIGO_ADMIN){
+  document.getElementById("loginMsg").innerHTML=
+   '<p class="erro">Código incorreto!</p>';
+  return;
+ }
+
+ document.getElementById("login").style.display="none";
+ document.getElementById("painel").style.display="block";
+}
+
+function sair(){
+ document.getElementById("painel").style.display="none";
+ document.getElementById("login").style.display="block";
+ document.getElementById("senha").value="";
+}
+
+function normalizarURL(url){
+ return String(url||"").trim().replace(/\/+$/,"");
+}
+
+function urlValida(url){
+ return /^https:\/\/[a-z0-9.-]+(?::\d+)?$/i.test(url);
+}
+
+async function salvarURL(){
+ const url=normalizarURL(
+  document.getElementById("urlApi").value
+ );
+
+ const resultado=document.getElementById("resultado");
+
+ if(!db){
+  resultado.innerHTML=
+   '<span class="erro">Firebase não conectado.</span>';
+  return;
+ }
+
+ if(!urlValida(url)){
+  resultado.innerHTML=
+   '<span class="erro">URL inválida. Use HTTPS, sem /health no final.</span>';
+  return;
+ }
+
+ resultado.textContent="Salvando endereço...";
+
+ try{
+  await db.ref(CAMINHO).set(url);
+
+  resultado.innerHTML=
+   '<span class="ok">✅ URL salva no Firebase!</span><br>'+
+   'A LOTINHA receberá o novo endereço automaticamente.';
+
+ }catch(e){
+  resultado.innerHTML=
+   '<span class="erro">Erro ao salvar: '+
+   e.message+'</span>';
+ }
+}
+
+async function testarURL(){
+ const url=normalizarURL(
+  document.getElementById("urlApi").value
+ );
+
+ const resultado=document.getElementById("resultado");
+
+ if(!urlValida(url)){
+  resultado.innerHTML=
+   '<span class="erro">Digite uma URL HTTPS válida.</span>';
+  return;
+ }
+
+ resultado.textContent="Testando servidor...";
+
+ try{
+  const resposta=await fetch(url+"/health",{
+   method:"GET",
+   cache:"no-store"
+  });
+
+  const dados=await resposta.json();
+
+  if(!resposta.ok){
+   throw new Error("HTTP "+resposta.status);
+  }
+
+  resultado.innerHTML=
+   '<span class="ok">✅ SERVIDOR ONLINE</span><br>'+
+   'Pagamentos: '+(dados.firebasePagamentos?"Conectado":"Desconectado")+'<br>'+
+   'TIME CERTO: '+(dados.firebaseTimeCerto?"Conectado":"Desconectado")+'<br>'+
+   'LOTINHA: '+(dados.firebaseLotinha?"Conectado":"Desconectado");
+
+ }catch(e){
+  resultado.innerHTML=
+   '<span class="erro">❌ Não foi possível acessar o servidor.</span><br>'+
+   'Verifique a URL, o túnel e o CORS.';
+ }
+}
+
+function copiar(id){
+ const texto=document.getElementById(id).textContent;
+
+ if(navigator.clipboard&&window.isSecureContext){
+  navigator.clipboard.writeText(texto)
+   .then(()=>alert("Comando copiado!"))
+   .catch(()=>alert("Não foi possível copiar."));
+ }else{
+  const campo=document.createElement("textarea");
+  campo.value=texto;
+  document.body.appendChild(campo);
+  campo.select();
+  document.execCommand("copy");
+  campo.remove();
+  alert("Comando copiado!");
+ }
+}
+</script>
+</body>
+</html>
+tmux new-session -d -s servidor 'cd ~/gerador-pix && node server.js'
+
+
+tmux new-session -d -s tunel 'cd ~/gerador-pix && bash iniciar-tunel.sh'
+
+tmux ls
+
+tmux attach -t servidor
+
+tmux attach -t tunel
