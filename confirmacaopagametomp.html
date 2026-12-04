@@ -1,0 +1,892 @@
+
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#090d18">
+<title>LOTINHA - PAGAMENTOS</title>
+
+<style>
+*{box-sizing:border-box}
+
+:root{
+ --bg:#090d18;
+ --card:#121a2a;
+ --gold:#f5c451;
+ --green:#20d994;
+ --red:#ff6262;
+ --text:#fff;
+ --muted:#9ba8bb;
+}
+
+body{
+ margin:0;
+ padding:16px;
+ background:var(--bg);
+ color:var(--text);
+ font-family:Arial,sans-serif;
+}
+
+button,input{
+ font:inherit;
+}
+
+.login{
+ max-width:380px;
+ margin:12vh auto;
+ padding:25px;
+ background:var(--card);
+ border:1px solid #26334a;
+ border-radius:18px;
+ text-align:center;
+}
+
+.logo{
+ color:var(--gold);
+ font-size:27px;
+ font-weight:900;
+ letter-spacing:2px;
+}
+
+.login p{
+ color:var(--muted);
+ font-size:13px;
+}
+
+input{
+ width:100%;
+ padding:14px;
+ border:1px solid #34425a;
+ border-radius:10px;
+ background:#080e1b;
+ color:white;
+ outline:none;
+ margin:8px 0;
+}
+
+input:focus{
+ border-color:var(--gold);
+}
+
+button{
+ border:0;
+ border-radius:10px;
+ padding:13px 16px;
+ background:var(--gold);
+ color:#151515;
+ font-weight:bold;
+ cursor:pointer;
+}
+
+.login button{
+ width:100%;
+ margin-top:8px;
+}
+
+.erro{
+ color:var(--red);
+ font-size:13px;
+ margin-top:10px;
+}
+
+#painel{
+ display:none;
+ max-width:1100px;
+ margin:auto;
+}
+
+.topo{
+ display:flex;
+ align-items:center;
+ justify-content:space-between;
+ gap:12px;
+ flex-wrap:wrap;
+ margin-bottom:20px;
+}
+
+.topo h1{
+ font-size:22px;
+ margin:0;
+}
+
+.topo h1 span{
+ color:var(--gold);
+}
+
+.sub{
+ color:var(--muted);
+ font-size:12px;
+ margin-top:6px;
+}
+
+.acoes{
+ display:flex;
+ gap:8px;
+}
+
+.acoes button{
+ padding:10px 12px;
+ font-size:12px;
+}
+
+.btn-sec{
+ background:#26334a;
+ color:white;
+}
+
+.resumo{
+ display:grid;
+ grid-template-columns:repeat(3,1fr);
+ gap:12px;
+ margin-bottom:18px;
+}
+
+.card{
+ background:var(--card);
+ border:1px solid #26334a;
+ border-radius:15px;
+ padding:17px;
+ min-width:0;
+}
+
+.card .rotulo{
+ color:var(--muted);
+ font-size:12px;
+ margin-bottom:10px;
+}
+
+.card .valor{
+ font-size:clamp(19px,4vw,27px);
+ font-weight:900;
+ color:var(--green);
+ overflow-wrap:anywhere;
+}
+
+.card .detalhe{
+ color:var(--muted);
+ font-size:11px;
+ margin-top:8px;
+}
+
+.card.gold .valor{
+ color:var(--gold);
+}
+
+.card.blue .valor{
+ color:#70b9ff;
+}
+
+.filtros{
+ display:grid;
+ grid-template-columns:1fr 180px auto;
+ gap:10px;
+ margin:18px 0;
+}
+
+.filtros input{
+ margin:0;
+}
+
+.filtros button{
+ white-space:nowrap;
+}
+
+.status{
+ display:flex;
+ justify-content:space-between;
+ gap:10px;
+ align-items:center;
+ color:var(--muted);
+ font-size:12px;
+ margin:12px 0;
+}
+
+.lista{
+ display:grid;
+ gap:10px;
+}
+
+.item{
+ background:var(--card);
+ border:1px solid #26334a;
+ border-radius:13px;
+ padding:15px;
+}
+
+.item-topo{
+ display:flex;
+ justify-content:space-between;
+ gap:10px;
+ align-items:center;
+}
+
+.nome{
+ font-weight:bold;
+ font-size:15px;
+ overflow-wrap:anywhere;
+}
+
+.pago{
+ color:var(--green);
+ font-size:11px;
+ font-weight:bold;
+}
+
+.item-valor{
+ color:var(--green);
+ font-size:20px;
+ font-weight:900;
+ margin:12px 0 8px;
+}
+
+.info{
+ display:grid;
+ grid-template-columns:1fr 1fr;
+ gap:8px;
+ color:var(--muted);
+ font-size:12px;
+}
+
+.info strong{
+ color:#fff;
+ display:block;
+ margin-top:4px;
+ overflow-wrap:anywhere;
+}
+
+.vazio{
+ background:var(--card);
+ border:1px dashed #34425a;
+ border-radius:13px;
+ padding:30px 15px;
+ text-align:center;
+ color:var(--muted);
+}
+
+.rodape{
+ text-align:center;
+ color:var(--muted);
+ font-size:11px;
+ margin:25px 0;
+}
+
+@media(max-width:650px){
+ .resumo{grid-template-columns:1fr 1fr}
+ .filtros{grid-template-columns:1fr 1fr}
+ .filtros input:first-child{grid-column:1/-1}
+ .filtros button{grid-column:1/-1}
+}
+
+@media(max-width:370px){
+ .resumo{grid-template-columns:1fr}
+}
+</style>
+</head>
+
+<body>
+
+<!-- LOGIN -->
+<div class="login" id="login">
+ <div class="logo">LOTINHA</div>
+ <p>PAINEL DE PAGAMENTOS</p>
+
+ <input
+  id="codigo"
+  type="password"
+  placeholder="Código administrativo"
+  autocomplete="current-password"
+ >
+
+ <button onclick="entrar()">ACESSAR PAINEL</button>
+ <div class="erro" id="erro"></div>
+</div>
+
+<!-- PAINEL -->
+<main id="painel">
+
+ <header class="topo">
+  <div>
+   <h1>LOTINHA <span>• PAGAMENTOS</span></h1>
+   <div class="sub">Controle de recebimentos confirmados</div>
+  </div>
+
+  <div class="acoes">
+   <button class="btn-sec" onclick="carregar()">ATUALIZAR</button>
+   <button class="btn-sec" onclick="sair()">SAIR</button>
+  </div>
+ </header>
+
+ <section class="resumo">
+
+  <div class="card gold">
+   <div class="rotulo">RECEBIDO HOJE</div>
+   <div class="valor" id="hoje">R$ 0,00</div>
+   <div class="detalhe">Pagamentos confirmados hoje</div>
+  </div>
+
+  <div class="card">
+   <div class="rotulo">TOTAL RECEBIDO</div>
+   <div class="valor" id="total">R$ 0,00</div>
+   <div class="detalhe">Acumulado de pagamentos</div>
+  </div>
+
+  <div class="card blue">
+   <div class="rotulo">APOSTAS PAGAS</div>
+   <div class="valor" id="quantidade">0</div>
+   <div class="detalhe">Registros confirmados</div>
+  </div>
+
+ </section>
+
+ <div class="filtros">
+  <input
+   id="busca"
+   placeholder="Pesquisar nome ou código..."
+   oninput="renderizar()"
+  >
+
+  <input
+   id="dataFiltro"
+   type="date"
+   onchange="renderizar()"
+  >
+
+  <button class="btn-sec" onclick="limparFiltros()">
+   LIMPAR FILTROS
+  </button>
+ </div>
+
+ <div class="status">
+  <span id="situacao">Conectando ao Firebase...</span>
+  <span id="ultima"></span>
+ </div>
+
+ <div id="lista" class="lista">
+  <div class="vazio">Carregando pagamentos...</div>
+ </div>
+
+ <div class="rodape">
+  LOTINHA • PAINEL ADMINISTRATIVO
+  <br>
+  Atualização automática a cada 15 segundos
+ </div>
+
+</main>
+
+<script>
+/* =====================================
+   CONFIGURAÇÃO LOTINHA
+===================================== */
+
+const DATABASE_URL =
+"https://loteriasmj-274f9-default-rtdb.firebaseio.com";
+
+const CAMINHO =
+"/apostas/LOTINHA";
+
+const CODIGO_ADMIN =
+"12345";
+
+let registros = [];
+
+
+/* =====================================
+   LOGIN
+===================================== */
+
+function entrar(){
+
+ const codigo =
+ document.getElementById("codigo").value;
+
+ if(codigo !== CODIGO_ADMIN){
+  document.getElementById("erro").textContent =
+  "Código administrativo incorreto.";
+  return;
+ }
+
+ sessionStorage.setItem("lotinhaPainelAcesso","sim");
+
+ document.getElementById("login").style.display="none";
+ document.getElementById("painel").style.display="block";
+
+ carregar();
+ iniciarAtualizacao();
+}
+
+function sair(){
+
+ sessionStorage.removeItem("lotinhaPainelAcesso");
+
+ location.reload();
+}
+
+document.getElementById("codigo")
+.addEventListener("keydown",e=>{
+ if(e.key==="Enter") entrar();
+});
+
+
+/* =====================================
+   FORMATAÇÃO
+===================================== */
+
+function dinheiro(valor){
+
+ return Number(valor||0).toLocaleString("pt-BR",{
+  style:"currency",
+  currency:"BRL"
+ });
+}
+
+function numero(valor){
+
+ if(typeof valor==="number") return valor;
+
+ if(valor===null || valor===undefined) return 0;
+
+ let s=String(valor).trim();
+
+ if(s.includes(",")){
+  s=s.replace(/\./g,"").replace(",",".");
+ }
+
+ const n=Number(s);
+
+ return Number.isFinite(n)?n:0;
+}
+
+function dataRegistro(r){
+
+ let valor =
+ r.confirmadoEm ||
+ r.timestamp ||
+ r.criadoEm ||
+ r.dataISO ||
+ r.dataHora ||
+ r.data ||
+ null;
+
+ if(!valor) return null;
+
+ if(typeof valor==="number"){
+  const d=new Date(valor);
+  return isNaN(d.getTime())?null:d;
+ }
+
+ if(typeof valor==="string"){
+
+  let d=new Date(valor);
+
+  if(!isNaN(d.getTime())) return d;
+
+  const br=valor.match(
+   /^(\d{2})\/(\d{2})\/(\d{4})/
+  );
+
+  if(br){
+   d=new Date(
+    Number(br[3]),
+    Number(br[2])-1,
+    Number(br[1])
+   );
+
+   return d;
+  }
+ }
+
+ return null;
+}
+
+function valorRegistro(r){
+
+ return numero(
+  r.valorCobrancaPix ??
+  r.valorTotal ??
+  r.valor ??
+  r.valorDigitado ??
+  0
+ );
+}
+
+function estaPago(r){
+
+ const status=String(
+  r.statusPagamento ||
+  r.pagamentoStatus ||
+  r.status ||
+  ""
+ ).toUpperCase();
+
+ return (
+  r.pago===true ||
+  status==="PAGO" ||
+  status==="CONFIRMADO"
+ ) &&
+ status!=="ESTORNADO";
+}
+
+function nomeRegistro(r){
+
+ return (
+  r.nomeCliente ||
+  r.nome ||
+  r.aposta?.nome ||
+  "Cliente não identificado"
+ );
+}
+
+function codigoRegistro(r,chave){
+
+ return (
+  r.numeroControle ||
+  r.controle ||
+  r.codigo ||
+  r.aposta?.numeroControle ||
+  chave
+ );
+}
+
+
+/* =====================================
+   CONSULTA FIREBASE
+===================================== */
+
+async function carregar(){
+
+ const situacao=document.getElementById("situacao");
+
+ situacao.textContent="Consultando Firebase...";
+
+ try{
+
+  const url =
+  DATABASE_URL + CAMINHO + ".json";
+
+  const resposta=await fetch(url,{
+   cache:"no-store"
+  });
+
+  if(!resposta.ok){
+   throw new Error(
+    "Erro HTTP "+resposta.status
+   );
+  }
+
+  const dados=await resposta.json();
+
+  registros=[];
+
+  if(dados && typeof dados==="object"){
+
+   Object.entries(dados).forEach(([chave,r])=>{
+
+    if(!r || typeof r!=="object") return;
+
+    if(!estaPago(r)) return;
+
+    registros.push({
+     chave,
+     ...r
+    });
+
+   });
+  }
+
+  registros.sort((a,b)=>{
+
+   const da=dataRegistro(a);
+   const db=dataRegistro(b);
+
+   return (db?.getTime()||0) -
+          (da?.getTime()||0);
+  });
+
+  atualizarResumo();
+  renderizar();
+
+  situacao.textContent="Firebase conectado";
+
+  document.getElementById("ultima").textContent=
+  "Atualizado às "+new Date().toLocaleTimeString("pt-BR");
+
+ }catch(erro){
+
+  console.error(erro);
+
+  situacao.textContent=
+  "Falha ao consultar Firebase: "+erro.message;
+
+  document.getElementById("lista").innerHTML=
+  '<div class="vazio">Não foi possível carregar os pagamentos. Verifique a permissão de leitura do Firebase.</div>';
+ }
+}
+
+
+/* =====================================
+   RESUMO
+===================================== */
+
+function atualizarResumo(){
+
+ const agora=new Date();
+
+ const hoje=registros.reduce((s,r)=>{
+
+  const d=dataRegistro(r);
+
+  if(
+   d &&
+   d.getDate()===agora.getDate() &&
+   d.getMonth()===agora.getMonth() &&
+   d.getFullYear()===agora.getFullYear()
+  ){
+   return s+valorRegistro(r);
+  }
+
+  return s;
+
+ },0);
+
+ const total=registros.reduce(
+  (s,r)=>s+valorRegistro(r),0
+ );
+
+ document.getElementById("hoje").textContent=
+ dinheiro(hoje);
+
+ document.getElementById("total").textContent=
+ dinheiro(total);
+
+ document.getElementById("quantidade").textContent=
+ registros.length.toLocaleString("pt-BR");
+}
+
+
+/* =====================================
+   HISTÓRICO
+===================================== */
+
+function renderizar(){
+
+ const busca=document.getElementById("busca")
+ .value.trim().toLowerCase();
+
+ const data=document.getElementById("dataFiltro")
+ .value;
+
+ const filtrados=registros.filter(r=>{
+
+  const nome=nomeRegistro(r).toLowerCase();
+
+  const codigo=String(
+   codigoRegistro(r,r.chave)
+  ).toLowerCase();
+
+  const combinaBusca=
+   !busca ||
+   nome.includes(busca) ||
+   codigo.includes(busca);
+
+  const d=dataRegistro(r);
+
+  const dataTexto=d?
+   [
+    d.getFullYear(),
+    String(d.getMonth()+1).padStart(2,"0"),
+    String(d.getDate()).padStart(2,"0")
+   ].join("-"):"";
+
+  const combinaData=!data || dataTexto===data;
+
+  return combinaBusca && combinaData;
+ });
+
+ const lista=document.getElementById("lista");
+
+ if(!filtrados.length){
+
+  lista.innerHTML=
+  '<div class="vazio">Nenhum pagamento confirmado encontrado.</div>';
+
+  return;
+ }
+
+ lista.innerHTML=filtrados.map(r=>{
+
+  const nome=escapar(nomeRegistro(r));
+
+  const codigo=escapar(
+   codigoRegistro(r,r.chave)
+  );
+
+  const valor=valorRegistro(r);
+
+  const d=dataRegistro(r);
+
+  const dataFormatada=d?
+   d.toLocaleString("pt-BR"):
+   "Data não informada";
+
+  const jogos=
+   Array.isArray(r.jogos)?r.jogos.length:
+   Array.isArray(r.aposta?.jogos)?r.aposta.jogos.length:
+   0;
+
+  return `
+   <article class="item">
+
+    <div class="item-topo">
+     <div class="nome">${nome}</div>
+     <div class="pago">✓ PAGO</div>
+    </div>
+
+    <div class="item-valor">
+     ${dinheiro(valor)}
+    </div>
+
+    <div class="info">
+
+     <div>
+      CÓDIGO
+      <strong>${codigo}</strong>
+     </div>
+
+     <div>
+      DATA DO PAGAMENTO
+      <strong>${dataFormatada}</strong>
+     </div>
+
+     <div>
+      JOGOS
+      <strong>${jogos || "—"}</strong>
+     </div>
+
+     <div>
+      STATUS
+      <strong style="color:var(--green)">
+       CONFIRMADO
+      </strong>
+     </div>
+
+    </div>
+
+   </article>
+  `;
+
+ }).join("");
+}
+
+
+/* =====================================
+   SEGURANÇA DE TEXTO
+===================================== */
+
+function escapar(valor){
+
+ return String(valor??"").replace(/[&<>"']/g,
+  c=>({
+   "&":"&amp;",
+   "<":"&lt;",
+   ">":"&gt;",
+   '"':"&quot;",
+   "'":"&#039;"
+  })[c]
+ );
+}
+
+
+/* =====================================
+   FILTROS
+===================================== */
+
+function limparFiltros(){
+
+ document.getElementById("busca").value="";
+ document.getElementById("dataFiltro").value="";
+
+ renderizar();
+}
+
+
+/* =====================================
+   EXPORTAR CSV
+===================================== */
+
+function exportarCSV(){
+
+ if(!registros.length){
+  alert("Não existem pagamentos para exportar.");
+  return;
+ }
+
+ const linhas=[
+  ["Nome","Código","Valor","Data","Status"]
+ ];
+
+ registros.forEach(r=>{
+
+  const d=dataRegistro(r);
+
+  linhas.push([
+   nomeRegistro(r),
+   codigoRegistro(r,r.chave),
+   valorRegistro(r).toFixed(2),
+   d?d.toLocaleString("pt-BR"):"",
+   "PAGO"
+  ]);
+ });
+
+ const csv="\uFEFF"+linhas.map(l=>
+  l.map(v=>'"'+String(v).replace(/"/g,'""')+'"')
+   .join(";")
+ ).join("\n");
+
+ const blob=new Blob([csv],{
+  type:"text/csv;charset=utf-8;"
+ });
+
+ const url=URL.createObjectURL(blob);
+
+ const a=document.createElement("a");
+
+ a.href=url;
+ a.download="pagamentos-lotinha.csv";
+ a.click();
+
+ URL.revokeObjectURL(url);
+}
+
+
+/* =====================================
+   ATUALIZAÇÃO AUTOMÁTICA
+===================================== */
+
+let intervalo=null;
+
+function iniciarAtualizacao(){
+
+ if(intervalo) clearInterval(intervalo);
+
+ intervalo=setInterval(carregar,15000);
+}
+
+
+/* =====================================
+   INICIALIZAÇÃO
+===================================== */
+
+if(sessionStorage.getItem("lotinhaPainelAcesso")==="sim"){
+
+ document.getElementById("login").style.display="none";
+ document.getElementById("painel").style.display="block";
+
+ carregar();
+ iniciarAtualizacao();
+}
+
+</script>
+
+</body>
+</html>
