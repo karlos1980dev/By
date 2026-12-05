@@ -15,6 +15,7 @@ href="https://res.cloudinary.com/dtw3turzb/image/upload/v1796308418/menu.png"
 }
 
 body{
+text-align:center;
   margin:0;
   padding:12px;
   background:#080d18;
@@ -26,7 +27,8 @@ body{
   position:relative;
   width:100%;
   max-width:900px;
-  margin:auto;
+  object-fit: cover;
+  margin: 0 auto;
   padding:14px;
   background:#0c1220;
   border:1px solid #263650;
@@ -34,13 +36,17 @@ body{
   box-shadow:0 10px 35px #0007;
 }
 
-.titulo-menu{
-  text-align:center;
-  color:#f5c451;
-  font-size:27px;
-  font-weight:900;
-  letter-spacing:2px;
-  padding:12px 5px 5px;
+.titulo-menu {
+  position: relative;
+  width: 100%;
+  text-align: center;
+  color: #f5c451;
+  font-size: 27px;
+  font-weight: 900;
+  letter-spacing: 2px;
+  padding: 12px 5px 5px;
+  box-sizing: border-box;
+  margin: 0 auto;
 }
 
 .subtitulo-menu{
@@ -449,6 +455,23 @@ body{
   );
   box-shadow:0 0 6px #f5c45166;
 }
+.iconImage {
+display:none;
+  width: 70%;
+  height: 55px;
+  
+  border-radius: %;
+  display: block;
+  
+  border: 2px solid #f5c451;
+  background: #180018;
+}
+
+/* Efeito ao passar o mouse */
+.iconImage:hover {
+  transform: scale(1.08);
+  transition: 0.3s ease;
+}
 </style>
 
 </head>
@@ -493,7 +516,7 @@ body{
 
 <div class="cabecalho-menu">
 
-  <div class="titulo-menu">🎮 MULTYPLAYER</div>
+ <img src="https://res.cloudinary.com/dtw3turzb/image/upload/v1796308418/menu.png" alt="icon" class="iconImage"> <div class="titulo-menu">MULTYPLAYER</div>
 
   <div class="menu-hamburguer">
 
@@ -586,9 +609,7 @@ body{
       </a>
 <a style="display:none" href="https://lototecamultijogo.netlify.app/supermania/"</a>
      
-  <a style="display:none" data-jogo="supermania" class="botao-lotinha"
-         href="https://multyplay.netlify.app/supermaniatop.html"
-         target="_blank" rel="noopener"></a>
+  <a class='botao-lotinha' data-jogo='supermania' href='https://multyplay.netlify.app/supermaniatop' rel='noopener' style='display:none' target='_blank'></a>
         
         <a data-jogo="supermania" class="botao-lotinha"
          href="https://multyplay.netlify.app/supermaniamp"
