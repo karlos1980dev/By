@@ -181,7 +181,11 @@ button:disabled{opacity:.4;cursor:not-allowed;filter:grayscale(.6)}
   <div class="bloco"><h3>🎯 RESULTADO LOTINHA</h3><div id="resultadoMenu" class="linha-info">Aguardando resultado...</div><div id="dataResultadoMenu" style="font-size:11px;color:#cbb9ca;margin-top:8px"></div></div>
     <div class="bloco">
    <h3>📅 RESULTADOS ANTERIORES</h3>
-   <button class="btn-principal btn-pix" onclick="abrirResultadosAnteriores()">📋 CONSULTAR RESULTADOS PUBLICADOS</button>
+   <button id="btnConsultarResultados"
+ class="btn-principal btn-pix"
+ onclick="abrirResultadosAnteriores()">
+ 📋 CONSULTAR RESULTADOS PUBLICADOS
+</button>
    <div id="listaResultadosAnteriores" class="vazio">Clique para consultar os resultados anteriores.</div>
   </div>
   
@@ -255,7 +259,22 @@ function formatarDataBR(iso){if(!iso)return"-";const p=String(iso).split("-");re
 
 /* RESULTADOS ANTERIORES */
 async function abrirResultadosAnteriores(){
+
  const lista=$("listaResultadosAnteriores");
+ const botao=$("btnConsultarResultados");
+
+ // Se estiver aberto, fecha
+ if(lista.style.display!=="none" && lista.dataset.aberto==="sim"){
+  lista.style.display="none";
+  lista.dataset.aberto="nao";
+  botao.textContent="📋 CONSULTAR RESULTADOS PUBLICADOS";
+  return;
+ }
+
+ // Abre
+ lista.style.display="block";
+ lista.dataset.aberto="sim";
+ botao.textContent="❌ FECHAR RESULTADOS";
 
  if(!db){
   lista.textContent="Firebase não está disponível.";
@@ -304,11 +323,10 @@ async function abrirResultadosAnteriores(){
   toast(resultados.length+" resultados encontrados.");
 
  }catch(e){
-  console.error("Erro ao carregar resultados anteriores:",e);
-  lista.innerHTML='<div class="vazio">Erro ao consultar resultados. Verifique o Firebase.</div>';
+  console.error(e);
+  lista.innerHTML='<div class="vazio">Erro ao consultar resultados.</div>';
  }
 }
-
 /* CALENDÁRIO:
    Sábado: apostas para domingo às 11h.
    Domingo até 11h: extração domingo às 11h.
