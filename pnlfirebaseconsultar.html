@@ -1,0 +1,278 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#101426">
+<title>Painel de Jogos Firebase</title>
+<script src="https://www.gstatic.com/firebasejs/11.9.1/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/11.9.1/firebase-database-compat.js"></script>
+<style>
+:root{--bg:#0b1020;--panel:#141c31;--panel2:#1b2540;--line:#293653;--text:#f4f6ff;--muted:#9ba8c4;--gold:#f5c451;--green:#35d39a;--red:#ff647c;--blue:#70a7ff}
+*{box-sizing:border-box}
+body{margin:0;background:radial-gradient(circle at top,#1a2440 0,#0b1020 48%);color:var(--text);font-family:Arial,Helvetica,sans-serif;min-height:100vh}
+.wrap{max-width:1250px;margin:auto;padding:18px}
+header{padding:18px 0 20px;text-align:center}
+.logo{font-size:12px;letter-spacing:3px;color:var(--gold);font-weight:900}
+h1{font-size:25px;margin:9px 0 6px;letter-spacing:1px}
+.sub{color:var(--muted);font-size:13px}
+.statusbar{display:flex;align-items:center;justify-content:center;gap:8px;margin-top:12px;color:var(--muted);font-size:12px}
+.dot{width:8px;height:8px;border-radius:50%;background:var(--green);box-shadow:0 0 10px #35d39a}
+.dot.err{background:var(--red);box-shadow:0 0 10px #ff647c}
+.stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-bottom:14px}
+.stat{background:linear-gradient(145deg,#19233c,#121a2d);border:1px solid var(--line);border-radius:15px;padding:14px;min-width:0}
+.stat small{display:block;color:var(--muted);font-size:11px;margin-bottom:8px}
+.stat strong{font-size:22px;display:block;overflow-wrap:anywhere}
+.filters{background:var(--panel);border:1px solid var(--line);border-radius:17px;padding:15px;margin-bottom:14px}
+.filtergrid{display:grid;grid-template-columns:2fr 1fr 1fr 1fr 1fr;gap:10px}
+.field label{display:block;font-size:11px;color:var(--muted);margin:0 0 6px 2px}
+input,select{width:100%;height:43px;border-radius:10px;border:1px solid #34415f;background:#0d1528;color:white;padding:0 11px;font-size:14px;outline:none}
+input:focus,select:focus{border-color:var(--gold)}
+.actions{display:flex;gap:8px;margin-top:11px;flex-wrap:wrap}
+button{border:0;border-radius:10px;padding:11px 15px;font-weight:800;cursor:pointer}
+.primary{background:var(--gold);color:#1b1b1b}
+.secondary{background:#263451;color:white;border:1px solid #3a4a6c}
+.info{background:#111a2d;border:1px solid var(--line);padding:10px 12px;border-radius:11px;color:var(--muted);font-size:12px;margin-bottom:14px;line-height:1.5}
+.info b{color:var(--gold)}
+.results-head{display:flex;justify-content:space-between;align-items:center;gap:10px;margin:18px 2px 10px}
+.results-head h2{font-size:16px;margin:0}
+.count{font-size:12px;color:var(--muted)}
+.cards{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.item{background:linear-gradient(145deg,#17213a,#111a2d);border:1px solid var(--line);border-radius:15px;padding:14px;min-width:0}
+.itemtop{display:flex;justify-content:space-between;gap:8px;align-items:flex-start}
+.game{font-weight:900;color:var(--gold);font-size:12px;letter-spacing:1px}
+.name{font-size:16px;font-weight:800;margin:8px 0 4px;overflow-wrap:anywhere}
+.meta{color:var(--muted);font-size:12px;line-height:1.65;overflow-wrap:anywhere}
+.value{font-size:18px;font-weight:900;margin-top:10px}
+.pill{font-size:10px;font-weight:900;padding:6px 8px;border-radius:30px;white-space:nowrap;background:#263451;color:#dce6ff}
+.pill.ok{background:#123b32;color:#66efbd}
+.pill.wait{background:#493a17;color:#ffdb78}
+.pill.bad{background:#4a2030;color:#ff9eae}
+.empty,.loading{background:var(--panel);border:1px dashed #3a496a;border-radius:15px;padding:28px 15px;text-align:center;color:var(--muted);grid-column:1/-1;font-size:13px}
+.errorbox{display:none;background:#3a1b2a;border:1px solid #85354d;color:#ffd4dc;border-radius:12px;padding:12px;margin-bottom:12px;font-size:12px;line-height:1.5}
+footer{text-align:center;color:#687895;font-size:11px;padding:25px 0}
+@media(max-width:850px){.filtergrid{grid-template-columns:repeat(2,minmax(0,1fr))}.filtergrid .wide{grid-column:1/-1}}
+@media(max-width:560px){.wrap{padding:12px}.stats{grid-template-columns:repeat(2,minmax(0,1fr))}.cards{grid-template-columns:1fr}h1{font-size:22px}.stat strong{font-size:20px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+  <div class="logo">MULTYPLAYER • CONTROLE</div>
+  <h1>PAINEL DE JOGOS</h1>
+  <div class="sub">Consulta de apostas gravadas no Firebase</div>
+  <div class="statusbar"><span id="dot" class="dot"></span><span id="connection">Conectando ao Firebase...</span></div>
+</header>
+
+<section class="stats">
+  <div class="stat"><small>JOGOS ENCONTRADOS</small><strong id="total">0</strong></div>
+  <div class="stat"><small>VALOR TOTAL</small><strong id="valor">R$ 0,00</strong></div>
+  <div class="stat"><small>PAGOS</small><strong id="pagos">0</strong></div>
+  <div class="stat"><small>PENDENTES / OUTROS</small><strong id="pendentes">0</strong></div>
+</section>
+
+<div id="errors" class="errorbox"></div>
+
+<section class="filters">
+  <div class="filtergrid">
+    <div class="field wide"><label for="busca">PESQUISAR NOME, CONTROLE OU ID</label><input id="busca" type="search" placeholder="Digite o nome do cliente..."></div>
+    <div class="field"><label for="jogo">JOGO</label><select id="jogo"><option value="TODOS">Todos os jogos</option><option value="LOTINHA">LOTINHA</option><option value="SUPERMANIA">SUPER MANIA</option><option value="TIMECERTO">TIME CERTO</option></select></div>
+    <div class="field"><label for="situacao">PAGAMENTO</label><select id="situacao"><option value="TODOS">Todas as situações</option><option value="PAGO">Pago</option><option value="PENDENTE">Pendente</option><option value="OUTROS">Outros</option></select></div>
+    <div class="field"><label for="de">DATA INICIAL</label><input id="de" type="date"></div>
+    <div class="field"><label for="ate">DATA FINAL</label><input id="ate" type="date"></div>
+  </div>
+  <div class="actions">
+    <button class="primary" id="filtrar">PESQUISAR</button>
+    <button class="secondary" id="limpar">LIMPAR FILTROS</button>
+    <button class="secondary" id="atualizar">ATUALIZAR AGORA</button>
+  </div>
+</section>
+
+<div class="info"><b>Importante:</b> este painel mostra os registros que realmente existem nos caminhos <code>apostas/LOTINHA</code>, <code>apostas/SUPERMANIA</code> e <code>palpites</code>. Ele não cria nem modifica apostas. Se um pagamento estiver apenas em <code>pixPayments</code>, ele não aparecerá nesta lista de jogos.</div>
+
+<div class="results-head"><h2>REGISTROS DO FIREBASE</h2><span class="count" id="contador">Carregando...</span></div>
+<section id="lista" class="cards"><div class="loading">Carregando registros do Firebase...</div></section>
+<footer>Painel somente leitura • Firebase Realtime Database</footer>
+</div>
+
+<script>
+(function(){
+  const LOTINHA_URL = "https://loteriasmj-274f9-default-rtdb.firebaseio.com";
+  const TIME_URL = "https://placarexato-97966-default-rtdb.asia-southeast1.firebasedatabase.app";
+
+  const lotApp = firebase.initializeApp({databaseURL:LOTINHA_URL},"painelJogosLotinha");
+  const timeApp = firebase.initializeApp({databaseURL:TIME_URL},"painelJogosTimeCerto");
+  const lotDb = lotApp.database();
+  const timeDb = timeApp.database();
+
+  let registros = [];
+  let erros = [];
+  let carregados = 0;
+  const totalFontes = 3;
+
+  const $ = id => document.getElementById(id);
+  const moeda = n => Number(n||0).toLocaleString("pt-BR",{style:"currency",currency:"BRL"});
+  const texto = v => v === undefined || v === null ? "" : String(v);
+  const normalizar = v => texto(v).normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase();
+
+  function dataDoRegistro(a){
+    const candidatos = [a.dataISO,a.dataHora,a.data,a.criadoEm,a.timestamp,a.confirmadoEm,a.pagamentoCriadoEm];
+    for(const v of candidatos){
+      if(v === undefined || v === null || v === "") continue;
+      let d = null;
+      if(typeof v === "number"){
+        d = new Date(v < 1000000000000 ? v*1000 : v);
+      }else{
+        const s = String(v);
+        if(/^\d{4}-\d{2}-\d{2}$/.test(s)) d = new Date(s+"T12:00:00");
+        else {
+          const br = s.match(/^(\d{2})\/(\d{2})\/(\d{4})/);
+          if(br) d = new Date(Number(br[3]),Number(br[2])-1,Number(br[1]));
+          else d = new Date(s);
+        }
+      }
+      if(d && !isNaN(d.getTime())) return d;
+    }
+    return null;
+  }
+  function dataLabel(a){
+    const d=dataDoRegistro(a);
+    return d ? d.toLocaleDateString("pt-BR")+" "+(d.getHours()||d.getMinutes()?d.toLocaleTimeString("pt-BR",{hour:"2-digit",minute:"2-digit"}):"") : "Data não informada";
+  }
+  function valorRegistro(a){
+    return Number(a.valorTotal ?? a.valorCobrancaPix ?? a.valor ?? a.valorDigitado ?? 0) || 0;
+  }
+  function statusRegistro(a){
+    const s=normalizar(a.statusPagamento || a.pagamentoStatus || a.status || "");
+    if(a.pago===true || s.includes("pago") || s.includes("confirmado")) return "PAGO";
+    if(s.includes("pendente") || s.includes("aguardando") || s.includes("created") || s.includes("in_process")) return "PENDENTE";
+    return "OUTROS";
+  }
+  function adicionar(tipo,id,a){
+    if(!a || typeof a!=="object") return;
+    const nome=a.nome || a.nomeCliente || a.cliente || a.playerName || "Nome não informado";
+    registros.push({
+      tipo,id:String(id),nome:String(nome),dados:a,
+      valor:valorRegistro(a),
+      status:statusRegistro(a),
+      data:dataDoRegistro(a),
+      dataTexto:dataLabel(a)
+    });
+  }
+  function fonteConcluida(){carregados++; atualizarTela();}
+
+  function carregarFonte(ref,tipo){
+    ref.once("value").then(snap=>{
+      const dados=snap.val()||{};
+      Object.keys(dados).forEach(id=>adicionar(tipo,id,dados[id]));
+      fonteConcluida();
+    }).catch(err=>{
+      erros.push(tipo+": "+(err.message||err));
+      fonteConcluida();
+    });
+  }
+
+  function iniciar(){
+    registros=[];erros=[];carregados=0;
+    $("lista").innerHTML='<div class="loading">Lendo LOTINHA, SUPER MANIA e TIME CERTO...</div>';
+    carregarFonte(lotDb.ref("apostas/LOTINHA"),"LOTINHA");
+    carregarFonte(lotDb.ref("apostas/SUPERMANIA"),"SUPERMANIA");
+    carregarFonte(timeDb.ref("palpites"),"TIMECERTO");
+  }
+
+  function filtrar(){
+    const termo=normalizar($("busca").value.trim());
+    const jogo=$("jogo").value;
+    const situacao=$("situacao").value;
+    const de=$("de").value ? new Date($("de").value+"T00:00:00") : null;
+    const ate=$("ate").value ? new Date($("ate").value+"T23:59:59.999") : null;
+    return registros.filter(r=>{
+      if(jogo!=="TODOS" && r.tipo!==jogo) return false;
+      if(situacao!=="TODOS" && r.status!==situacao) return false;
+      if(termo){
+        const a=r.dados;
+        const conjunto=[r.nome,r.id,a.numeroControle,a.controle,a.clienteId,a.pagamentoLocalId,a.orderId,a.paymentId,a.nomeJogo,a.status,a.statusPagamento].map(normalizar).join(" ");
+        if(!conjunto.includes(termo)) return false;
+      }
+      if(de && (!r.data || r.data<de)) return false;
+      if(ate && (!r.data || r.data>ate)) return false;
+      return true;
+    }).sort((a,b)=>(b.data?.getTime()||0)-(a.data?.getTime()||0));
+  }
+
+  function escapar(s){
+    return texto(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+  }
+  function detalheJogos(a){
+    const jogos=Array.isArray(a.jogos)?a.jogos:[];
+    if(jogos.length){
+      return jogos.map((j,i)=>{
+        const nums=Array.isArray(j.numeros)?j.numeros.join(", "):"";
+        return "Jogo "+(j.numeroJogo||i+1)+": "+nums;
+      }).join(" | ");
+    }
+    if(Array.isArray(a.numeros)) return "Números: "+a.numeros.join(", ");
+    if(a.times) return "Times: "+texto(a.times);
+    return "";
+  }
+  function card(r){
+    const a=r.dados;
+    const statusClass=r.status==="PAGO"?"ok":r.status==="PENDENTE"?"wait":"bad";
+    const controle=a.numeroControle || a.controle || r.id;
+    const valor=moeda(r.valor);
+    const detalhe=detalheJogos(a);
+    const quantidade=a.quantidadeJogos ?? (Array.isArray(a.jogos)?a.jogos.length:"");
+    const hora= a.hora ? " • "+texto(a.hora) : "";
+    return `<article class="item">
+      <div class="itemtop"><span class="game">${escapar(r.tipo==="TIMECERTO"?"TIME CERTO":r.tipo==="SUPERMANIA"?"SUPER MANIA":"LOTINHA")}</span><span class="pill ${statusClass}">${escapar(r.status)}</span></div>
+      <div class="name">${escapar(r.nome)}</div>
+      <div class="meta">
+        Controle/ID: <b>${escapar(controle)}</b><br>
+        Data: ${escapar(r.dataTexto)}${escapar(hora)}<br>
+        ${quantidade!==""?"Quantidade de jogos: "+escapar(quantidade)+"<br>":""}
+        ${a.chavePixCliente?"Chave Pix: "+escapar(a.chavePixCliente)+"<br>":""}
+        ${a.pagamentoLocalId?"ID pagamento: "+escapar(a.pagamentoLocalId)+"<br>":""}
+        ${detalhe?"<span>"+escapar(detalhe)+"</span>":""}
+      </div>
+      <div class="value">${valor}</div>
+    </article>`;
+  }
+
+  function atualizarTela(){
+    const filtrados=filtrar();
+    const total=filtrados.length;
+    const pagos=filtrados.filter(r=>r.status==="PAGO").length;
+    const soma=filtrados.reduce((s,r)=>s+r.valor,0);
+    $("total").textContent=total;
+    $("valor").textContent=moeda(soma);
+    $("pagos").textContent=pagos;
+    $("pendentes").textContent=total-pagos;
+    $("contador").textContent=total+" registro(s) exibido(s) • "+registros.length+" carregado(s)";
+    $("lista").innerHTML=total?filtrados.map(card).join(""):'<div class="empty">Nenhum registro encontrado com esses filtros.</div>';
+
+    if(carregados>=totalFontes){
+      $("connection").textContent=erros.length?"Conectado parcialmente — verifique permissões":"Firebase consultado • "+registros.length+" registros encontrados";
+      $("dot").className=erros.length?"dot err":"dot";
+      if(erros.length){
+        $("errors").style.display="block";
+        $("errors").innerHTML="<b>Não foi possível ler uma ou mais fontes:</b><br>"+erros.map(escapar).join("<br>")+"<br><br>Confira as regras de leitura do Realtime Database nos dois projetos.";
+      }else $("errors").style.display="none";
+    }
+  }
+
+  ["busca","jogo","situacao","de","ate"].forEach(id=>{
+    $(id).addEventListener(id==="busca"?"input":"change",atualizarTela);
+  });
+  $("filtrar").addEventListener("click",atualizarTela);
+  $("limpar").addEventListener("click",()=>{
+    $("busca").value="";$("jogo").value="TODOS";$("situacao").value="TODOS";$("de").value="";$("ate").value="";
+    atualizarTela();
+  });
+  $("atualizar").addEventListener("click",iniciar);
+
+  iniciar();
+  setInterval(iniciar,60000);
+})();
+</script>
+</body>
+</html>
