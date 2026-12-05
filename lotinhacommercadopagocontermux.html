@@ -818,170 +818,157 @@ function conferirResultadoCliente(aposta){
  });
  return{jogos:conferencias,ganhadores:conferencias.filter(j=>j.status==="GANHOU").length};
 }
+
 /* RESULTADO AUTOMÁTICO DA LOTOFÁCIL - CAIXA */
 
-
-
-
-/* RESULTADO LOTOFÁCIL — VALIDAÇÃO DO CONCURSO 3846 */
-
 const API_OFICIAL_LOTOFACIL =
-"https://servicebus2.caixa.gov.br/portaldeloterias/api/lotofacil";
+  "https://servicebus2.caixa.gov.br/portaldeloterias/api/lotofacil";
 
-// Concurso que estamos aguardando
-const CONCURSO_ESPERADO = 3846;
-const DATA_ESPERADA = "2026-12-04";
+function converterDataCaixa(data) {
+  const partes = String(data || "").split("/");
 
-async function consultarConcursoCaixa(url) {
-  const resposta = await fetch(url, {
-    method: "GET",
-    cache: "no-store",
-    headers: {
-      "Accept": "application/json"
-    }
-  });
+  if (partes.length !== 3) return null;
 
-  if (!resposta.ok) {
-    throw new Error("Caixa respondeu HTTP " + resposta.status);
-  }
+  const [dia, mes, ano] = partes;
 
-  return await resposta.json();
+  if (!dia || !mes || !ano) return null;
+
+  return `${ano}-${mes.padStart(2, "0")}-${dia.padStart(2, "0")}`;
 }
 
 function validarResultadoCaixa(dados) {
-  if (!dados || !dados.numero || !dados.dataApuracao) {
-    throw new Error("Dados incompletos.");
+  if (!dados || !Number.isInteger(Number(dados.numero))) {
+    throw new Error("Número do concurso inválido.");
   }
 
-  if (Number(dados.numero) !== CONCURSO_ESPERADO) {
-    throw new Error(
-      "Concurso recebido: " + dados.numero +
-      ". Esperado: " + CONCURSO_ESPERADO
-    );
+  const concurso = Number(dados.numero);
+  const data = dados.dataApuracao;
+  const dataISO = converterDataCaixa(data);
+  const dezenas = dados.listaDezenas;
+
+  if (!dataISO) {
+    throw new Error("Data de apuração inválida.");
   }
 
-  const partes = String(dados.dataApuracao).split("/");
-
-  if (partes.length !== 3) {
-    throw new Error("Data da Caixa inválida.");
+  if (!Array.isArray(dezenas) || dezenas.length !== 15) {
+    throw new Error("O resultado não possui exatamente 15 dezenas.");
   }
 
-  const dataISO =
-    `${partes[2]}-${partes[1]}-${partes[0]}`;
-
-  if (dataISO !== DATA_ESPERADA) {
-    throw new Error("A data não corresponde ao concurso esperado.");
-  }
+  const numeros = dezenas.map(n => String(n).padStart(2, "0"));
 
   if (
-    !Array.isArray(dados.listaDezenas) ||
-    dados.listaDezenas.length !== 15
-  ) {
-    throw new Error("O resultado não contém 15 dezenas.");
-  }
-
-  const numeros = dados.listaDezenas
-    .map(n => String(n).padStart(2, "0"))
-    .sort((a, b) => Number(a) - Number(b));
-
-  if (
-    numeros.some(n => !/^([0][1-9]|1[0-9]|2[0-5])$/.test(n)) ||
+    numeros.some(n => !/^(0[1-9]|1[0-9]|2[0-5])$/.test(n)) ||
     new Set(numeros).size !== 15
   ) {
     throw new Error("As dezenas recebidas são inválidas.");
   }
 
   return {
-    concurso: Number(dados.numero),
-    data: dados.dataApuracao,
+    concurso,
+    data,
     dataISO,
-    numeros
+    numeros: numeros.sort((a, b) => Number(a) - Number(b))
   };
 }
 
 async function buscarEPublicarResultadoOficial() {
-  if (!db) return;
 
-  let resultadoValidado = null;
+  // Evita consultas simultâneas
+  if (buscarEPublicarResultadoOficial.executando) return;
 
-  // PRIMEIRA TENTATIVA: último concurso publicado
-  try {
-    const dados = await consultarConcursoCaixa(
-      API_OFICIAL_LOTOFACIL
-    );
-
-    resultadoValidado = validarResultadoCaixa(dados);
-
-  } catch (erro) {
-    console.warn(
-      "Último concurso ainda não corresponde ao esperado:",
-      erro.message
-    );
-  }
-
-  // SEGUNDA TENTATIVA: consulta direta do concurso 3846
-  if (!resultadoValidado) {
-    try {
-      const dados = await consultarConcursoCaixa(
-        API_OFICIAL_LOTOFACIL + "/" + CONCURSO_ESPERADO
-      );
-
-      resultadoValidado = validarResultadoCaixa(dados);
-
-    } catch (erro) {
-      console.warn(
-        "Concurso específico ainda não disponível:",
-        erro.message
-      );
-    }
-  }
-
-  // NÃO PUBLICA RESULTADO ANTIGO OU INCORRETO
-  if (!resultadoValidado) {
-    console.log(
-      "LOTINHA aguardando publicação oficial do concurso " +
-      CONCURSO_ESPERADO
-    );
+  if (!db) {
+    console.warn("Firebase ainda não está conectado.");
     return;
   }
 
+  buscarEPublicarResultadoOficial.executando = true;
+
   try {
+
+    console.log("Consultando último resultado oficial da Lotofácil...");
+
+    const resposta = await fetch(API_OFICIAL_LOTOFACIL, {
+      method: "GET",
+      cache: "no-store",
+      headers: {
+        "Accept": "application/json"
+      }
+    });
+
+    if (!resposta.ok) {
+      throw new Error("Erro na API da Caixa: " + resposta.status);
+    }
+
+    const dados = await resposta.json();
+
+    // Valida o último concurso realmente recebido
+    const resultado = validarResultadoCaixa(dados);
+
+    console.log("Último concurso encontrado:", resultado.concurso);
+
     const referencia = db.ref(
-      "resultados/LOTINHA/" + resultadoValidado.dataISO
+      "resultados/LOTINHA/" + resultado.dataISO
     );
 
-    const existente = await referencia.once("value");
-    const anterior = existente.val();
+    const consulta = await referencia.once("value");
+    const existente = consulta.val();
 
+    // Não substitui um concurso mais recente
     if (
-      anterior &&
-      Number(anterior.concurso) === resultadoValidado.concurso &&
-      JSON.stringify(anterior.numeros) ===
-      JSON.stringify(resultadoValidado.numeros)
+      existente &&
+      Number(existente.concurso) > resultado.concurso
     ) {
-      console.log("Resultado já atualizado:", resultadoValidado.concurso);
+      console.log("Já existe um concurso mais recente no Firebase.");
       return;
     }
 
-    await referencia.set({
-      data: resultadoValidado.data,
-      dataISO: resultadoValidado.dataISO,
+    // Evita publicar novamente o mesmo resultado
+    if (
+      existente &&
+      Number(existente.concurso) === resultado.concurso &&
+      JSON.stringify(existente.numeros) ===
+      JSON.stringify(resultado.numeros)
+    ) {
+      console.log("Resultado já atualizado:", resultado.concurso);
+      return;
+    }
+
+    const registro = {
+      data: resultado.data,
+      dataISO: resultado.dataISO,
       extracao: "21:00",
-      concurso: resultadoValidado.concurso,
-      numeros: resultadoValidado.numeros,
+      concurso: resultado.concurso,
+      numeros: resultado.numeros,
       fonte: "CAIXA_LOTOFACIL",
       atualizadoEm: firebase.database.ServerValue.TIMESTAMP
-    });
+    };
 
-    console.log("RESULTADO OFICIAL PUBLICADO:", resultadoValidado);
+    // Publica no Firebase
+    await referencia.set(registro);
+
+    console.log("RESULTADO OFICIAL PUBLICADO:", registro);
 
     toast(
-      "CONCURSO " + resultadoValidado.concurso +
+      "CONCURSO " + resultado.concurso +
       " PUBLICADO COM SUCESSO!"
     );
 
+    // Atualiza a conferência e o resultado exibido
+    if (typeof carregarResultadoLotinha === "function") {
+      carregarResultadoLotinha();
+    }
+
   } catch (erro) {
-    console.error("Erro ao salvar resultado no Firebase:", erro);
+
+    console.error(
+      "Erro ao atualizar resultado da Lotinha:",
+      erro
+    );
+
+  } finally {
+
+    buscarEPublicarResultadoOficial.executando = false;
+
   }
 }
 
@@ -1285,6 +1272,7 @@ document.addEventListener("visibilitychange",()=>{
   buscarEPublicarResultadoOficial();
  }
 });
+
 </script>
 </body>
 </html>
