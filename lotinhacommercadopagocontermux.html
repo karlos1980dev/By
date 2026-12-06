@@ -1,0 +1,301 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#180018">
+<title>LOTINHA</title>
+<link rel="icon" href="https://res.cloudinary.com/dtw3turzb/image/upload/v1794066370/lotinha.gif">
+<style>
+*{box-sizing:border-box}
+body{margin:0;padding:10px;font-family:Arial,sans-serif;background:radial-gradient(circle at top,#3b0035,#150015 40%,#000 80%);color:#fff}
+button,input,textarea,select{font:inherit}
+button{cursor:pointer}
+.container{width:100%;max-width:520px;margin:0 auto;padding:14px;background:linear-gradient(180deg,#ff009f,#a90075);border-radius:18px;box-shadow:0 0 25px #ff009f55}
+.topbar{display:flex;align-items:center;gap:10px;margin-bottom:12px}
+.logo{text-align:center;flex:1}
+.logo h1{margin:0;font-size:30px;color:#ffdd00;text-shadow:2px 2px #000;letter-spacing:2px}
+.logo p{margin:3px 0;font-size:12px;font-weight:bold}
+.icon-btn{width:43px;height:43px;border:1px solid #ffdd00;border-radius:10px;background:#160014;color:#ffdd00;font-size:24px}
+.seletor-jogos,.area-adicionar-jogo{margin:12px 0;padding:12px;background:#160014;border:1px solid #ffdd00;border-radius:10px}
+.seletor-jogos h3{text-align:center;margin:0 0 10px;color:#ffdd00;font-size:14px}
+.opcoes-jogos{display:grid;grid-template-columns:repeat(5,1fr);gap:5px}
+.opcoes-jogos button{padding:11px 2px;border:1px solid #ffdd00;border-radius:8px;background:#050505;color:#fff;font-weight:900}
+.opcoes-jogos button.ativo,.opcoes-jogos button.selecionado{background:#ff1493!important;color:#fff!important;border:2px solid #fff!important;box-shadow:0 0 15px #ff1493!important;transform:scale(1.05)}
+.resumo-jogos{display:flex;justify-content:space-between;gap:6px;flex-wrap:wrap;margin-top:10px;font-size:11px;text-align:center}
+.resumo-jogos strong{display:block;color:#ffdd00;font-size:13px}
+.titulo-jogo{text-align:center;font-size:13px;font-weight:bold;margin:10px 0 7px}
+.button-container{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;margin-bottom:12px}
+.button-container button{padding:6px 1px;border:1px solid #ffdd00;border-radius:7px;background:#050505;color:white}
+.button-container .tipo{display:block;font-size:15px;font-weight:900}
+.button-container .valor{display:block;margin-top:3px;font-size:8px;color:#ffdd00}
+.numeros-box{background:#0005;border-radius:12px;padding:8px;border:1px solid #ffdd0080}
+.numeros-titulo{text-align:center;font-size:13px;font-weight:bold;margin-bottom:8px;color:#ffdd00}
+.linha-numeros{display:grid;grid-template-columns:repeat(5,1fr);gap:5px;margin-bottom:5px}
+.number-button{width:100%;aspect-ratio:1;border:2px solid #ffdd00;border-radius:8px;background:#050505;color:white;font-size:18px;font-weight:900}
+.number-button.selecionado{background:linear-gradient(145deg,#00e676,#008f3d);border-color:#7cffb2}
+.info-box{margin-top:10px;background:#050505;border-radius:10px;padding:10px;border:1px solid #ffdd00}
+.resultado{margin:5px 0;font-size:13px;font-weight:bold;overflow-wrap:anywhere}
+#contadorSelecionados{color:#ffdd00}
+.linha-adicionar{display:flex;gap:8px;width:100%;align-items:center}
+.linha-adicionar input{flex:1;min-width:0;width:0;height:52px;padding:10px;border:2px solid #ffdd00;border-radius:9px;background:#08060a;color:#fff;text-align:center;font-size:18px}
+.btn-adicionar-jogo{flex:0 0 40%;height:52px;padding:8px;background:linear-gradient(135deg,#00e676,#008f3d);color:#fff;border:0;border-radius:10px;font-weight:900}
+.lista-jogos-adicionados{margin-top:10px}
+.jogo-adicionado{padding:10px;margin-top:7px;background:#08060a;border:1px solid #ffdd00;border-radius:8px;font-size:12px;line-height:1.7;overflow-wrap:anywhere}
+.jogo-adicionado strong{color:#00ff88}
+.btn-remover-jogo{float:right;background:#b00020;color:white;border:0;border-radius:6px;padding:5px 9px}
+.btn-principal{width:100%;margin-top:10px;padding:13px;border:0;border-radius:10px;background:#25d366;color:#fff;font-size:15px;font-weight:900}
+.btn-pix{background:#ffdd00;color:#160014}
+.btn-secundario{background:#29202d;color:#fff}
+.aviso{font-size:12px;line-height:1.5;color:#ffe5f6;margin-top:9px}
+.horario-marcacao{display:none;margin:10px 0;padding:12px;border:2px solid #ffdd00;border-radius:10px;background:#160014;text-align:center;font-size:13px;font-weight:bold;line-height:1.6}
+.horario-marcacao.aberto{border-color:#00e676;color:#00ff88}
+.horario-marcacao.fechado{border-color:#ff3333;color:#ff7777}
+button:disabled{opacity:.4;cursor:not-allowed;filter:grayscale(.6)}
+.overlay{display:none;position:fixed;inset:0;background:#000c;z-index:1000;overflow-y:auto;padding:18px 10px}
+.menu-panel{position:relative;width:100%;max-width:390px;min-height:100%;margin:0 0 0 auto;background:#150b19;border-left:2px solid #ff27cf;padding:15px}
+.menu-top{display:flex;justify-content:space-between;align-items:center;margin-bottom:15px}
+.menu-top h2{margin:0;color:#ffdd00;font-size:21px}
+.menu-top button{border:1px solid #ffdd00;border-radius:8px;background:#160014;color:#ffdd00;font-size:25px;width:40px;height:40px}
+.bloco{background:#25152a;border:1px solid #55305b;border-radius:12px;padding:12px;margin:10px 0}
+.bloco h3{font-size:14px;color:#ffdd00;margin:0 0 9px}
+.linha-info{font-size:12px;line-height:1.6;overflow-wrap:anywhere;white-space:pre-line;margin:5px 0}
+.status{display:inline-block;border-radius:20px;padding:5px 9px;background:#713f12;color:#ffdf9a;font-size:11px;font-weight:bold}
+.status.pago{background:#00c853;color:#fff;border:1px solid #69f0ae}
+.vazio{text-align:center;color:#c5b2ca;font-size:13px;padding:20px 5px}
+.pix-codigo{display:block;width:100%;min-height:85px;resize:vertical;padding:10px;border-radius:8px;border:1px solid #604363;background:#08060a;color:#fff;font-size:11px;overflow-wrap:anywhere}
+.qr{background:#fff;border-radius:10px;padding:10px;text-align:center;margin:10px auto;max-width:240px;min-height:20px}
+.qr img,.qr canvas{max-width:100%;height:auto}
+.aposta-item{background:linear-gradient(145deg,#25152a,#120b17);border:1px solid #ff27cf;border-radius:12px;padding:12px;margin:12px 0}
+.aposta-cabecalho{display:flex;justify-content:space-between;align-items:center;gap:8px;padding-bottom:10px;border-bottom:1px solid #55305b}
+.aposta-cabecalho strong{color:#ffdd00;font-size:14px}
+.historico-jogo{background:#08060a;border:1px solid #55305b;border-radius:9px;padding:10px;margin-top:9px}
+.historico-jogo-titulo{color:#00ff88;font-weight:900;font-size:13px;margin-bottom:8px}
+.historico-jogo-numeros{font-size:13px;font-weight:bold;line-height:1.9;overflow-wrap:anywhere}
+.historico-jogo-valor{margin-top:8px;padding-top:7px;border-top:1px solid #55305b;font-size:12px;line-height:1.8}
+.historico-totais{margin-top:10px;padding:11px;background:#160014;border:1px solid #ffdd00;border-radius:9px;font-size:13px;line-height:2}
+.historico-totais strong{color:#ffdd00}
+.historico-premio{color:#00ff88!important}
+.btn-ver-pix{width:100%;margin-top:10px;padding:11px;border:0;border-radius:9px;background:#ffdd00;color:#160014;font-size:13px;font-weight:900}
+.carrossel{width:100%;margin:10px auto;overflow:hidden;border-radius:12px;position:relative}
+.carrossel-imagens{display:flex;transition:transform .5s ease}
+.carrossel-imagens img{width:100%;height:150px;object-fit:cover;flex-shrink:0}
+.carrossel-indicadores{position:absolute;bottom:8px;left:0;width:100%;display:flex;justify-content:center;gap:7px}
+.carrossel-indicadores span{width:8px;height:8px;border-radius:50%;background:#ffffff80}
+.carrossel-indicadores span.ativo{background:#ff00cc}
+.btn-ajudar{display:block;width:100%;padding:13px;border-radius:10px;background:linear-gradient(135deg,#ff00cc,#9900ff);color:#fff;text-align:center;text-decoration:none;font-weight:bold;box-shadow:0 0 10px #ff00cc}
+.modal{width:100%;max-width:390px;margin:7vh auto;background:#1c1020;border:1px solid #ff27cf;border-radius:16px;padding:18px;box-shadow:0 0 25px #ff00a533}
+.modal h2{font-size:20px;margin:0 0 12px;color:#ffdd00}
+.modal p{font-size:13px;line-height:1.5;color:#e9dbe9}
+.modal label{display:block;margin:12px 0 6px;font-size:12px;font-weight:bold}
+.modal input,.modal select{width:100%;padding:12px;border:1px solid #69426c;border-radius:8px;background:#09060b;color:white}
+.close{float:right;background:none;color:white;border:0;font-size:26px}
+.modal-aposta,.modal-pix{display:none;position:fixed;inset:0;z-index:2000;background:#000e;padding:15px;align-items:center;justify-content:center;overflow-y:auto}
+.modal-aposta.aberto,.modal-pix.aberto{display:flex}
+.modal-aposta-conteudo{width:100%;max-width:380px;background:#1c1020;border:2px solid #ffdd00;border-radius:16px;padding:20px}
+.modal-aposta-conteudo h2{color:#ffdd00;text-align:center;margin:0 0 15px}
+.resumo-aposta-modal{background:#08060a;border:1px solid #ffdd00;border-radius:10px;padding:13px;margin-top:15px;line-height:2;font-size:13px}
+.resumo-aposta-modal strong{color:#00ff88}
+.btn-confirmar-modal,.btn-cancelar-modal{width:100%;padding:14px;margin-top:15px;border:0;border-radius:10px;font-size:16px;font-weight:900}
+.btn-confirmar-modal{background:#00c853;color:white}
+.btn-cancelar-modal{margin-top:8px;background:#38283d;color:white}
+.modal-pix{z-index:3000;padding:12px}
+.modal-pix-conteudo{position:relative;width:100%;max-width:330px;background:#fff;color:#160014;border-radius:16px;padding:31px 17px 18px;display:flex;flex-direction:column;align-items:center;gap:12px}
+.fechar-pix{position:absolute;top:3px;right:8px;width:34px;height:32px;border:0;background:transparent;color:#222;font-size:29px}
+.qrcode-pix{width:240px;height:240px;max-width:100%;display:flex;align-items:center;justify-content:center}
+.qrcode-pix img,.qrcode-pix canvas{max-width:100%;height:auto}
+.codigo-pix-texto{width:100%;height:78px;resize:none;padding:9px;border:1px solid #bbb;border-radius:8px;background:#f6f6f6;color:#222;font-size:11px}
+.btn-copiar-pix{width:100%;min-height:47px;padding:12px;border:0;border-radius:9px;background:#ffdd00;color:#160014;font-size:15px;font-weight:900}
+.status-pix{width:100%;padding:12px;border-radius:8px;background:#fff3cd;color:#664d03;font-size:12px;font-weight:900;text-align:center;line-height:1.5}
+#toast{display:none;position:fixed;z-index:4000;bottom:20px;left:50%;transform:translateX(-50%);width:max-content;max-width:90%;padding:12px 16px;border-radius:10px;background:#211325;border:1px solid #ff27cf;font-size:13px}
+.resultado-antigo{background:#08060a;border:1px solid #ffdd00;border-radius:10px;padding:12px;margin-top:10px}
+.resultado-antigo strong{color:#ffdd00}
+.resultado-antigo .numeros-sorteados{color:#00ff88;font-size:17px;font-weight:900;line-height:2;overflow-wrap:anywhere}
+.resultado-antigo .data-sorteio{font-size:12px;color:#d8c5dc;margin-bottom:8px}
+.resultado-antigo .hora-sorteio{font-size:12px;color:#ffdd00;margin-top:6px}
+.btn-surpresinha.marcado{background:#ff1493!important;color:#fff!important;border:2px solid #fff!important;box-shadow:0 0 10px #ff1493!important}
+@media(max-width:360px){
+ body{padding:5px}
+ .container{padding:9px}
+ .logo h1{font-size:25px}
+ .number-button{font-size:15px;border-width:1px}
+ .linha-numeros{gap:4px}
+ .button-container{gap:3px}
+}
+/* ANIMAÇÃO DO JOGO PREMIADO */
+.historico-jogo.premiado{
+  background:linear-gradient(135deg,#064d2b,#087a3e,#064d2b);
+  border:2px solid #ffdd00;
+  box-shadow:0 0 12px #ffdd00, inset 0 0 15px #00ff8855;
+  animation:brilhoPremiado 1.5s infinite alternate;
+  position:relative;
+  overflow:hidden;
+}
+
+.historico-jogo.premiado .historico-jogo-titulo{
+  color:#ffdd00;
+  font-size:15px;
+  text-shadow:0 0 8px #ffdd00;
+}
+
+.historico-jogo.premiado .historico-jogo-numeros{
+  color:#fff;
+}
+
+.faixa-vencedor{
+  display:block;
+  text-align:center;
+  padding:9px;
+  margin-bottom:10px;
+  border-radius:8px;
+  background:linear-gradient(90deg,#ffb700,#fff2a0,#ffb700);
+  color:#351900;
+  font-size:14px;
+  font-weight:900;
+  animation:pulsarVencedor 1s infinite alternate;
+}
+
+@keyframes brilhoPremiado{
+  from{
+    box-shadow:0 0 8px #ffdd00,inset 0 0 8px #00ff8855;
+    border-color:#ffdd00;
+  }
+  to{
+    box-shadow:0 0 25px #00ff88,0 0 35px #ffdd00,inset 0 0 18px #00ff8877;
+    border-color:#00ff88;
+  }
+}
+
+@keyframes pulsarVencedor{
+  from{transform:scale(1)}
+  to{transform:scale(1.025)}
+}
+
+.resultado-vitoria{
+  background:linear-gradient(135deg,#064d2b,#087a3e)!important;
+  color:#fff!important;
+  border:2px solid #ffdd00;
+  box-shadow:0 0 15px #00ff88;
+  font-weight:900;
+  animation:brilhoPremiado 1.5s infinite alternate;
+}
+.cronometro-pagamento{
+  margin-top:10px;
+  padding:12px;
+  text-align:center;
+  background:#382500;
+  border:1px solid #ffdd00;
+  border-radius:9px;
+  color:#ffdd00;
+  font-size:14px;
+  font-weight:900;
+}
+
+.cronometro-pagamento.esgotado{
+  background:#450000;
+  border-color:#ff3333;
+  color:#ff7777;
+}
+
+.dezenas-bloqueadas{
+  padding:12px;
+  text-align:center;
+  background:#350000;
+  border:1px solid #ff3333;
+  border-radius:8px;
+  color:#ff7777;
+  font-size:12px;
+  font-weight:900;
+}
+</style>
+<script src="https://www.gstatic.com/firebasejs/11.9.1/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/11.9.1/firebase-database-compat.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+</head>
+<body>
+<div class="container">
+  <div class="topbar">
+    <button class="icon-btn" onclick="abrirMenu()" aria-label="Abrir menu">☰</button>
+    <div class="logo"><h1>🍀 LOTINHA</h1><p>JOGUE DE 17 A 23 NÚMEROS</p></div>
+  </div>
+  <div id="avisoHorario" class="horario-marcacao">Verificando horário...</div>
+  <div class="seletor-jogos">
+    <h3>🎲 SURPRESINHA JOGOS ALEATÓRIOS</h3>
+    <div class="opcoes-jogos">
+      <button type="button" data-sorteio="2" onclick="selecionarQuantidadeJogos(2,this)">2</button>
+      <button type="button" data-sorteio="5" onclick="selecionarQuantidadeJogos(5,this)">5</button>
+      <button type="button" data-sorteio="10" onclick="selecionarQuantidadeJogos(10,this)">10</button>
+      <button type="button" data-sorteio="20" onclick="selecionarQuantidadeJogos(20,this)">20</button>
+      <button type="button" data-sorteio="25" onclick="selecionarQuantidadeJogos(25,this)">25</button>
+    </div>
+    <div class="resumo-jogos" id="resumoJogos">
+      <div>Jogos<strong id="resumoQtd">0</strong></div>
+      <div>Total<strong id="resumoTotal">R$ 0,00</strong></div>
+      <div>Dezenas<strong id="resumoDezenas">-</strong></div>
+    </div>
+  </div>
+  <div class="titulo-jogo">ESCOLHA A QUANTIDADE DE DEZENAS</div>
+  <div class="button-container" id="buttonContainer"></div>
+  <div class="info-box">
+    <div class="resultado" id="contadorSelecionados">Números Marcados: 0</div>
+    <div class="resultado" id="resultado">Marque entre 17 e 23 números.</div>
+    <div class="area-adicionar-jogo">
+      <label for="valorJogoAtual" style="display:block;margin-bottom:8px;color:#ffdd00;font-weight:bold">💵 VALOR DESTE JOGO (R$)</label>
+      <div class="linha-adicionar">
+        <input type="number" id="valorJogoAtual" placeholder="Valor (R$)" min="0.01" max="100000" step="0.01" inputmode="decimal">
+        <button type="button" class="btn-adicionar-jogo" onclick="adicionarJogo()">+ ADD JOGO</button>
+      </div>
+      <div id="listaJogosAdicionados" class="lista-jogos-adicionados"></div>
+      <div id="totalJogosAdicionados" style="margin-top:10px;text-align:center;color:#ffdd00;font-weight:bold">0 JOGOS ADICIONADOS</div>
+    </div>
+  </div>
+  <div class="numeros-box"><div class="numeros-titulo">🔢 MARQUE SEUS NÚMEROS</div><div id="checkboxContainer"></div></div>
+  <button class="btn-principal" id="btnGerarAposta" onclick="enviarAposta()">📲 APOSTA E REGISTRA</button>
+  <div style="text-align:center"><p><b>A SORTE É SUA, A GARANTIA É NOSSA<br>JOGOU, PAGOU, GANHOU, PIX NA HORA</b></p></div>
+</div>
+
+<div id="menuOverlay" class="overlay" onclick="fecharMenuFundo(event)">
+ <aside class="menu-panel">
+  <div class="menu-top"><h2>🍀 LOTINHA</h2><button onclick="fecharMenu()" aria-label="Fechar menu">×</button></div>
+  <div class="carrossel"><div class="carrossel-imagens" id="carrosselImagens">
+   <img src="https://res.cloudinary.com/dtw3turzb/image/upload/v1794066370/lotinha.gif" alt="Lotinha">
+   <img src="https://res.cloudinary.com/dtw3turzb/image/upload/v1794130105/1000777604.png" alt="Divulgação">
+   <img src="https://res.cloudinary.com/dtw3turzb/image/upload/v1794130440/1000435921.jpg" alt="Divulgação">
+   <img src="https://res.cloudinary.com/dtw3turzb/image/upload/v1794130520/1000007728.jpg" alt="Divulgação">
+  </div><div class="carrossel-indicadores" id="carrosselIndicadores"><span class="ativo"></span><span></span><span></span><span></span></div></div>
+  <div class="bloco"><h3>🎯 RESULTADO LOTINHA</h3><div id="resultadoMenu" class="linha-info">Aguardando resultado...</div><div id="dataResultadoMenu" style="font-size:11px;color:#cbb9ca;margin-top:8px"></div></div>
+    <div class="bloco">
+   <h3>📅 RESULTADOS ANTERIORES</h3>
+   <button id="btnConsultarResultados"
+ class="btn-principal btn-pix"
+ onclick="abrirResultadosAnteriores()">
+ 📋 CONSULTAR RESULTADOS PUBLICADOS
+</button>
+   <div id="listaResultadosAnteriores" class="vazio">Clique para consultar os resultados anteriores.</div>
+  </div>
+  
+  <div class="bloco"><h3>👤 Dados do cliente</h3><div class="linha-info">Nome: <strong id="menuNome">-</strong></div><div class="linha-info">Chave Pix: <span id="menuPixCliente">-</span></div><button style="display:none" class="btn-principal btn-secundario" onclick="abrirPerfil()">Editar cadastro</button></div>
+  <div class="bloco"><h3>💳 Pix da aposta selecionada</h3><div id="pixSemAposta" class="vazio">Selecione uma aposta no histórico para visualizar o Pix aqui.</div>
+   <div id="pixArea" style="display:none"><div class="linha-info">Código: <strong id="pixControle">-</strong></div><div class="linha-info">Data: <span id="pixData">-</span></div><div class="linha-info">Valor: <strong id="pixValor">-</strong></div><div class="linha-info">Recebedor: <span id="pixRecebedor">-</span></div><div id="qrcode" class="qr"></div><textarea id="pixCopiaCola" class="pix-codigo" readonly></textarea><button class="btn-principal btn-pix" onclick="copiarPixMenu()">📋 COPIAR PIX COPIA E COLA</button></div>
+  </div>
+  <div class="bloco"><h3>📋 Minhas apostas</h3><div id="listaApostas" class="vazio">Abra o menu para carregar suas apostas.</div></div>
+  <a class="btn-ajudar" href="https://chat.whatsapp.com/GXhm6QBjEIW3f8C5YdyxoK?s=cl&p=a&iam=2" target="_blank" rel="noopener">❤️ AJUDAR</a>
+ </aside>
+</div>
+
+<div id="perfilOverlay" class="overlay" style="z-index:2500" onclick="fecharPerfilFundo(event)">
+ <div class="modal"><button class="close" onclick="fecharPerfil()" aria-label="Fechar cadastro">×</button><h2>👤 Cadastro do cliente</h2><p>Informe seu nome e sua chave Pix. Os dados serão salvos junto com cada aposta.</p>
+  <label for="nomeCliente">Seu nome completo</label><input id="nomeCliente" maxlength="80" placeholder="Digite seu nome" autocomplete="name">
+  <label for="pixCliente">Sua chave Pix</label><input id="pixCliente" maxlength="150" placeholder="CPF, telefone, e-mail ou chave aleatória">
+  <button class="btn-principal" onclick="salvarPerfil()">SALVAR CADASTRO</button><button id="cancelarPerfil" class="btn-principal btn-secundario" onclick="fecharPerfil()">Cancelar</button>
+ </div>
+</div>
+
+<div id="modalAposta" class="modal-aposta" onclick="fecharModalApostaFora(event)">
+ <div class="modal-aposta-conteudo"><h2>🍀 CONFIRMAR APOSTA</h2><p style="text-align:center">Confira os jogos e os valores antes de registrar.</p>
+  <div class="resumo-aposta-modal">
+   <div>🔢 Dezenas por jogo: <strong id="modalDezenas">-</strong></div>
+   <div>🎲 Quantidade de jogos: <strong id="modalQuantidadeJogos">0</strong></div>
+   <div>💵 Valores individuais: <strong id="modalValorJogo">-</strong></div>
+   <div>🏆 Prêmio possível total: <strong id="modalPremioTotal">R$ 0,00</strong></div>
+   <div style="border-top:1px solid #ffdd00;
