@@ -1149,69 +1149,90 @@ function carregarApostasCliente(){
 
 const TEMPO_PAGAMENTO_MS = 10 * 60 * 1000;
 
-function obterPrazoPagamento(a){
 
-  const inicio = Number(
-    a.pagamentoCriadoEm ||
-    a.criadoEm ||
-    a.timestamp ||
-    0
-  );
+function converterTimestampPagamento(valor) {
+  if (valor === null || valor === undefined || valor === "") {
+    return null;
+  }
+
+  const texto = String(valor).trim();
+  let numero;
+
+  if (/^\d+$/.test(texto)) {
+    numero = Number(texto);
+
+    // Converte segundos Unix para milissegundos
+    if (numero < 1000000000000) {
+      numero *= 1000;
+    }
+  } else {
+    numero = Date.parse(texto);
+  }
+
+  return Number.isFinite(numero) && numero > 0
+    ? numero
+    : null;
+}
+
+function obterPrazoPagamento(a) {
+  const inicio = [
+    a.pagamentoCriadoEm,
+    a.criadoEm,
+    a.timestamp
+  ]
+    .map(converterTimestampPagamento)
+    .find(valor => valor !== null);
+
+  if (inicio === undefined) {
+    return null;
+  }
 
   return inicio + TEMPO_PAGAMENTO_MS;
 }
 
-function atualizarCronometrosPagamento(){
 
-  document.querySelectorAll(
-    ".cronometro-pagamento"
-  ).forEach(el=>{
+
+function atualizarCronometrosPagamento() {
+  document.querySelectorAll(".cronometro-pagamento").forEach(el => {
 
     const prazo = Number(el.dataset.prazo);
-    const restante = prazo - Date.now();
-
     const aposta = el.closest(".aposta-item");
 
-    if(restante <= 0){
+    if (!Number.isFinite(prazo) || prazo <= 0) {
+      el.classList.remove("esgotado");
+      el.textContent = "⏳ PRAZO DE PAGAMENTO INDISPONÍVEL";
+      return;
+    }
 
+    const restante = prazo - Date.now();
+
+    if (restante <= 0) {
       el.classList.add("esgotado");
+      el.textContent = "🔒 TEMPO ESGOTADO • AGUARDANDO PAGAMENTO";
 
-      el.textContent =
-        "🔒 TEMPO ESGOTADO • AGUARDANDO PAGAMENTO";
-
-      if(aposta){
-
-        aposta.querySelectorAll(
-          ".historico-jogo-numeros"
-        ).forEach(dezenas=>{
-
+      if (aposta) {
+        aposta.querySelectorAll(".historico-jogo-numeros").forEach(dezenas => {
           dezenas.textContent =
             "🔒 DEZENAS OCULTAS ATÉ A CONFIRMAÇÃO DO PIX";
 
           dezenas.classList.add("dezenas-bloqueadas");
-
         });
-
       }
 
       return;
     }
 
     const minutos = Math.floor(restante / 60000);
-    const segundos = Math.floor(
-      (restante % 60000) / 1000
-    );
+    const segundos = Math.floor((restante % 60000) / 1000);
 
     el.classList.remove("esgotado");
 
     el.textContent =
       "⏳ TEMPO PARA PAGAMENTO: " +
-      String(minutos).padStart(2,"0") +
+      String(minutos).padStart(2, "0") +
       ":" +
-      String(segundos).padStart(2,"0");
-
+      String(segundos).padStart(2, "0");
   });
-
 }
 
 setInterval(atualizarCronometrosPagamento,1000);
@@ -1248,7 +1269,9 @@ function renderizarApostas(dados){
 const prazoPagamento = obterPrazoPagamento(a);
 
 const pagamentoExpirado =
-  !pago && Date.now() >= prazoPagamento;
+  !pago &&
+  Number.isFinite(prazoPagamento) &&
+  Date.now() >= prazoPagamento;
     const head=document.createElement("div");
     head.className="aposta-cabecalho";
 
@@ -1271,7 +1294,8 @@ if(!pago){
 
   cronometro.className = "cronometro-pagamento";
 
-  cronometro.dataset.prazo = prazoPagamento;
+  cronometro.dataset.prazo =
+  prazoPagamento === null ? "" : String(prazoPagamento);
 
   item.appendChild(cronometro);
 }
@@ -1399,7 +1423,24 @@ if(!pago){
     atualizarCronometrosPagamento();
   });
 }
+function calcularTempoPagamento(dataLimite) {
+  const limite = new Date(dataLimite).getTime();
 
+  if (!Number.isFinite(limite)) {
+    return "00:00";
+  }
+
+  const restante = Math.max(0, limite - Date.now());
+
+  const minutos = Math.floor(restante / 60000);
+  const segundos = Math.floor((restante % 60000) / 1000);
+
+  return (
+    String(minutos).padStart(2, "0") +
+    ":" +
+    String(segundos).padStart(2, "0")
+  );
+}
 /* CARROSSEL */
 (function(){
  let atual=0;const imagens=$("carrosselImagens"),indicadores=document.querySelectorAll("#carrosselIndicadores span");
