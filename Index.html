@@ -509,6 +509,47 @@ display:none;
 </div>
 
 
+<!-- MODAL EXCLUSIVO APOSTA ESPORTIVA -->
+<div class="modal-numero-overlay" id="modalAposta">
+
+  <div class="modal-numero">
+
+    <div class="icone-modal">⚽</div>
+
+    <h2>APOSTA ESPORTIVA</h2>
+
+    <p>
+      Faça sua aposta normalmente em nosso site.
+      <br><br>
+      <b>IMPORTANTE!</b>
+      <br><br>
+      Após realizar sua aposta, copie o código
+      e envie pelo nosso CHAT WEB para atendimento.
+    </p>
+
+    <a class="btn-telegram-modal"
+       href="https://www.playbetweb.com/pre-match"
+       target="_blank"
+       rel="noopener"
+       style="background:#16a34a;">
+       ⚽ CONTINUAR PARA APOSTA
+    </a>
+
+    <a class="btn-telegram-modal"
+       href="https://multyplay.netlify.app/chatonline"
+       target="_blank"
+       rel="noopener">
+       🌐 ENVIAR CÓDIGO PELO CHAT WEB
+    </a>
+
+    <button class="btn-fechar-modal"
+            onclick="fecharModalAposta()">
+      FECHAR AVISO
+    </button>
+
+  </div>
+</div>
+
 
 <!-- MENU HAMBÚRGUER -->
 
@@ -632,13 +673,16 @@ display:none;
         <span class="aviso-bloqueio">🔒 BLOQUEADO</span>
       </a>
 
-      <a style="background:red"data-jogo="apostaesportiva"
-         href="https://www.playbetweb.com/pre-match"
-         target="_blank" rel="noopener">
-        <span class="icone">⚽</span>
-        APOSTA ESPORTIVA
-        <span class="aviso-bloqueio">🔒 BLOQUEADO</span>
-      </a>
+      <a style="background:red"
+   data-jogo="apostaesportiva"
+   href="https://www.playbetweb.com/pre-match"
+   target="_blank" rel="noopener">
+
+  <span class="icone">⚽</span>
+  APOSTA ESPORTIVA
+
+  <span class="aviso-bloqueio">🔒 BLOQUEADO</span>
+</a>
 
       <a data-jogo="multiplaybet"class="botao-lotinha"
          href="https://multiplaybet.netlify.app"
@@ -1115,6 +1159,35 @@ document.addEventListener("DOMContentLoaded", function(){
   }
 
 });
+
+
+// MODAL EXCLUSIVO DA APOSTA ESPORTIVA
+document.querySelectorAll('[data-jogo="apostaesportiva"]')
+.forEach(botao => {
+
+  botao.addEventListener("click", function(event){
+
+    if(!verificacaoConcluida ||
+       botao.dataset.bloqueado === "true"){
+      return;
+    }
+
+    event.preventDefault();
+    event.stopImmediatePropagation();
+
+    document.getElementById("modalAposta").style.display = "flex";
+
+  });
+
+});
+
+// FECHAR MODAL DA APOSTA
+window.fecharModalAposta = function(){
+
+  document.getElementById("modalAposta").style.display = "none";
+
+};
+
 </script>
 </body>
 </html>
