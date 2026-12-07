@@ -304,7 +304,33 @@ button:disabled{opacity:.4;cursor:not-allowed;filter:grayscale(.6)}
     font-size:13px;
   }
 }
+/* BOTÃO APOSTA FIXO NA PARTE INFERIOR */
+#btnGerarAposta{
+  position:fixed;
+  bottom:0;
+  left:0;
+  width:100%;
+  height:65px;
+  margin:0;
+  border-radius:0;
+  z-index:900;
+  font-size:17px;
+  font-weight:900;
+  box-shadow:0 -4px 15px #0009;
+  padding-bottom:calc(12px + env(safe-area-inset-bottom));
+}
 
+/* ESPAÇO PARA NÃO ESCONDER OS NÚMEROS */
+body{
+  padding-bottom:85px;
+}
+
+/* RESPEITAR A ÁREA INFERIOR DO CELULAR */
+@supports(padding-bottom:env(safe-area-inset-bottom)){
+  body{
+    padding-bottom:calc(100px + env(safe-area-inset-bottom));
+  }
+}
 </style>
 <script src="https://www.gstatic.com/firebasejs/11.9.1/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/11.9.1/firebase-database-compat.js"></script>
