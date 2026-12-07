@@ -618,30 +618,52 @@ function atualizarBloqueiosDezenas(){
 function agoraFormatado(){const d=new Date();return{data:d.toLocaleDateString("pt-BR",{timeZone:"America/Sao_Paulo"}),hora:d.toLocaleTimeString("pt-BR",{timeZone:"America/Sao_Paulo"}),dataHora:d.toLocaleString("pt-BR",{timeZone:"America/Sao_Paulo"}),timestamp:Date.now()};}
 
 /* FIREBASE */
-try{
- if(!firebase.apps.length)firebase.initializeApp(firebaseConfig);
- db=firebase.database();
- db.ref("configuracoes/quininha").on("value",s=>{
-  const c=s.val()||{};
 
-  // Atualiza automaticamente o endereço da API
-  const novaURL=String(c.urlApi||"").trim().replace(/\/+$/,"");
-
-  if(/^https:\/\/[a-z0-9.-]+(?::\d+)?$/i.test(novaURL)){
-    API_quininha=novaURL;
-    console.log("API quininha atualizada:",API_quininha);
+try {
+  if (!firebase.apps.length) {
+    firebase.initializeApp(firebaseConfig);
   }
 
-  marcacaoBloqueada=
-    c.bloqueioManual===true||
-    c.bloqueioAutomatico===true;
+  db = firebase.database();
 
-  quantidadesBloqueadas=c.quantidadesBloqueadas||{};
+  db.ref("configuracoes/QUININHA").on("value", s => {
 
-  atualizarHorarioMarcacao();
+    const c = s.val() || {};
 
-},e=>console.error("Configuração quininha:",e));
-}catch(e){console.error("Firebase:",e);}
+    // Atualiza automaticamente o endereço da API
+    const novaURL = String(c.urlApi || "")
+      .trim()
+      .replace(/\/+$/, "");
+
+    if (/^https:\/\/[a-z0-9.-]+(?::\d+)?$/i.test(novaURL)) {
+
+      API_quininha = novaURL;
+
+      console.log(
+        "API QUININHA atualizada:",
+        API_quininha
+      );
+
+    } else {
+      console.error("URL da API QUININHA inválida ou não cadastrada.");
+    }
+
+    // Mantém os bloqueios existentes
+    marcacaoBloqueada =
+      c.bloqueioManual === true ||
+      c.bloqueioAutomatico === true;
+
+    quantidadesBloqueadas =
+      c.quantidadesBloqueadas || {};
+
+    // Atualiza horário
+    atualizarHorarioMarcacao();
+
+  }, e => console.error("Configuração QUININHA:", e));
+
+} catch(e) {
+  console.error("Firebase QUININHA:", e);
+}
 
 /* CADASTRO LOCAL */
 function carregarPerfil(){
