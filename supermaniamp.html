@@ -108,9 +108,20 @@ button{cursor:pointer}
 
 .linha-numeros{
   display:grid;
-  grid-template-columns:repeat(8,1fr);
-  gap:5px;
+  grid-template-columns:repeat(10,minmax(0,1fr));
+  gap:3px;
   margin-bottom:5px;
+  width:100%;
+}
+
+.number-button{
+  width:100%;
+  min-width:0;
+  aspect-ratio:1;
+  padding:0;
+  font-size:clamp(12px,4vw,18px);
+  border:2px solid #8bbcff;
+  border-radius:7px;
 }
 
 .number-button{
@@ -298,7 +309,36 @@ button:disabled{opacity:.4;cursor:not-allowed;filter:grayscale(.6)}
   .linha-numeros{gap:4px}
   .button-container{gap:3px}
 }
+/* BOTÃO APOSTA FIXO NA PARTE INFERIOR */
+#btnGerarAposta{
+  position:fixed;
+  bottom:0;
+  background:#40b6ff;
+  color:white;
+  left:0;
+  width:100%;
+  border-radius:100px;
+  height:85px;
+  margin:0;
+  border-radius:0;
+  z-index:900;
+  font-size:17px;
+  font-weight:900;
+  box-shadow:0 -4px 15px #0009;
+  padding-bottom:calc(12px + env(safe-area-inset-bottom));
+}
 
+/* ESPAÇO PARA NÃO ESCONDER OS NÚMEROS */
+body{
+  padding-bottom:85px;
+}
+
+/* RESPEITAR A ÁREA INFERIOR DO CELULAR */
+@supports(padding-bottom:env(safe-area-inset-bottom)){
+  body{
+    padding-bottom:calc(85px + env(safe-area-inset-bottom));
+  }
+}
 </style>
 <script src="https://www.gstatic.com/firebasejs/11.9.1/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/11.9.1/firebase-database-compat.js"></script>
@@ -814,11 +854,11 @@ gruposValidos.forEach(q=>{
 });
 
 /* NÚMEROS DE 00 ATÉ 99 — 8 POR LINHA */
-for(let i=0;i<100;i+=8){
+for(let i=0;i<100;i+=10){
  const linha=document.createElement("div");
  linha.className="linha-numeros";
 
- for(let j=i;j<i+8&&j<100;j++){
+ for(let j=i;j<i+10&&j<100;j++){
   const n=String(j).padStart(2,"0");
   const b=document.createElement("button");
 
