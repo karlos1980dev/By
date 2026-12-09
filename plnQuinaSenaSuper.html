@@ -1,0 +1,273 @@
+
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#100018">
+<title>Painel URL - Mercado Pago</title>
+
+<script src="https://www.gstatic.com/firebasejs/11.9.1/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/11.9.1/firebase-database-compat.js"></script>
+
+<style>
+*{box-sizing:border-box}
+body{
+ margin:0;
+ padding:20px;
+ min-height:100vh;
+ font-family:Arial,sans-serif;
+ color:#fff;
+ background:linear-gradient(145deg,#100018,#25003c,#080812);
+}
+.container{
+ max-width:520px;
+ margin:25px auto;
+ padding:22px;
+ border:1px solid #a34aff;
+ border-radius:18px;
+ background:#170d24;
+ box-shadow:0 0 25px #8b26c455;
+}
+h1{text-align:center;color:#d9a5ff;font-size:23px}
+.sub{text-align:center;color:#bbb;font-size:13px;margin-bottom:25px}
+label{display:block;margin:16px 0 8px;font-weight:bold}
+input{
+ width:100%;padding:15px;border-radius:10px;
+ border:1px solid #75439b;background:#090611;
+ color:#fff;font-size:15px;outline:none;
+}
+button{
+ width:100%;padding:15px;border:0;border-radius:10px;
+ margin-top:13px;font-size:15px;font-weight:bold;
+ cursor:pointer;
+}
+.salvar{background:#9b35ed;color:white}
+.testar{background:#00a86b;color:white}
+.carregar{background:#393047;color:white}
+.status{
+ margin-top:18px;padding:14px;border-radius:10px;
+ background:#090611;color:#ddd;font-size:13px;
+ line-height:1.6;overflow-wrap:anywhere;
+}
+.item{
+ padding:12px;margin-top:10px;border-radius:9px;
+ background:#261735;border:1px solid #49305d;
+ font-size:13px;
+}
+.ok{color:#39e99a}
+.erro{color:#ff7373}
+.aviso{
+ margin-top:20px;color:#c7b7d2;
+ font-size:12px;line-height:1.5;text-align:center;
+}
+</style>
+</head>
+
+<body>
+<div class="container">
+
+<h1>⚙️ PAINEL URL</h1>
+<div class="sub">MERCADO PAGO • CONFIGURAÇÃO DOS JOGOS</div>
+
+<label>URL pública do servidor</label>
+<input
+ id="url"
+ type="url"
+ placeholder="https://seu-endereco.trycloudflare.com"
+ autocomplete="off"
+>
+
+<button class="testar" onclick="testarURL()">
+ TESTAR CONEXÃO
+</button>
+
+<button class="salvar" onclick="salvarURL()">
+ SALVAR NOS 3 JOGOS
+</button>
+
+<button class="carregar" onclick="carregarURL()">
+ ATUALIZAR INFORMAÇÕES
+</button>
+
+<div class="status" id="status">
+Aguardando configuração...
+</div>
+
+<div class="item">
+ <b>QUININHA</b><br>
+ <span id="q">Aguardando...</span>
+</div>
+
+<div class="item">
+ <b>SENINHA</b><br>
+ <span id="s">Aguardando...</span>
+</div>
+
+<div class="item">
+ <b>SUPER MANIA</b><br>
+ <span id="m">Aguardando...</span>
+</div>
+
+<div class="aviso">
+Firebase: loteriasmj-274f9<br>
+Caminho central: config/mercadoPagoApiUrl<br>
+Este painel também atualiza os três caminhos individuais.
+</div>
+
+</div>
+
+<script>
+const firebaseConfig = {
+ databaseURL:"https://loteriasmj-274f9-default-rtdb.firebaseio.com/"
+};
+
+firebase.initializeApp(firebaseConfig);
+const db = firebase.database();
+
+const campo = document.getElementById("url");
+const statusBox = document.getElementById("status");
+
+function mensagem(msg, tipo=""){
+ statusBox.innerHTML =
+ `<span class="${tipo}">${msg}</span>`;
+}
+
+function normalizarURL(valor){
+ return String(valor || "")
+  .trim()
+  .replace(/\/+$/,"");
+}
+
+function validarURL(valor){
+ try{
+  const u = new URL(valor);
+  return u.protocol === "https:" && !!u.hostname;
+ }catch(e){
+  return false;
+ }
+}
+
+async function testarURL(){
+ const url = normalizarURL(campo.value);
+
+ if(!validarURL(url)){
+  mensagem("Informe uma URL HTTPS válida.","erro");
+  return;
+ }
+
+ mensagem("Testando conexão com o servidor...");
+
+ try{
+  const resposta = await fetch(url+"/health",{
+   method:"GET",
+   cache:"no-store"
+  });
+
+  const dados = await resposta.json();
+
+  if(!resposta.ok || !dados.funcionando){
+   throw new Error("Servidor não confirmou funcionamento.");
+  }
+
+  mensagem(
+   "CONEXÃO OK!<br>"+
+   "Servidor: "+(dados.servidor || "Funcionando")+
+   "<br>Firebase: "+JSON.stringify(dados),
+   "ok"
+  );
+
+ }catch(erro){
+  mensagem(
+   "Falha no teste: "+erro.message+
+   "<br>Confira se o servidor está ligado e se a URL está correta.",
+   "erro"
+  );
+ }
+}
+
+async function salvarURL(){
+ const url = normalizarURL(campo.value);
+
+ if(!validarURL(url)){
+  mensagem("Digite uma URL HTTPS válida antes de salvar.","erro");
+  return;
+ }
+
+ if(!confirm("Salvar esta URL nos três jogos?")) return;
+
+ mensagem("Salvando configurações no Firebase...");
+
+ try{
+  await Promise.all([
+   db.ref("config/mercadoPagoApiUrl").set(url),
+
+   db.ref("configuracoes/QUININHA/urlApi").set(url),
+
+   db.ref("configuracoes/SENINHA/urlApi").set(url),
+
+   db.ref("configuracoes/supermania/urlApi").set(url)
+  ]);
+
+  mensagem(
+   "URL SALVA COM SUCESSO!<br>"+
+   "QUININHA: atualizado<br>"+
+   "SENINHA: atualizado<br>"+
+   "SUPER MANIA: atualizado<br>"+
+   "As páginas conectadas ao Firebase receberão a atualização.",
+   "ok"
+  );
+
+  carregarURL();
+
+ }catch(erro){
+  mensagem(
+   "ERRO AO SALVAR: "+erro.message+
+   "<br>Verifique as regras de gravação do Firebase.",
+   "erro"
+  );
+ }
+}
+
+async function carregarURL(){
+ mensagem("Consultando configurações...");
+
+ try{
+  const caminhos = [
+   "config/mercadoPagoApiUrl",
+   "configuracoes/QUININHA/urlApi",
+   "configuracoes/SENINHA/urlApi",
+   "configuracoes/supermania/urlApi"
+  ];
+
+  const resultados = await Promise.all(
+   caminhos.map(c => db.ref(c).once("value"))
+  );
+
+  const valores = resultados.map(s =>
+   normalizarURL(s.val())
+  );
+
+  campo.value = valores[0] || valores[1] || "";
+
+  document.getElementById("q").textContent =
+   valores[1] || "Não configurada";
+
+  document.getElementById("s").textContent =
+   valores[2] || "Não configurada";
+
+  document.getElementById("m").textContent =
+   valores[3] || "Não configurada";
+
+  mensagem("Configurações carregadas do Firebase.","ok");
+
+ }catch(erro){
+  mensagem("Erro ao consultar Firebase: "+erro.message,"erro");
+ }
+}
+
+carregarURL();
+</script>
+
+</body>
+</html>
