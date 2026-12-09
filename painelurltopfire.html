@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#100018">
+<title>PAINEL ADMIN • URL MERCADO PAGO</title>
+<script src="https://www.gstatic.com/firebasejs/11.9.1/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/11.9.1/firebase-database-compat.js"></script>
+<style>
+*{box-sizing:border-box}body{margin:0;padding:16px;background:#100018;color:#fff;font-family:Arial,sans-serif}.container{max-width:560px;margin:auto}h1{text-align:center;color:#ffdd00;font-size:24px}.sub{text-align:center;color:#d7c5dc;font-size:13px}.card{background:#21102a;border:1px solid #ff27cf;border-radius:14px;padding:16px;margin:15px 0}h3{color:#ffdd00;margin:0 0 13px}label{display:block;margin-top:12px;font-size:13px;color:#e9ddec}input{width:100%;padding:13px;margin:7px 0;border:1px solid #ff27cf;border-radius:8px;background:#09060b;color:#fff;font-size:15px}button{width:100%;;padding:13px;margin-top:9px;border:0;border-radius:9px;font-weight:bold;background:#ffdd00;color:#160014;font-size:14px;cursor:pointer}button:disabled{opacity:.5}.green{background:#00c853;color:#fff}.blue{background:#1677ff;color:#fff}.dark{background:#403044;color:#fff}.status{padding:12px;border-radius:8px;background:#08060b;margin-top:10px;line-height:1.6;overflow-wrap:anywhere;font-size:13px}.ok{color:#00ff91}.err{color:#ff6464}.warn{color:#ffdd00}small{color:#d7c5dc;line-height:1.5}.hide{display:none}pre{white-space:pre-wrap;overflow-wrap:anywhere;background:#08060b;color:#00ff91;padding:12px;border-radius:8px;font-size:12px}.item{background:#100a16;padding:10px;border-radius:8px;margin:8px 0;font-size:13px;overflow-wrap:anywhere}code{color:#ffdd00}
+</style>
+</head>
+<body><div class="container">
+<h1>🌐 PAINEL ADMIN DE URL</h1><p class="sub">Configuração do servidor Pix para MULTYPLAY</p>
+<div class="card" id="login"><h3>🔐 Acesso administrativo</h3><input id="senha" type="password" placeholder="Código de acesso" autocomplete="current-password"><button onclick="entrar()">ENTRAR</button><div id="loginMsg" class="status">Informe o código administrativo.</div></div>
+<div id="painel" class="hide">
+<div class="card"><h3>📡 URL PÚBLICA DO SERVIDOR PIX</h3><div id="statusDeteccao" class="status">Aguardando...</div>
+<label>URL HTTPS do túnel Cloudflare</label><input id="urlApi" type="url" placeholder="https://seu-tunel.trycloudflare.com" autocomplete="url">
+<small>A URL será salva no Firebase MULTYPLAY em <code>config/mercadoPagoApiUrl</code>. O arquivo tunel-url.txt é a fonte para detecção automática.</small>
+<button class="blue" id="btnDetectar" onclick="detectarURL()">🔄 DETECTAR URL NO TERMUX</button>
+<button class="dark" id="btnTestar" onclick="testarURL()">🔎 TESTAR SERVIDOR /health</button>
+<button class="green" id="btnSalvar" onclick="salvarURL()">💾 TESTAR E SALVAR NO FIREBASE</button>
+<div id="resultado" class="status">Aguardando ação.</div></div>
+<div class="card"><h3>🔥 CONFIGURAÇÃO ATUAL NO FIREBASE</h3><div id="firebaseStatus" class="status">Consultando...</div><button class="dark" onclick="carregarURLFirebase()">ATUALIZAR CONFIGURAÇÃO</button></div>
+<div class="card"><h3>📱 COMANDOS PARA TERMUX</h3>
+<p>1. Iniciar servidor:</p><pre id="cmd1">cd ~/gerador-pix
+node server.js</pre><button class="dark" onclick="copiar('cmd1')">COPIAR</button>
+<p>2. Iniciar túnel:</p><pre id="cmd2">cd ~/gerador-pix
+bash iniciar-tunel.sh</pre><button class="dark" onclick="copiar('cmd2')">COPIAR</button>
+<p>3. Conferir URL:</p><pre id="cmd3">cd ~/gerador-pix
+cat tunel-url.txt</pre><button class="dark" onclick="copiar('cmd3')">COPIAR</button>
+<p>4. Testar servidor local:</p><pre id="cmd4">curl -i http://127.0.0.1:3000/health</pre><button class="dark" onclick="copiar('cmd4')">COPIAR</button>
+<p>5. Testar detecção:</p><pre id="cmd5">curl http://127.0.0.1:3000/internal/tunnel-url</pre><button class="dark" onclick="copiar('cmd5')">COPIAR</button>
+<button class="dark" onclick="sair()">SAIR DO PAINEL</button></div>
+<div class="card"><h3>⚠️ IMPORTANTE</h3><small>Este painel atualiza a configuração lida pelo multybet.html. Se o Firebase negar a gravação, será necessário ajustar as regras ou criar uma rota administrativa protegida no servidor. Não deixe regras públicas de gravação abertas. O código de acesso deste HTML é apenas uma barreira visual, não uma autenticação segura.</small></div>
+</div></div>
+<script>
+'use strict';
+const CODIGO_ADMIN='12345'; // Troque antes de publicar.
+const firebaseConfig={apiKey:'AIzaSyA5a-2HzvcljnAfXE7P3ThDnq6m6E568ZA',authDomain:'jogo-60a9e.firebaseapp.com',databaseURL:'https://jogo-60a9e-default-rtdb.firebaseio.com/',projectId:'jogo-60a9e',storageBucket:'jogo-60a9e.appspot.com',messagingSenderId:'352852303591',appId:'1:352852303591:web:8083c950047c9026bd8c42'};
+let db=null,adminLogado=false;
+const $=id=>document.getElementById(id);
+function status(id,msg,cls=''){ $(id).innerHTML=cls?`<span class="${cls}">${msg}</span>`:msg; }
+function normalizarURL(v){return String(v||'').trim().replace(/\/+$/,'');}
+function urlValida(v){try{const u=new URL(v);return u.protocol==='https:'&&!u.username&&!u.password&&(u.pathname==='/'||u.pathname==='')&&!u.search&&!u.hash&&u.hostname.endsWith('.trycloudflare.com');}catch(e){return false;}}
+function escapar(v){return String(v||'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
+function entrar(){if($('senha').value!==CODIGO_ADMIN){status('loginMsg','Código incorreto.','err');return;}adminLogado=true;$('login').classList.add('hide');$('painel').classList.remove('hide');iniciarFirebase();}
+function sair(){adminLogado=false;$('painel').classList.add('hide');$('login').classList.remove('hide');$('senha').value='';}
+function iniciarFirebase(){try{if(!firebase.apps.length)firebase.initializeApp(firebaseConfig);db=firebase.database();carregarURLFirebase();}catch(e){status('firebaseStatus','Erro ao iniciar Firebase: '+escapar(e.message),'err');}}
+async function detectarURL(){if(!adminLogado)return;const b=$('btnDetectar');b.disabled=true;status('resultado','Consultando http://127.0.0.1:3000/internal/tunnel-url...');try{const r=await fetch('http://127.0.0.1:3000/internal/tunnel-url',{cache:'no-store'});const d=await r.json();if(!r.ok||!d.sucesso)throw new Error(d.erro||'Falha ao detectar túnel.');const url=normalizarURL(d.url);if(!urlValida(url))throw new Error('A URL detectada não é um endereço Cloudflare HTTPS válido.');$('urlApi').value=url;status('statusDeteccao','🟢 URL atual detectada: '+escapar(url),'ok');status('resultado','URL encontrada. Agora teste e salve no Firebase.','ok');}catch(e){status('statusDeteccao','Não foi possível detectar automaticamente.','err');status('resultado',escapar(e.message)+'<br><small>Se o painel estiver hospedado em HTTPS, o navegador pode bloquear o acesso ao localhost. Nesse caso, cole a URL que aparece no comando cat tunel-url.txt.</small>','err');}finally{b.disabled=false;}}
+async function testarURL(){const url=normalizarURL($('urlApi').value);if(!urlValida(url)){status('resultado','Informe uma URL HTTPS válida do Cloudflare.','err');return false;}const b=$('btnTestar');b.disabled=true;status('resultado','Testando /health...');try{const r=await fetch(url+'/health',{cache:'no-store'});const d=await r.json();if(!r.ok||!d.funcionando)throw new Error('Servidor respondeu, mas não confirmou funcionamento. HTTP '+r.status);const mods=Array.isArray(d.modalidades)?d.modalidades:[];status('resultado','🟢 SERVIDOR ONLINE<br>Servidor: '+escapar(d.servidor||'GERADOR PIX')+'<br>Firebase MULTYPLAY: '+(d.firebaseMultyplay?'OK':'verificar')+'<br>Modalidades: '+escapar(mods.join(', ')),'ok');return true;}catch(e){status('resultado','Falha no teste: '+escapar(e.message),'err');return false;}finally{b.disabled=false;}}
+async function salvarURL(){if(!adminLogado||!db)return;const url=normalizarURL($('urlApi').value);if(!urlValida(url)){status('resultado','URL inválida. Use o endereço HTTPS completo do túnel Cloudflare.','err');return;}const b=$('btnSalvar');b.disabled=true;try{status('resultado','Verificando servidor antes de salvar...');const r=await fetch(url+'/health',{cache:'no-store'});const d=await r.json();if(!r.ok||!d.funcionando)throw new Error('O servidor não passou no teste /health.');if(!d.firebaseMultyplay)throw new Error('O servidor informa que o Firebase MULTYPLAY não está ativo.');await db.ref('config/mercadoPagoApiUrl').set(url);status('resultado','✅ URL testada e salva no Firebase MULTYPLAY.','ok');await carregarURLFirebase();}catch(e){status('resultado','❌ Não foi possível salvar: '+escapar(e.message)+'<br><small>Confira a conexão e as regras de segurança do Realtime Database.</small>','err');}finally{b.disabled=false;}}
+async function carregarURLFirebase(){if(!db)return;try{const snap=await db.ref('config/mercadoPagoApiUrl').once('value');const url=normalizarURL(snap.val());if(url){status('firebaseStatus','URL salva atualmente:<br><code>'+escapar(url)+'</code>','ok');if(!$('urlApi').value)$('urlApi').value=url;}else status('firebaseStatus','Nenhuma URL cadastrada em config/mercadoPagoApiUrl.','warn');}catch(e){status('firebaseStatus','Não foi possível ler Firebase: '+escapar(e.message),'err');}}
+function copiar(id){const t=$(id).textContent;if(navigator.clipboard&&window.isSecureContext)navigator.clipboard.writeText(t).then(()=>alert('Comando copiado!')).catch(()=>copiarAlt(t));else copiarAlt(t);}function copiarAlt(t){const a=document.createElement('textarea');a.value=t;document.body.appendChild(a);a.select();document.execCommand('copy');a.remove();alert('Comando copiado!');}
+</script></body></html>
