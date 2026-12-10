@@ -1,0 +1,288 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#100d25">
+<title>ADMIN MULTYPLAY</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#100d25;color:#fff;font-family:Arial,sans-serif;padding:16px}
+.container{max-width:650px;margin:auto}
+header{text-align:center;padding:20px 10px}
+header h1{color:#f5c542;margin:0;font-size:27px}
+header p{color:#aaa;font-size:13px}
+.card{background:#1c1935;border:1px solid #39345c;border-radius:15px;padding:17px;margin-bottom:15px}
+h2{font-size:17px;color:#f5c542;margin:0 0 14px}
+label{display:block;font-size:13px;color:#ccc;margin:12px 0 6px}
+input{width:100%;padding:13px;border-radius:9px;border:1px solid #49436c;background:#100d25;color:white;font-size:15px;outline:none}
+button{border:0;border-radius:9px;padding:13px 16px;font-weight:bold;cursor:pointer}
+.primary{background:#f5c542;color:#171225}
+.secondary{background:#39345c;color:white}
+.danger{background:#8b2635;color:white}
+button:disabled{opacity:.5;cursor:not-allowed}
+.full{width:100%;margin-top:12px}
+.row{display:flex;gap:9px}
+.row input{flex:1;min-width:0}
+.resultado{background:#100d25;border:1px solid #39345c;border-radius:10px;padding:13px;margin-top:10px;cursor:pointer}
+.resultado:hover{border-color:#f5c542}
+.nome{font-weight:bold}
+.muted{color:#aaa;font-size:12px;margin-top:5px}
+.saldo{font-size:30px;color:#35e28a;font-weight:bold;margin:12px 0}
+#selecionado{display:none}
+#mensagem{padding:12px;border-radius:9px;margin:12px 0;display:none;font-size:14px}
+.ok{background:#123e2d;color:#72ffc0}
+.erro{background:#541d2a;color:#ffb2bd}
+.historico{border-top:1px solid #39345c;padding:10px 0;font-size:13px}
+.valor{color:#35e28a;font-weight:bold}
+.pequeno{font-size:11px;color:#999}
+@media(max-width:420px){.row{flex-direction:column}.row button{width:100%}}
+</style>
+</head>
+<body>
+<div class="container">
+<header>
+<h1>⚡ MULTYPLAY ADMIN</h1>
+<p>GERENCIAMENTO DE SALDO DOS JOGADORES</p>
+</header>
+
+<div class="card">
+<h2>🔐 Conexão segura</h2>
+<label>URL do servidor Gerador Pix</label>
+<input id="api" placeholder="https://seu-servidor.com" autocomplete="url">
+<label>Chave administrativa</label>
+<input id="chave" type="password" value="MPADMIN2026_847291_XYZ" placeholder="Chave administrativa">
+<button class="secondary full" onclick="testar()">TESTAR CONEXÃO</button>
+</div>
+
+<div class="card">
+<h2>🔎 Pesquisar jogador</h2>
+<div class="row">
+<input id="busca" placeholder="Nome ou ID do jogador">
+<button class="primary" onclick="pesquisar()">PESQUISAR</button>
+</div>
+<div id="resultados"></div>
+</div>
+
+<div class="card" id="selecionado">
+<h2>👤 Jogador selecionado</h2>
+<div id="nomeJogador" class="nome"></div>
+<div class="muted" id="idJogador"></div>
+<div class="saldo" id="saldoJogador">R$ 0,00</div>
+
+<label>Valor do crédito (R$)</label>
+<input id="valor" type="number" min="0.01" max="100000" step="0.01" placeholder="Ex.: 50,00">
+
+<label>Motivo do crédito</label>
+<input id="motivo" maxlength="160" value="Crédito administrativo">
+
+<button class="primary full" id="btnCreditar" onclick="creditar()">💰 CREDITAR SALDO</button>
+
+<h2 style="margin-top:22px">📋 Últimos créditos administrativos</h2>
+<div id="historico"></div>
+</div>
+
+<div id="mensagem"></div>
+<p class="pequeno" style="text-align:center">MULTYPLAY • PAINEL ADMINISTRATIVO</p>
+</div>
+
+<script>
+const $ = id => document.getElementById(id);
+let jogadorAtual = null;
+let saldoAtual = 0;
+
+$("api").value = localStorage.getItem("multyplayAdminApi") || "";
+
+function mostrar(texto, tipo="ok"){
+  $("mensagem").textContent = texto;
+  $("mensagem").className = tipo;
+  $("mensagem").style.display = "block";
+}
+
+function base(){
+  const url = $("api").value.trim().replace(/\/+$/,"");
+  if(!url) throw new Error("Informe a URL do servidor.");
+  localStorage.setItem("multyplayAdminApi",url);
+  return url;
+}
+
+function headers(){
+  const key = $("chave").value.trim();
+  if(!key) throw new Error("Digite a chave administrativa.");
+  return {
+    "Content-Type":"application/json",
+    "Authorization":"Bearer "+key
+  };
+}
+
+async function testar(){
+  try{
+    const url = base();
+    const h = headers();
+    const r = await fetch(url+"/api/admin/multyplay/jogadores?q=teste",{headers:h});
+    const d = await r.json();
+    if(r.status===400){
+      mostrar("Conexão funcionando! Servidor respondeu corretamente.");
+    }else if(r.status===401){
+      throw new Error("Chave administrativa incorreta.");
+    }else if(!r.ok){
+      throw new Error(d.erro || "Erro ao testar conexão.");
+    }else{
+      mostrar("Conexão funcionando!");
+    }
+  }catch(e){mostrar(e.message,"erro")}
+}
+
+async function pesquisar(){
+  try{
+    const q = $("busca").value.trim();
+    if(q.length<2) throw new Error("Digite pelo menos 2 caracteres.");
+    $("resultados").textContent = "Pesquisando...";
+    const r = await fetch(base()+"/api/admin/multyplay/jogadores?q="+encodeURIComponent(q),{
+      headers:headers()
+    });
+    const d = await r.json();
+    if(!r.ok) throw new Error(d.erro || "Falha na pesquisa.");
+
+    $("resultados").replaceChildren();
+    if(!d.jogadores || !d.jogadores.length){
+      $("resultados").textContent = "Nenhum jogador encontrado.";
+      return;
+    }
+
+    d.jogadores.forEach(j=>{
+      const item = document.createElement("div");
+      item.className = "resultado";
+
+      const nome = document.createElement("div");
+      nome.className = "nome";
+      nome.textContent = j.nome || "Jogador sem nome";
+
+      const id = document.createElement("div");
+      id.className = "muted";
+      id.textContent = "ID: "+j.id;
+
+      const saldo = document.createElement("div");
+      saldo.className = "muted";
+      saldo.textContent = "Saldo: "+dinheiro(j.saldo);
+
+      item.append(nome,id,saldo);
+      item.onclick = ()=>selecionar(j);
+      $("resultados").appendChild(item);
+    });
+    mostrar(d.jogadores.length+" jogador(es) encontrado(s).");
+  }catch(e){
+    $("resultados").textContent="";
+    mostrar(e.message,"erro");
+  }
+}
+
+function dinheiro(v){
+  return Number(v||0).toLocaleString("pt-BR",{style:"currency",currency:"BRL"});
+}
+
+function selecionar(j){
+  jogadorAtual = j.id;
+  saldoAtual = Number(j.saldo)||0;
+  $("selecionado").style.display="block";
+  $("nomeJogador").textContent=j.nome || "Jogador sem nome";
+  $("idJogador").textContent="ID: "+j.id;
+  $("saldoJogador").textContent=dinheiro(saldoAtual);
+  mostrar("Jogador selecionado.");
+  carregarHistorico(j.historico || []);
+  $("selecionado").scrollIntoView({behavior:"smooth",block:"start"});
+}
+
+function carregarHistorico(lista){
+  $("historico").replaceChildren();
+  if(!lista.length){
+    $("historico").textContent="Nenhum crédito administrativo registrado.";
+    return;
+  }
+  lista.forEach(item=>{
+    const div=document.createElement("div");
+    div.className="historico";
+
+    const valor=document.createElement("div");
+    valor.className="valor";
+    valor.textContent="+"+dinheiro(item.valor);
+
+    const motivo=document.createElement("div");
+    motivo.textContent=item.motivo || "Crédito administrativo";
+
+    const data=document.createElement("div");
+    data.className="muted";
+    data.textContent=item.criadoEm ? new Date(item.criadoEm).toLocaleString("pt-BR") : "";
+
+    div.append(valor,motivo,data);
+    $("historico").appendChild(div);
+  });
+}
+
+async function creditar(){
+  if(!jogadorAtual){
+    mostrar("Selecione um jogador primeiro.","erro");
+    return;
+  }
+
+  const valor=Number($("valor").value);
+  if(!Number.isFinite(valor)||valor<0.01||valor>100000){
+    mostrar("Informe um valor entre R$ 0,01 e R$ 100.000.","erro");
+    return;
+  }
+
+  if(!confirm("Confirmar crédito de "+dinheiro(valor)+" para este jogador?")) return;
+
+  const btn=$("btnCreditar");
+  btn.disabled=true;
+  btn.textContent="PROCESSANDO...";
+
+  try{
+    const requestId = "ADM_"+Date.now()+"_"+Math.random().toString(36).slice(2,12);
+    const r=await fetch(base()+"/api/admin/multyplay/creditar",{
+      method:"POST",
+      headers:headers(),
+      body:JSON.stringify({
+        jogadorId:jogadorAtual,
+        valor,
+        motivo:$("motivo").value.trim(),
+        requestId
+      })
+    });
+
+    const d=await r.json();
+    if(!r.ok) throw new Error(d.erro || "Não foi possível creditar.");
+
+    saldoAtual=Number(d.saldo)||0;
+    $("saldoJogador").textContent=dinheiro(saldoAtual);
+    $("valor").value="";
+    mostrar("Crédito confirmado! Novo saldo: "+dinheiro(saldoAtual));
+    await atualizarJogador();
+  }catch(e){
+    mostrar(e.message,"erro");
+  }finally{
+    btn.disabled=false;
+    btn.textContent="💰 CREDITAR SALDO";
+  }
+}
+
+async function atualizarJogador(){
+  if(!jogadorAtual) return;
+  const r=await fetch(base()+"/api/admin/multyplay/jogadores?q="+encodeURIComponent(jogadorAtual),{
+    headers:headers()
+  });
+  const d=await r.json();
+  if(r.ok && d.jogadores && d.jogadores.length){
+    const j=d.jogadores[0];
+    saldoAtual=Number(j.saldo)||0;
+    $("saldoJogador").textContent=dinheiro(saldoAtual);
+    carregarHistorico(j.historico||[]);
+  }
+}
+
+$("busca").addEventListener("keydown",e=>{
+  if(e.key==="Enter") pesquisar();
+});
+</script>
+</body>
+</html>
