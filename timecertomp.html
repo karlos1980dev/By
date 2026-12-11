@@ -1932,7 +1932,7 @@ button:focus-visible,
       <h2 class="heading">PAGAMENTO VIA PIX</h2>
       <div id="qr" class="qr"></div>
       <div class="muted" id="pixAmount"></div>
-      <label for="pixPayload">PIX COPIA E COLA DO MERCADO PAGO</label>
+      <label for="pixPayload">PIX COPIA E COLA</label>
       <textarea
   id="pixPayload"
   class="pixcode"
@@ -2098,6 +2098,7 @@ button:focus-visible,
 
 <script src="https://www.gstatic.com/firebasejs/11.9.1/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/11.9.1/firebase-database-compat.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
 
 <script>
 const firebaseConfig = {
@@ -2119,6 +2120,9 @@ const chosen = new Set();
 
 
 const BETS_PATH = "palpites";
+const PIX_KEY = "6f360f91-71c7-40da-b610-5a70ba3213dd";
+const PIX_NAME = "MULTIJOGO";
+const PIX_CITY = "SALVADOR";
 
 // BACKEND MERCADO PAGO — URL DINÂMICA PUBLICADA NO FIREBASE
 // O servidor/túnel deve manter este caminho atualizado:
@@ -2177,23 +2181,33 @@ function atualizarHistoricoLocalStatus(betId,status,paymentId){
   }
 }
 
-function renderQrMercadoPago(qrBase64){
+function renderQrMercadoPago(copiaECola,qrBase64){
   const area = $("qr");
   area.innerHTML = "";
 
-  if(!qrBase64){
-    throw new Error("O Mercado Pago não retornou a imagem do QR Code. Nenhum QR alternativo será criado.");
+  if(qrBase64){
+    const img = document.createElement("img");
+    img.alt = "QR Code Pix Mercado Pago";
+    img.width = 220;
+    img.height = 220;
+    img.style.cssText = "display:block;width:220px;height:220px;object-fit:contain";
+    img.src = String(qrBase64).startsWith("data:image/")
+      ? String(qrBase64)
+      : "data:image/png;base64,"+String(qrBase64);
+    area.appendChild(img);
+    return;
   }
 
-  const img = document.createElement("img");
-  img.alt = "QR Code Pix gerado pelo Mercado Pago";
-  img.width = 240;
-  img.height = 240;
-  img.style.cssText = "display:block;width:240px;height:240px;max-width:100%;object-fit:contain;margin:auto;background:#fff;padding:8px;border-radius:10px";
-  img.src = String(qrBase64).startsWith("data:image/")
-    ? String(qrBase64)
-    : "data:image/png;base64,"+String(qrBase64);
-  area.appendChild(img);
+  if(copiaECola && typeof QRCode !== "undefined"){
+    new QRCode(area,{
+      text:copiaECola,
+      width:220,
+      height:220,
+      colorDark:"#000000",
+      colorLight:"#ffffff",
+      correctLevel:QRCode.CorrectLevel.M
+    });
+  }
 }
 
 function monitorarPagamentoMercadoPago(localId,betId){
@@ -2205,35 +2219,84 @@ function monitorarPagamentoMercadoPago(localId,betId){
 
     try{
       const api = await obterMercadoPagoApi();
+
       const resposta = await fetch(
         api+"/api/pix/"+encodeURIComponent(localId)+"/status",
         {method:"GET",cache:"no-store"}
       );
+
       const dados = await resposta.json().catch(()=>({}));
 
       if(!resposta.ok){
-        throw new Error(dados.erro || dados.error || "Não foi possível consultar o pagamento.");
+        throw new Error(dados.erro || "Falha ao consultar o pagamento.");
       }
 
-      const status = String(dados.status || "PENDENTE").toUpperCase();
-      const pago = dados.pago === true || ["PAGO","APPROVED","PAID"].includes(status);
+      // Não confiar apenas no texto do status.
+      // O servidor precisa retornar pago:true após confirmar no Mercado Pago.
+      if(dados.pago === true && String(dados.betId) === String(betId)){
 
-      if(pago){
-        currentBet.status = "PAGO";
-        currentBet.pagamentoConfirmadoEm = dados.confirmadoEm || new Date().toISOString();
-        atualizarHistoricoLocalStatus(betId,"PAGO",currentBet.mercadoPagoPaymentId);
+        // Conferir se a aposta foi realmente gravada pelo servidor.
+        const snap = await db.ref(BETS_PATH+"/"+betId).once("value");
+        const apostaConfirmada = snap.val();
+
+        if(
+          !apostaConfirmada ||
+          apostaConfirmada.pago !== true ||
+          String(apostaConfirmada.status || "").toUpperCase() !== "PAGO" ||
+          String(apostaConfirmada.jogadorId) !== String(playerId) ||
+          String(apostaConfirmada.pagamentoLocalId || apostaConfirmada.mercadoPagoLocalId || "") !== String(localId)
+        ){
+          throw new Error("Pagamento confirmado, aguardando registro seguro da aposta.");
+        }
+
+        currentBet = {
+          ...currentBet,
+          ...apostaConfirmada,
+          status:"PAGO"
+        };
+
+        currentBetSaved = true;
+
+        localHistoryAdd({
+          id:apostaConfirmada.id,
+          valor:apostaConfirmada.valor,
+          valorPorTime:apostaConfirmada.valorPorTime,
+          quantidadeTimes:apostaConfirmada.quantidadeTimes,
+          quantidadeHorarios:apostaConfirmada.quantidadeHorarios,
+          quantidadeCombinacoes:apostaConfirmada.quantidadeCombinacoes,
+          horario:apostaConfirmada.horario,
+          horarios:apostaConfirmada.horarios,
+          status:"PAGO",
+          data:apostaConfirmada.dataHorario || new Date().toLocaleString("pt-BR"),
+          times:(apostaConfirmada.times || []).map(t=>
+            t.numero+" "+(t.nome || "")
+          )
+        });
+
         $("copyStatus").innerHTML = "";
+
         const aviso = document.createElement("div");
-        aviso.style.cssText = "background:#123b30;border:1px solid #18c889;color:#fff;padding:15px;border-radius:12px;margin-top:12px;line-height:1.7;text-align:left";
-        aviso.innerHTML = '<strong style="color:#18c889;font-size:16px">✓ PAGAMENTO CONFIRMADO!</strong><br><br>O Mercado Pago confirmou o pagamento. Sua aposta está validada.';
+        aviso.style.cssText =
+          "background:#123b30;border:1px solid #18c889;color:#fff;padding:15px;border-radius:12px;margin-top:12px;line-height:1.7;text-align:left";
+
+        aviso.innerHTML =
+          '<strong style="color:#18c889;font-size:16px">✓ PAGAMENTO CONFIRMADO!</strong><br><br>' +
+          'Sua aposta foi validada e registrada em MINHAS APOSTAS.';
+
         $("copyStatus").appendChild(aviso);
+
         return;
       }
 
-      $("copyStatus").textContent = "Pix criado • aguardando confirmação do Mercado Pago. Status: "+status;
+      $("copyStatus").textContent =
+        "Pix Mercado Pago criado • aguardando confirmação. Status: "+
+        String(dados.status || "PENDENTE");
+
     }catch(error){
       console.warn("Consulta de pagamento:",error);
-      $("copyStatus").textContent = "Pix criado. A confirmação automática está aguardando o servidor: "+(error.message || "falha de conexão");
+      $("copyStatus").textContent =
+        "Aguardando confirmação segura do Mercado Pago: "+
+        (error.message || "falha de conexão");
     }
 
     mercadoPagoPollTimer = setTimeout(verificar,7000);
@@ -2241,6 +2304,7 @@ function monitorarPagamentoMercadoPago(localId,betId){
 
   verificar();
 }
+
 /* RESULTADOS DIRETAMENTE DO FIREBASE */
 
 const RESULTS_PATH = "timeCerto/resultados";
@@ -3328,7 +3392,7 @@ function renderSlots(){
       "Escolha um ou mais horários.";
   }
 }
-
+/* CONFIGURAÇÃO DO ADMIN */
 /* CONFIGURAÇÃO DO ADMIN */
 db.ref("timeCerto/configuracao").on("value",snap=>{
   const cfg = snap.val() || {};
@@ -3659,21 +3723,90 @@ function updateValues(){
 $("amount").addEventListener("input",updateValues);
 
 /* PIX */
-/* O QR Code é exibido exclusivamente a partir do Base64 retornado pelo Mercado Pago. */
+function tlv(id,value){
+  const v = String(value);
+  return id+String(v.length).padStart(2,"0")+v;
+}
+
+function crc16(str){
+  let crc = 0xFFFF;
+
+  for(let i=0;i<str.length;i++){
+    crc ^= str.charCodeAt(i)<<8;
+
+    for(let j=0;j<8;j++){
+      crc = (crc&0x8000)
+        ? ((crc<<1)^0x1021)
+        : (crc<<1);
+
+      crc &= 0xFFFF;
+    }
+  }
+
+  return crc.toString(16).toUpperCase().padStart(4,"0");
+}
+
+
+function removerAcentos(texto){
+  return String(texto)
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g,"");
+}
+
+function pixPayload(amount,txid){
+
+  const valor = Number(amount);
+
+  if(!Number.isFinite(valor) || valor < 0.01){
+    throw new Error("Valor Pix inválido.");
+  }
+
+  const nome = removerAcentos(PIX_NAME)
+    .substring(0,25)
+    .toUpperCase();
+
+  const cidade = removerAcentos(PIX_CITY)
+    .substring(0,15)
+    .toUpperCase();
+
+  const contaPix =
+    tlv("00","BR.GOV.BCB.PIX")+
+    tlv("01",PIX_KEY);
+
+  let payload =
+    tlv("00","01")+
+    tlv("26",contaPix)+
+    tlv("52","0000")+
+    tlv("53","986")+
+    tlv("54",valor.toFixed(2))+
+    tlv("58","BR")+
+    tlv("59",nome)+
+    tlv("60",cidade)+
+    tlv("62",tlv("05",String(txid).substring(0,25)));
+
+  const semCRC = payload+"6304";
+
+  return semCRC+crc16(semCRC);
+}
+
 
 /* HISTÓRICO LOCAL */
 function localHistoryAdd(item){
+  if(!item || String(item.status || "").toUpperCase() !== "PAGO"){
+    return;
+  }
+
   let arr = [];
 
   try{
-    arr = JSON.parse(
-      localStorage.getItem("timeCertoHistory") || "[]"
-    );
-
+    arr = JSON.parse(localStorage.getItem("timeCertoHistory") || "[]");
     if(!Array.isArray(arr)) arr = [];
   }catch(e){
     arr = [];
   }
+
+  // Não duplicar a mesma aposta.
+  arr = arr.filter(x => String(x.id) !== String(item.id));
 
   arr.unshift(item);
 
@@ -3880,6 +4013,8 @@ $("createBet").onclick = async()=>{
   const premioPotencial =
     valorPorTime * 35 * quantidadeCombinacoes;
 
+  const payload = ""; // Pix será gerado exclusivamente pelo Mercado Pago.
+
   const bet = {
 
     id,
@@ -3904,7 +4039,7 @@ $("createBet").onclick = async()=>{
 
     status: "PENDENTE",
 
-    pagamentoProvedor: "MERCADO_PAGO",
+    pixCopiaECola: "",
 
     criadoEm: new Date().toISOString(),
     timestamp: Date.now()
@@ -3928,12 +4063,13 @@ $("createBet").onclick = async()=>{
       brl(valorPorTime)+" = "+
       brl(valorTotal);
 
-    // Nenhum QR é montado nesta etapa. O único QR exibido será o
-    // Base64 devolvido pela API oficial do Mercado Pago.
     $("pixPayload").value = "";
-    $("qr").innerHTML = '<div style="padding:24px;text-align:center;color:#b9c4d5">Toque em GERAR PIX MERCADO PAGO para criar sua cobrança e receber o QR Code oficial.</div>';
+    $("qr").innerHTML =
+      '<div style="padding:24px;text-align:center;color:#b9c4d5">' +
+      'Toque em GERAR PIX MERCADO PAGO para receber o QR Code oficial.' +
+      '</div>';
 
-    $("copyStatus").textContent = "Aguardando geração da cobrança pelo Mercado Pago.";
+    $("copyStatus").textContent = "";
 
     $("betModal").classList.add("show");
 
@@ -3963,7 +4099,7 @@ $("createBet").onclick = async()=>{
 
 $("copyPix").onclick = async()=>{
   if(!currentBet){
-    alert("Nenhuma aposta Pix disponível.");
+    alert("Nenhuma aposta disponível.");
     return;
   }
 
@@ -3972,72 +4108,54 @@ $("copyPix").onclick = async()=>{
   btn.textContent = "CRIANDO PIX MERCADO PAGO...";
 
   try{
-    // Salva a aposta primeiro: o servidor consulta este registro no Firebase.
-    if(!currentBetSaved){
-      await db.ref(BETS_PATH+"/"+currentBet.id).set(currentBet);
-      currentBetSaved = true;
-
-      localHistoryAdd({
-        id:currentBet.id,
-        valor:currentBet.valor,
-        valorPorTime:currentBet.valorPorTime,
-        quantidadeTimes:currentBet.quantidadeTimes,
-        quantidadeHorarios:currentBet.quantidadeHorarios,
-        quantidadeCombinacoes:currentBet.quantidadeCombinacoes,
-        horario:currentBet.horario,
-        horarios:currentBet.horarios,
-        status:"PENDENTE",
-        data:new Date().toLocaleString("pt-BR"),
-        times:currentBet.times.map(t=>t.numero+" "+t.nome)
-      });
-    }
-
     let pagamento = null;
 
-    // Reaproveita cobrança existente sem criar outra cobrança no Mercado Pago.
-    const localIdExistente = currentBet.mercadoPagoLocalId || currentBet.pagamentoLocalId;
+    const localIdExistente =
+      currentBet.mercadoPagoLocalId || currentBet.pagamentoLocalId;
+
+    // Reutiliza a cobrança da mesma aposta, se já existir.
     if(localIdExistente && currentBet.pixCopiaECola){
       pagamento = {
         localId:localIdExistente,
-        paymentId:currentBet.mercadoPagoPaymentId || currentBet.paymentId || null,
-        orderId:currentBet.mercadoPagoOrderId || currentBet.orderId || null,
+        paymentId:currentBet.mercadoPagoPaymentId || null,
+        orderId:currentBet.mercadoPagoOrderId || null,
         pixCopiaECola:currentBet.pixCopiaECola,
         qrCodeBase64:currentBet.qrCodeBase64 || null,
         ticketUrl:currentBet.ticketUrl || null
       };
     }else{
       const api = await obterMercadoPagoApi();
+
       const resposta = await fetch(api+"/api/pix",{
         method:"POST",
         headers:{"Content-Type":"application/json"},
         cache:"no-store",
-        body:JSON.stringify({betId:currentBet.id})
+        body:JSON.stringify({
+          betId:currentBet.id,
+          bet:currentBet
+        })
       });
+
       const dados = await resposta.json().catch(()=>({}));
 
-      if(!resposta.ok || dados.sucesso===false || dados.success===false){
-        throw new Error(dados.erro || dados.error || dados.detalhe || dados.message || "O servidor não conseguiu criar o Pix Mercado Pago.");
+      if(!resposta.ok || dados.sucesso === false || dados.success === false){
+        throw new Error(
+          dados.erro || dados.detalhe || dados.error ||
+          "Não foi possível criar o Pix Mercado Pago."
+        );
       }
 
       pagamento = {
-        // IMPORTANTE: dados.id é o ID LOCAL usado pela rota /api/pix/:id/status.
         localId:dados.id || dados.localId || null,
         paymentId:dados.paymentId || null,
         orderId:dados.orderId || null,
-        pixCopiaECola:dados.pixCopiaECola || dados.copyPaste || dados.qrCode || "",
+        pixCopiaECola:dados.pixCopiaECola || dados.copyPaste || "",
         qrCodeBase64:dados.qrCodeBase64 || dados.qr_code_base64 || null,
-        ticketUrl:dados.ticketUrl || dados.ticket_url || null,
-        status:dados.status || "PENDENTE"
+        ticketUrl:dados.ticketUrl || dados.ticket_url || null
       };
 
-      if(!pagamento.localId){
-        throw new Error("O servidor não retornou o identificador local da cobrança (campo id).");
-      }
-      if(!pagamento.pixCopiaECola){
-        throw new Error("O Mercado Pago não retornou o código Pix copia e cola.");
-      }
-      if(!pagamento.qrCodeBase64){
-        throw new Error("O Mercado Pago não retornou a imagem oficial do QR Code. Confira o retorno da API no servidor.");
+      if(!pagamento.localId || !pagamento.pixCopiaECola){
+        throw new Error("O Mercado Pago não retornou os dados completos do Pix.");
       }
 
       currentBet.mercadoPagoLocalId = pagamento.localId;
@@ -4049,71 +4167,51 @@ $("copyPix").onclick = async()=>{
       currentBet.ticketUrl = pagamento.ticketUrl;
       currentBet.pagamentoProvedor = "MERCADO_PAGO";
       currentBet.status = "PENDENTE";
-
-      const atualizacao = {};
-      atualizacao[BETS_PATH+"/"+currentBet.id+"/mercadoPagoLocalId"] = pagamento.localId;
-      atualizacao[BETS_PATH+"/"+currentBet.id+"/pagamentoLocalId"] = pagamento.localId;
-      atualizacao[BETS_PATH+"/"+currentBet.id+"/mercadoPagoPaymentId"] = pagamento.paymentId;
-      atualizacao[BETS_PATH+"/"+currentBet.id+"/mercadoPagoOrderId"] = pagamento.orderId;
-      atualizacao[BETS_PATH+"/"+currentBet.id+"/pixCopiaECola"] = pagamento.pixCopiaECola;
-      atualizacao[BETS_PATH+"/"+currentBet.id+"/qrCodeBase64"] = pagamento.qrCodeBase64;
-      atualizacao[BETS_PATH+"/"+currentBet.id+"/ticketUrl"] = pagamento.ticketUrl;
-      atualizacao[BETS_PATH+"/"+currentBet.id+"/pagamentoProvedor"] = "MERCADO_PAGO";
-      await db.ref().update(atualizacao);
     }
 
-    if(!pagamento.qrCodeBase64){
-      throw new Error("Não existe imagem oficial do QR Code Mercado Pago nesta cobrança. Gere uma nova cobrança.");
-    }
+    // IMPORTANTE:
+    // Não gravar em palpites e não adicionar ao histórico neste momento.
+    currentBetSaved = false;
 
     $("pixPayload").value = pagamento.pixCopiaECola;
-    renderQrMercadoPago(pagamento.qrCodeBase64);
+    renderQrMercadoPago(
+      pagamento.pixCopiaECola,
+      pagamento.qrCodeBase64
+    );
 
-    // A falha da área de transferência não pode cancelar um Pix já gerado.
-    let pixCopiado = false;
-    try{
-      if(navigator.clipboard && window.isSecureContext){
-        await navigator.clipboard.writeText(pagamento.pixCopiaECola);
-        pixCopiado = true;
-      }
-    }catch(erroClipboard){
-      console.warn("Navegador bloqueou a cópia automática do Pix:", {
-        name: erroClipboard?.name || "DOMException",
-        message: erroClipboard?.message || String(erroClipboard),
-        code: erroClipboard?.code || null
-      });
+    if(navigator.clipboard && window.isSecureContext){
+      await navigator.clipboard.writeText(pagamento.pixCopiaECola);
+      $("copyStatus").textContent =
+        "Pix Mercado Pago copiado! Aguardando confirmação do pagamento.";
+    }else{
+      $("copyStatus").textContent =
+        "Pix Mercado Pago gerado. Toque e segure no campo para copiar.";
     }
-    $("copyStatus").textContent = pixCopiado
-      ? "PIX MERCADO PAGO COPIADO! Aguardando confirmação do pagamento."
-      : "Pix gerado. A cópia automática foi bloqueada; toque e segure no campo Pix para copiar o código.";
 
     if(pagamento.ticketUrl){
       const link = document.createElement("a");
       link.href = pagamento.ticketUrl;
       link.target = "_blank";
       link.rel = "noopener noreferrer";
-      link.textContent = "Abrir comprovante/página de pagamento";
-      link.style.cssText = "display:block;color:#ffe5a0;margin-top:10px;font-weight:bold";
+      link.textContent = "Abrir página de pagamento";
+      link.style.cssText =
+        "display:block;color:#ffe5a0;margin-top:10px;font-weight:bold";
       $("copyStatus").appendChild(link);
     }
 
-    // A rota do servidor espera o ID LOCAL (dados.id), não o paymentId do MP.
-    monitorarPagamentoMercadoPago(pagamento.localId,currentBet.id);
+    monitorarPagamentoMercadoPago(
+      pagamento.localId,
+      currentBet.id
+    );
 
   }catch(error){
-    console.error("Erro Mercado Pago:", {
-      name:error?.name || "Erro",
-      message:error?.message || String(error),
-      code:error?.code || null,
-      stack:error?.stack || null
-    });
-    const detalhe = error?.message || String(error) || "erro desconhecido";
-    $("copyStatus").textContent = "Não foi possível gerar o Pix Mercado Pago: "+detalhe;
+    console.error("Erro Mercado Pago:",error);
+    $("copyStatus").textContent =
+      "Não foi possível gerar o Pix Mercado Pago: "+
+      (error.message || "erro desconhecido");
   }finally{
     btn.disabled = false;
-    btn.textContent = currentBet && (currentBet.mercadoPagoLocalId || currentBet.pagamentoLocalId)
-      ? "PIX MP GERADO • COPIAR NOVAMENTE"
-      : "GERAR PIX MERCADO PAGO";
+    btn.textContent = "GERAR PIX MERCADO PAGO";
   }
 };
 
