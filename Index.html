@@ -474,6 +474,77 @@ display:none;
   transform: scale(1.08);
   transition: 0.3s ease;
 }
+
+.card-aposta-esportiva {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+}
+
+.botao-aposta-esportiva {
+  width: 100%;
+  height: 90px;
+  min-height: 90px;
+  padding: 4px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  position: relative;
+  border: 2px solid #f5c451;
+  border-radius: 13px;
+  background: #101827;
+}
+
+.botao-aposta-esportiva img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+
+.nome-aposta-esportiva {
+  width: 100%;
+  text-align: center;
+  color: white;
+  font-size: 10px;
+  font-weight: 900;
+}
+.card-multiplaybet {
+  width:100%;
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  gap:4px;
+}
+
+.botao-multiplaybet {
+  width:100%;
+  height:90px;
+  min-height:90px;
+  padding:4px;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  position:relative;
+  border:2px solid #f5c451;
+  border-radius:13px;
+  background:#101827;
+}
+
+.botao-multiplaybet img {
+  width:100%;
+  height:100%;
+  object-fit:contain;
+}
+
+.nome-multiplaybet {
+  width:100%;
+  text-align:center;
+  color:white;
+  font-size:10px;
+  font-weight:900;
+}
 </style>
 
 </head>
@@ -659,7 +730,7 @@ display:none;
      
   <a class='botao-lotinha' data-jogo='supermania' href='https://multyplay.netlify.app/supermaniatop' rel='noopener' style='display:none' target='_blank'></a>
         
-        <a data-jogo="supermania" class="botao-lotinha"
+        <a data-jogo="supermania" 
          href="https://multyplay.netlify.app/supermaniamp"
          target="_blank" rel="noopener">
         <span class="icone">🌟</span>
@@ -675,31 +746,54 @@ display:none;
         <span class="aviso-bloqueio">🔒 BLOQUEADO</span>
       </a>
 
-      <a style="background:red"
-   data-jogo="apostaesportiva"
-   href="https://www.playbetweb.com/pre-match"class="botao-lotinha"
-   target="_blank" rel="noopener">
 
-  <span class="icone">⚽</span>
-  APOSTA ESPORTIVA
+<div class="card-aposta-esportiva">
 
-  <span class="aviso-bloqueio">🔒 BLOQUEADO</span>
-</a>
+  <a class="botao-aposta-esportiva"
+     data-jogo="apostaesportiva"
+     href="https://www.playbetweb.com/pre-match"
+     target="_blank"
+     rel="noopener">
+
+    <img class="botao-lotinha"
+      src="https://res.cloudinary.com/dtw3turzb/image/upload/v1797004918/ae.jpg"
+      alt="Aposta esportiva">
+
+    <span class="aviso-bloqueio">🔒 BLOQUEADO</span>
+
+  </a>
+
+  <div class="nome-aposta-esportiva">
+    APOSTA ESPORTIVA
+  </div>
+
+</div>
 
       <a style="display:none" data-jogo="multiplaybet"class="botao-lotinha"
          href="https://multiplaybet.netlify.app"
          target="_blank" rel="noopener"></a>
          
-         <a data-jogo="multiplaybet"
-         href="https://multyplay.netlify.app/multyplaymp"
-         target="_blank" rel="noopener">
-         
-         
-        <span class="icone">⚽</span>
-        MULTIPLAY BET
-        <span class="aviso-bloqueio">🔒 BLOQUEADO</span>
-      </a>
+     <div class="card-multiplaybet">
 
+  <a class="botao-multiplaybet"
+     data-jogo="multiplaybet"
+     href="https://multyplay.netlify.app/multyplaymp"
+     target="_blank"
+     rel="noopener">
+
+    <img
+      src="https://res.cloudinary.com/dtw3turzb/image/upload/v1797005826/mu.png"
+      alt="Multiplay Bet">
+
+    <span class="aviso-bloqueio">🔒 BLOQUEADO</span>
+
+  </a>
+
+  <div class="nome-multiplaybet">
+    MULTIPLAY BET
+  </div>
+
+</div>
       <a data-jogo="palpitecerteiro"
          href="https://multiplaybet.netlify.app/palpitecerteiro"
          target="_blank" rel="noopener">
