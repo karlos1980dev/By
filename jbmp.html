@@ -1,0 +1,1331 @@
+
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MULTIJOGO • Apostas</title>
+<link rel="icon" href="https://raw.githubusercontent.com/Savanty/AE/refs/heads/main/download.jpeg">
+<script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-database-compat.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+
+<style>
+:root {
+  --bg: #202522;
+  --panel: #2d3430;
+  --panel2: #39433d;
+  --green: #25d366;
+  --muted: #c3ccc5;
+  --red: #ff6262;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  padding: 88px 14px 30px;
+  background: linear-gradient(135deg, #171d19, #354139);
+  color: #f0f0f5;
+  font: 15px Arial, sans-serif;
+}
+
+header {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  min-height: 66px;
+  padding: 10px 15px;
+  background: #202722;
+  color: white;
+  border-bottom: 2px solid #25d366;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  z-index: 9999;
+}
+
+header strong {
+  font-size: 18px;
+  letter-spacing: 1px;
+}
+
+#menuBtn {
+  width: 44px;
+  height: 44px;
+  padding: 5px;
+  background: #39433d;
+  color: white;
+  border: 0;
+  border-radius: 8px;
+  font-size: 23px;
+}
+
+#topBalance {
+  margin-left: auto;
+  color: #25d366;
+  font-weight: bold;
+  white-space: nowrap;
+}
+
+.container {
+  max-width: 480px;
+  width: 100%;
+  margin: 12px auto;
+  padding: 30px 25px;
+  background: #2d3430;
+  border-radius: 12px;
+  box-shadow: 0 10px 25px rgba(0,0,0,.4);
+  text-align: center;
+  overflow: hidden;
+}
+
+h1 {
+  color: white;
+  font-size: 22px;
+  font-weight: 700;
+  letter-spacing: 2px;
+  text-shadow: 0 0 5px #25d366;
+}
+
+h2 {
+  color: white;
+  font-size: 18px;
+  text-shadow: 0 0 4px #25d366;
+}
+
+input, select {
+  width: 100%;
+  padding: 12px 15px;
+  margin: 5px 0;
+  text-align: center;
+  border: 2px solid #536057;
+  border-radius: 8px;
+  background: #39433d;
+  color: white;
+  font-size: 1rem;
+}
+
+input::placeholder {
+  color: #aaaabb;
+}
+
+input:focus, select:focus {
+  outline: none;
+  border-color: #25d366;
+  box-shadow: 0 0 8px #25d366;
+}
+
+button {
+  width: 100%;
+  padding: 14px 10px;
+  margin: 6px 0;
+  border: 0;
+  border-radius: 8px;
+  background: #25d366;
+  color: white;
+  font-size: 1rem;
+  font-weight: 700;
+  cursor: pointer;
+  box-shadow: 0 5px 12px rgba(37,211,102,.3);
+  transition: .2s;
+}
+
+button:hover:not(:disabled) {
+  background: #1e9e58;
+}
+
+button:disabled {
+  background: #555666;
+  opacity: .5;
+  cursor: not-allowed;
+  box-shadow: none;
+}
+
+button.secondary {
+  background: #46534a;
+  color: white;
+}
+
+button.danger {
+  background: #a93442;
+  color: white;
+}
+
+.row {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+}
+
+.row > * {
+  flex: 1;
+  min-width: 0;
+}
+
+.grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.card {
+  margin: 12px 0;
+  padding: 15px;
+  border-radius: 10px;
+  background: #39433d;
+}
+
+.balance {
+  color: #25d366;
+  font-size: 25px;
+  font-weight: bold;
+}
+
+.small {
+  color: #c3ccc5;
+  font-size: 12px;
+}
+
+.hidden {
+  display: none !important;
+}
+
+#horariosCheckbox {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+  width: 100%;
+}
+
+#horariosCheckbox label {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 45px;
+  margin: 0;
+  padding: 6px;
+  background: #39433d;
+  color: white;
+  border: 2px solid transparent;
+  border-radius: 10px;
+  font-weight: bold;
+  cursor: pointer;
+  text-align: center;
+}
+
+#horariosCheckbox input {
+  display: none;
+}
+
+#horariosCheckbox label:has(input:checked) {
+  background: #25d366;
+  color: #102016;
+  border-color: #25d366;
+}
+
+#horariosCheckbox label.bloqueado {
+  background: #252c27;
+  color: #aaa;
+  opacity: .4;
+  text-decoration: line-through;
+  cursor: not-allowed;
+}
+
+#drawer {
+  position: fixed;
+  z-index: 10001;
+  top: 0;
+  bottom: 0;
+  left: 0;
+  width: min(300px, 85vw);
+  padding: 22px;
+  background: #202722;
+  box-shadow: 10px 0 30px #0008;
+  transform: translateX(-110%);
+  transition: .2s;
+}
+
+#drawer.open {
+  transform: translateX(0);
+}
+
+#shade {
+  position: fixed;
+  inset: 0;
+  z-index: 10000;
+  display: none;
+  background: #0009;
+}
+
+#shade.show {
+  display: block;
+}
+
+.navbtn {
+  display: block;
+  text-align: left;
+  background: #39433d;
+  color: white;
+}
+
+.modal {
+  position: fixed;
+  inset: 0;
+  z-index: 10002;
+  display: none;
+  align-items: center;
+  justify-content: center;
+  padding: 15px;
+  background: #000b;
+}
+
+.modal.show {
+  display: flex;
+}
+
+.modalbox {
+  width: min(440px, 100%);
+  max-height: 90vh;
+  overflow: auto;
+  padding: 22px;
+  background: #2d3430;
+  border-radius: 14px;
+}
+
+.item {
+  padding: 12px;
+  border-bottom: 1px solid #536057;
+  text-align: left;
+}
+
+.tag {
+  color: #25d366;
+  font-weight: bold;
+}
+
+.notice {
+  padding: 10px;
+  background: #493b22;
+  border: 1px solid #9a7837;
+  border-radius: 9px;
+  color: #ffe2a1;
+  font-size: 13px;
+}
+
+#qrcode {
+  display: flex;
+  justify-content: center;
+  width: max-content;
+  max-width: 100%;
+  margin: 12px auto;
+  padding: 12px;
+  background: white;
+}
+
+#qrcode img,
+#qrcode canvas {
+  max-width: 100%;
+  height: auto;
+}
+
+@media(max-width: 520px) {
+  .container {
+    padding: 25px 16px;
+  }
+
+  h1 {
+    font-size: 1.6rem;
+  }
+
+  .row {
+    gap: 6px;
+  }
+}
+</style>
+</head>
+
+<body>
+
+
+<header>
+  <button id="menuBtn" aria-label="Abrir menu">☰</button>
+  <strong>MULTIJOGO</strong>
+
+  <button onclick="openPix()" style="
+    width:auto;
+    margin:0 0 0 auto;
+    padding:10px 12px;
+    background:#25d366;
+    color:#102016;
+    font-size:12px;
+    white-space:nowrap;
+    box-shadow:none;
+  ">💠 PAGAR PIX</button>
+
+  <span id="topBalance">R$ 0,00</span>
+</header>
+
+
+<div id="shade"></div>
+
+<aside id="drawer">
+  <h2>Minha conta</h2>
+  <div id="drawerName">Visitante</div>
+  <div class="balance" id="drawerBalance">R$ 0,00</div>
+
+  <button class="navbtn" onclick="showSection('jogo')">🎯 Fazer aposta</button>
+  <button class="navbtn" onclick="showSection('historico')">📋 Minhas apostas</button>
+  <button class="navbtn" onclick="showSection('resultados')">🏆 Resultados</button>
+  <button class="navbtn" onclick="openPix()">💠 Depositar via Pix</button>
+  <button class="navbtn" onclick="logout()">Sair da conta</button>
+
+  <p class="small">MULTIJOGO</p>
+</aside>
+
+<main class="container">
+
+<section id="authSection">
+  <h1>Bem-vindo ao MULTIJOGO</h1>
+
+  <div id="loginBox">
+    <h2>Entrar</h2>
+    <input id="loginNome" placeholder="Seu nome ou usuário" autocomplete="username">
+    <input id="loginSenha" type="password" placeholder="Senha" autocomplete="current-password">
+
+    <button onclick="login()">ENTRAR</button>
+    <button class="secondary" onclick="toggleAuth(true)">CRIAR CADASTRO</button>
+  </div>
+
+  <div id="registerBox" class="hidden">
+    <h2>Criar cadastro</h2>
+    <input id="cadNome" placeholder="Nome completo">
+    <input id="cadSenha" type="password" placeholder="Crie uma senha">
+    <input id="cadConfirma" type="password" placeholder="Repita a senha">
+
+    <button onclick="register()">CADASTRAR</button>
+    <button class="secondary" onclick="toggleAuth(false)">VOLTAR AO LOGIN</button>
+  </div>
+
+  <p class="notice">
+    Acesso sem Firebase Authentication. Este modelo não protege dados financeiros contra alterações externas.
+  </p>
+</section>
+
+<section id="appSection" class="hidden">
+
+  <h1>APOSTE E GANHE</h1>
+
+  <div class="card">
+    <div class="small">JOGADOR</div>
+    <strong id="playerName"></strong>
+    <div class="small" style="margin-top:10px">SALDO DISPONÍVEL</div>
+    <div class="balance" id="mainBalance">R$ 0,00</div>
+  </div>
+
+  <section id="jogo">
+    <h2>Horários</h2>
+
+    <div class="grid" id="horariosCheckbox">
+      <label><input type="checkbox" value="10:00"> 10:00</label>
+      <label><input type="checkbox" value="12:00"> 12:00</label>
+      <label><input type="checkbox" value="15:00"> 15:00</label>
+      <label><input type="checkbox" value="19:00"> 19:00</label>
+      <label><input type="checkbox" value="FEDERAL"> FEDERAL</label>
+      <label><input type="checkbox" value="21:00"> 21:00</label>
+    </div>
+
+    <p class="small">
+      Federal: domingo às 11:00 e quarta-feira às 20:00.
+    </p>
+
+    <label>Valor por aposta (R$)</label>
+    <input id="valorUnitario" type="number" min="0.01" step="0.01" value="1">
+
+    <div id="betFields"></div>
+
+    <div class="card">
+      <div>Total da aposta</div>
+      <div class="balance" id="totalAposta">R$ 0,00</div>
+    </div>
+
+    <button onclick="submitBet()">CONFIRMAR APOSTA</button>
+  </section>
+
+  <section id="historico" class="hidden">
+    <h2>Minhas apostas</h2>
+    <div id="myBets">Carregando...</div>
+  </section>
+
+  <section id="resultados" class="hidden">
+    <h2>Resultados publicados</h2>
+    <div id="resultsList">Carregando...</div>
+  </section>
+
+</section>
+</main>
+
+<div class="modal" id="pixModal">
+  <div class="modalbox">
+    <h2>Depósito via Pix</h2>
+
+    <p>
+      Informe o valor, gere o QR Code Pix e pague pelo aplicativo do seu banco.
+      O saldo será liberado pelo administrador após a conferência.
+    </p>
+
+    <div style="display:none"id="pixKeyText" class="card">
+      Carregando chave Pix...
+    </div>
+
+    
+
+    <label>Valor que deseja depositar (R$)</label>
+    <input id="pixAmount" type="number" min="1" step="0.01" placeholder="Ex.: 20,00">
+
+    <div id="qrcode"></div>
+    <div id="pixPayload" class="small"></div>
+
+    <button onclick="generatePixQR()">GERAR QR CODE PIX COM VALOR</button>
+    
+<button class="secondary" onclick="copyPix()">COPIAR CHAVE PIX</button>
+    
+    <button class="secondary" onclick="closePix()">FECHAR</button>
+  </div>
+</div>
+
+<div class="modal" id="messageModal">
+  <div class="modalbox">
+    <h2 id="messageTitle">Aviso</h2>
+    <p id="messageText"></p>
+    <button onclick="closeMessage()">OK</button>
+  </div>
+</div>
+
+<script>
+const firebaseConfig = {
+  apiKey: "AIzaSyDlWGPUuGyugzvvQt_Wd5GI3IBFH90hUgQ",
+  authDomain: "multijogo.firebaseapp.com",
+  databaseURL: "https://multijogo-default-rtdb.firebaseio.com",
+  projectId: "multijogo",
+  storageBucket: "multijogo.appspot.com",
+  messagingSenderId: "328198585423",
+  appId: "1:328198585423:web:ae370bf8e7716ec2f17e3a"
+};
+
+if (!firebase.apps.length) firebase.initializeApp(firebaseConfig);
+
+const db = firebase.database();
+
+let currentUser = null;
+let userRef = null;
+let userListener = null;
+let pixKey = "";
+
+const $ = id => document.getElementById(id);
+
+const money = n => (Number(n) || 0).toLocaleString('pt-BR', {
+  style: 'currency',
+  currency: 'BRL'
+});
+
+function msg(t) {
+  $('messageText').textContent = t;
+  $('messageModal').classList.add('show');
+}
+
+function closeMessage() {
+  $('messageModal').classList.remove('show');
+}
+
+function toggleAuth(reg) {
+  $('loginBox').classList.toggle('hidden', reg);
+  $('registerBox').classList.toggle('hidden', !reg);
+}
+
+function safeKey(s) {
+  return btoa(unescape(encodeURIComponent(s.trim().toLowerCase())))
+    .replace(/[.#$/\[\]]/g, '_');
+}
+
+function userPath(name) {
+  return 'usuarios/' + safeKey(name);
+}
+
+async function register() {
+  try {
+    const name = $('cadNome').value.trim();
+    const pass = $('cadSenha').value;
+    const confirm = $('cadConfirma').value;
+
+    if (name.length < 3 || pass.length < 4)
+      return msg('Informe um nome com pelo menos 3 caracteres e uma senha com pelo menos 4.');
+
+    if (pass !== confirm)
+      return msg('As senhas não conferem.');
+
+    const ref = db.ref(userPath(name));
+    const snap = await ref.once('value');
+
+    if (snap.exists())
+      return msg('Já existe um cadastro com esse nome.');
+
+    await ref.set({
+      nome: name,
+      senha: pass,
+      saldo: 0,
+      criadoEm: Date.now(),
+      ativo: true
+    });
+
+    $('loginNome').value = name;
+    $('loginSenha').value = pass;
+
+    toggleAuth(false);
+    msg('Cadastro criado. Agora entre na sua conta.');
+
+  } catch (e) {
+    console.error(e);
+    msg('Não foi possível criar o cadastro. Verifique a conexão.');
+  }
+}
+
+async function login() {
+  try {
+    const name = $('loginNome').value.trim();
+    const pass = $('loginSenha').value;
+
+    if (!name || !pass)
+      return msg('Informe seu nome e senha.');
+
+    const snap = await db.ref(userPath(name)).once('value');
+    const u = snap.val();
+
+    if (!u || u.senha !== pass)
+      return msg('Nome ou senha incorretos.');
+
+    if (u.ativo === false)
+      return msg('Cadastro bloqueado. Procure o administrador.');
+
+    currentUser = {
+      key: safeKey(name),
+      nome: u.nome
+    };
+
+    localStorage.setItem('multijogoUser', JSON.stringify(currentUser));
+
+    enterApp();
+
+  } catch (e) {
+    console.error(e);
+    msg('Erro ao entrar. Verifique a conexão com o Firebase.');
+  }
+}
+
+function enterApp() {
+  if (!currentUser) return;
+
+  $('authSection').classList.add('hidden');
+  $('appSection').classList.remove('hidden');
+
+  $('playerName').textContent = currentUser.nome;
+  $('drawerName').textContent = currentUser.nome;
+
+  userRef = db.ref('usuarios/' + currentUser.key);
+
+  if (userListener) userRef.off('value', userListener);
+
+  userListener = userRef.on('value', s => {
+    const u = s.val();
+
+    if (!u) {
+      logout();
+      return;
+    }
+
+    if (u.ativo === false) {
+      msg('Sua conta foi bloqueada pelo administrador.');
+      logout();
+      return;
+    }
+
+    const b = money(u.saldo);
+
+    $('mainBalance').textContent = b;
+    $('drawerBalance').textContent = b;
+    $('topBalance').textContent = b;
+  });
+
+  loadPlayerData();
+  loadConfig();
+}
+
+function logout() {
+  if (userRef && userListener)
+    userRef.off('value', userListener);
+
+  userRef = null;
+  userListener = null;
+  currentUser = null;
+
+  localStorage.removeItem('multijogoUser');
+
+  $('appSection').classList.add('hidden');
+  $('authSection').classList.remove('hidden');
+  $('drawer').classList.remove('open');
+  $('shade').classList.remove('show');
+}
+
+function showSection(id) {
+  ['jogo', 'historico', 'resultados'].forEach(x => {
+    $(x).classList.toggle('hidden', x !== id);
+  });
+
+  $('drawer').classList.remove('open');
+  $('shade').classList.remove('show');
+
+  if (id === 'historico') loadPlayerData();
+  if (id === 'resultados') loadResults();
+}
+
+$('menuBtn').onclick = () => {
+  $('drawer').classList.add('open');
+  $('shade').classList.add('show');
+};
+
+$('shade').onclick = () => {
+  $('drawer').classList.remove('open');
+  $('shade').classList.remove('show');
+};
+
+const types = [
+  ['milhar', 'Milhar', 4, 5000],
+  ['centena', 'Centena', 3, 600],
+  ['dezena', 'Dezena', 2, 60],
+  ['grupo', 'Grupo', 2, 16],
+  ['duque', 'Duque', 2, 300]
+];
+
+function buildBetFields() {
+  $('betFields').innerHTML = '';
+
+  types.forEach(([key, label, len]) => {
+    const card = document.createElement('div');
+    card.className = 'card';
+
+    card.innerHTML = `
+      <div class="row">
+        <strong>${label}</strong>
+        <button type="button" class="secondary"
+          style="max-width:130px" data-add="${key}">
+          + Adicionar
+        </button>
+      </div>
+      <div id="fields_${key}"></div>
+    `;
+
+    $('betFields').appendChild(card);
+
+    card.querySelector('[data-add]').onclick = () => addBetField(key);
+
+    addBetField(key);
+  });
+}
+
+function addBetField(type) {
+  const wrap = $('fields_' + type);
+  const d = document.createElement('div');
+
+  d.className = 'row';
+
+  if (type === 'duque') {
+    d.innerHTML = `
+      <input type="text" inputmode="numeric" maxlength="2" placeholder="Nº 1">
+      <input type="text" inputmode="numeric" maxlength="2" placeholder="Nº 2">
+      <button type="button" class="danger" style="max-width:48px">×</button>
+    `;
+  } else {
+    const len = types.find(t => t[0] === type)[2];
+
+    d.innerHTML = `
+      <input type="text" inputmode="numeric" maxlength="${len}"
+        placeholder="${type.toUpperCase()} (${len} dígitos)">
+      <select>
+        <option value="1">1º ao 1º</option>
+        <option value="5">1º ao 5º</option>
+        <option value="10">1º ao 10º</option>
+      </select>
+      <button type="button" class="danger" style="max-width:48px">×</button>
+    `;
+  }
+
+  d.querySelectorAll('input').forEach(i => {
+    i.addEventListener('input', () => {
+      i.value = i.value.replace(/\D/g, '');
+      calcTotal();
+    });
+  });
+
+  d.querySelector('button').onclick = () => {
+    d.remove();
+    calcTotal();
+  };
+
+  d.querySelector('select')?.addEventListener('change', calcTotal);
+
+  wrap.appendChild(d);
+  calcTotal();
+}
+
+/* HORÁRIOS E BLOQUEIO AUTOMÁTICO */
+
+function selectedHours() {
+  return [
+    ...document.querySelectorAll(
+      '#horariosCheckbox input:checked:not(:disabled)'
+    )
+  ].map(x => x.value);
+}
+
+function updateSchedule() {
+  const agora = new Date();
+  const dia = agora.getDay();
+  const minutosAgora =
+    agora.getHours() * 60 + agora.getMinutes();
+
+  const grade = document.getElementById('horariosCheckbox');
+
+  const horarios = [
+    { value: '10:00', time: 600 },
+    { value: '12:00', time: 720 },
+    { value: '15:00', time: 900 },
+    { value: '19:00', time: 1140 },
+    { value: '21:00', time: 1260 }
+  ];
+
+  if (dia === 0) {
+    horarios.push({ value: 'FEDERAL', time: 660 });
+  }
+
+  if (dia === 3) {
+    horarios.push({ value: 'FEDERAL', time: 1200 });
+  }
+
+  horarios.sort((a, b) => a.time - b.time);
+
+  horarios.forEach(h => {
+    const input = grade.querySelector(
+      `input[value="${h.value}"]`
+    );
+
+    if (!input) return;
+
+    const label = input.closest('label');
+
+    // Organiza os horários na ordem cronológica.
+    grade.appendChild(label);
+
+    // Domingo: bloqueia somente 19h e 21h.
+    const bloqueadoDomingo =
+      dia === 0 &&
+      (h.value === '19:00' || h.value === '21:00');
+
+    // Bloqueia horários que já passaram.
+    const horarioPassou = minutosAgora >= h.time;
+
+    const bloqueado = bloqueadoDomingo || horarioPassou;
+
+    input.disabled = bloqueado;
+    label.classList.toggle('bloqueado', bloqueado);
+
+    if (bloqueado) {
+      input.checked = false;
+      label.title = bloqueadoDomingo
+        ? 'Indisponível aos domingos'
+        : 'Horário encerrado';
+    } else {
+      label.title = 'Disponível';
+    }
+  });
+
+  // Federal somente domingo e quarta-feira.
+  if (dia !== 0 && dia !== 3) {
+    const federal = grade.querySelector(
+      'input[value="FEDERAL"]'
+    );
+
+    if (federal) {
+      federal.disabled = true;
+      federal.checked = false;
+
+      const label = federal.closest('label');
+      label.classList.add('bloqueado');
+      label.title =
+        'Federal somente domingo às 11h e quarta às 20h';
+    }
+  }
+
+  // Marca o próximo horário disponível.
+  if (selectedHours().length === 0) {
+    const proximo = horarios.find(h => {
+      const input = grade.querySelector(
+        `input[value="${h.value}"]`
+      );
+
+      return input && !input.disabled;
+    });
+
+    if (proximo) {
+      grade.querySelector(
+        `input[value="${proximo.value}"]`
+      ).checked = true;
+    }
+  }
+
+  calcTotal();
+}
+
+
+function collectBets() {
+  const bets = [];
+  const v = Number($('valorUnitario').value) || 0;
+  const h = selectedHours();
+
+  types.forEach(([type, label, len]) => {
+    document.querySelectorAll('#fields_' + type + ' .row').forEach(row => {
+      const ins = row.querySelectorAll('input');
+
+      if (type === 'duque') {
+        if (ins[0].value && ins[1].value) {
+          bets.push({
+            tipo: type,
+            numeros: ins[0].value + '-' + ins[1].value,
+            valor: v,
+            horarios: h
+          });
+        }
+
+      } else {
+        const num = ins[0].value;
+        const position = row.querySelector('select').value;
+
+        if (num) {
+          bets.push({
+            tipo: type,
+            numero: num,
+            posicao: position,
+            valor: v,
+            horarios: h
+          });
+        }
+      }
+    });
+  });
+
+  return bets;
+}
+
+function calcTotal() {
+  const bets = collectBets();
+
+  $('totalAposta').textContent = money(
+    bets.reduce((s, b) => s + b.valor * b.horarios.length, 0)
+  );
+}
+
+$('valorUnitario').addEventListener('input', calcTotal);
+
+document.querySelectorAll('#horariosCheckbox input').forEach(x => {
+  x.addEventListener('change', calcTotal);
+});
+
+async function submitBet() {
+  updateSchedule();
+
+  if (!currentUser)
+    return msg('Entre na sua conta.');
+
+  const hours = selectedHours();
+  const bets = collectBets();
+
+  const total = bets.reduce(
+    (s, b) => s + b.valor * b.horarios.length, 0
+  );
+
+  if (!hours.length)
+    return msg('Selecione pelo menos um horário disponível.');
+
+  if (!bets.length)
+    return msg('Preencha pelo menos um número.');
+
+  if (bets.some(b =>
+    b.tipo === 'duque'
+      ? b.numeros.split('-').some(n => n.length !== 2)
+      : b.numero.length !== types.find(t => t[0] === b.tipo)[2]
+  )) {
+    return msg('Confira a quantidade de dígitos dos números.');
+  }
+
+  const unit = Number($('valorUnitario').value);
+
+  if (!Number.isFinite(unit) || unit <= 0)
+    return msg('Informe um valor válido por aposta.');
+
+  if (total <= 0)
+    return msg('Informe um valor válido.');
+
+  try {
+    const snap = await userRef.once('value');
+    const u = snap.val();
+
+    if (!u) return msg('Cadastro não encontrado.');
+
+    if (Number(u.saldo) < total)
+      return msg('Saldo insuficiente. Faça um depósito ou solicite crédito ao administrador.');
+
+    const id = 'MJ-' + Date.now() + '-' +
+      Math.random().toString(36).slice(2, 6).toUpperCase();
+
+    const updates = {};
+
+    updates['usuarios/' + currentUser.key + '/saldo'] =
+      Number(u.saldo) - total;
+
+    updates['apostas/' + id] = {
+      id,
+      jogadorKey: currentUser.key,
+      jogadorNome: currentUser.nome,
+      bets,
+      horarios: hours,
+      total,
+      status: 'aguardando',
+      criadoEm: Date.now()
+    };
+
+    await db.ref().update(updates);
+
+    msg('Aposta registrada! Código: ' + id);
+
+    buildBetFields();
+    calcTotal();
+
+  } catch (e) {
+    console.error(e);
+    msg('Não foi possível registrar a aposta. Tente novamente.');
+  }
+}
+
+
+async function loadPlayerData() {
+  if (!currentUser) return;
+
+  const container = $('myBets');
+  container.innerHTML = 'Carregando apostas...';
+
+  try {
+    const s = await db.ref('apostas')
+      .orderByChild('jogadorKey')
+      .equalTo(currentUser.key)
+      .once('value');
+
+    const dados = s.val() || {};
+
+    const apostas = Object.values(dados)
+      .sort((a, b) => Number(b.criadoEm || 0) - Number(a.criadoEm || 0));
+
+    if (!apostas.length) {
+      container.innerHTML = '<p>Nenhuma aposta encontrada.</p>';
+      return;
+    }
+
+    const escapar = valor => String(valor ?? '').replace(
+      /[&<>"']/g,
+      c => ({
+        '&': '&amp;',
+        '<': '&lt;',
+        '>': '&gt;',
+        '"': '&quot;',
+        "'": '&#39;'
+      })[c]
+    );
+
+    const nomes = {
+      milhar: 'MILHAR',
+      centena: 'CENTENA',
+      dezena: 'DEZENA',
+      grupo: 'GRUPO',
+      duque: 'DUQUE'
+    };
+
+    container.innerHTML = apostas.map(a => {
+      const data = new Date(Number(a.criadoEm || Date.now()));
+
+      const dataFormatada = data.toLocaleDateString('pt-BR');
+      const horaFormatada = data.toLocaleTimeString('pt-BR');
+
+      const jogos = Array.isArray(a.bets) ? a.bets : [];
+
+      const jogosHTML = jogos.map(j => {
+        const modalidade = nomes[j.tipo] || String(j.tipo || 'APOSTA').toUpperCase();
+
+        const numero = j.tipo === 'duque'
+          ? j.numeros
+          : j.numero;
+
+        const extracoes = Array.isArray(j.horarios)
+          ? j.horarios
+          : (Array.isArray(a.horarios) ? a.horarios : []);
+
+        const posicao = j.posicao
+  ? `<div><strong>Posição:</strong> 1º ao ${escapar(j.posicao)}º</div>`
+  : '';
+
+        return extracoes.map(horario => `
+          <div class="item" style="
+            background:#202722;
+            border:1px solid #536057;
+            border-left:4px solid #25d366;
+            border-radius:8px;
+            margin:8px 0;
+          ">
+            <div class="tag">EXTRAÇÃO: ${escapar(horario)}</div>
+
+            <div style="margin-top:8px">
+              <strong>Modalidade:</strong> ${escapar(modalidade)}
+            </div>
+
+            <div>
+              <strong>Número:</strong>
+              <span class="tag">${escapar(numero || '-')}</span>
+            </div>
+
+            ${posicao}
+
+            <div>
+              <strong>Valor:</strong> ${money(j.valor)}
+            </div>
+          </div>
+        `).join('');
+      }).join('');
+
+      return `
+        <div class="card" style="text-align:left">
+          <div class="tag">APOSTA ${escapar(a.id || '')}</div>
+
+          <div style="margin-top:10px">
+            <strong>Data:</strong> ${dataFormatada}
+          </div>
+
+          <div>
+            <strong>Hora da aposta:</strong> ${horaFormatada}
+          </div>
+
+          <div style="margin-top:12px;color:#25d366;font-weight:bold">
+            JOGOS REALIZADOS
+          </div>
+
+          ${jogosHTML || '<p>Detalhes dos jogos não encontrados.</p>'}
+
+          <div style="
+            border-top:1px solid #536057;
+            padding-top:10px;
+            margin-top:10px;
+          ">
+            <strong>Total:</strong> ${money(a.total)}
+          </div>
+
+          <div>
+            <strong>Status:</strong>
+            <span class="tag">${escapar(a.status || 'aguardando').toUpperCase()}</span>
+          </div>
+
+          ${a.premio ? `
+            <div class="tag" style="margin-top:8px">
+              PRÊMIO: ${money(a.premio)}
+            </div>
+          ` : ''}
+        </div>
+      `;
+    }).join('');
+
+  } catch (e) {
+    console.error(e);
+    container.innerHTML = 'Erro ao carregar suas apostas.';
+  }
+}
+
+
+async function loadResults() {
+  try {
+    const s = await db.ref('resultados').once('value');
+    const v = s.val() || {};
+
+    $('resultsList').innerHTML = Object.values(v)
+      .sort((a, b) => b.criadoEm - a.criadoEm)
+      .map(r => `
+        <div class="item">
+          <b>${r.data || ''} • ${r.horario || ''}</b><br>
+          Milhar: ${r.milhar || '-'} |
+          Centena: ${r.centena || '-'} |
+          Dezena: ${r.dezena || '-'} |
+          Grupo: ${r.grupo || '-'}<br>
+          <span class="small">${r.observacao || ''}</span>
+        </div>
+      `).join('') || '<p>Nenhum resultado publicado.</p>';
+
+  } catch (e) {
+    console.error(e);
+    $('resultsList').textContent = 'Erro ao carregar resultados.';
+  }
+}
+
+/* PIX COM VALOR */
+
+const PIX_KEY_PADRAO = '6f360f91-71c7-40da-b610-5a70ba3213dd';
+const PIX_RECEBEDOR = 'CARLOS DOS SANTOS REIS';
+const PIX_CIDADE = 'SALVADOR';
+
+function tlv(id, value) {
+  const v = String(value);
+  return id + String(v.length).padStart(2, '0') + v;
+}
+
+function crc16(payload) {
+  let crc = 0xFFFF;
+
+  for (let i = 0; i < payload.length; i++) {
+    crc ^= payload.charCodeAt(i) << 8;
+
+    for (let j = 0; j < 8; j++) {
+      if (crc & 0x8000) {
+        crc = (crc << 1) ^ 0x1021;
+      } else {
+        crc = crc << 1;
+      }
+
+      crc &= 0xFFFF;
+    }
+  }
+
+  return crc.toString(16).toUpperCase().padStart(4, '0');
+}
+
+function buildPixPayload(key, amount) {
+  const gui =
+    tlv('00', 'BR.GOV.BCB.PIX') +
+    tlv('01', key);
+
+  const merchant = tlv('26', gui);
+  const additional = tlv('62', tlv('05', '***'));
+
+  const base =
+    tlv('00', '01') +
+    tlv('01', '12') +
+    merchant +
+    tlv('52', '0000') +
+    tlv('53', '986') +
+    tlv('54', Number(amount).toFixed(2)) +
+    tlv('58', 'BR') +
+    tlv('59', PIX_RECEBEDOR) +
+    tlv('60', PIX_CIDADE) +
+    additional +
+    '6304';
+
+  return base + crc16(base);
+}
+
+async function loadConfig() {
+  try {
+    const s = await db.ref('configuracoes/pixChave').once('value');
+    pixKey = s.val() || PIX_KEY_PADRAO;
+  } catch (e) {
+    pixKey = PIX_KEY_PADRAO;
+  }
+
+  $('pixKeyText').textContent = pixKey;
+}
+
+function openPix() {
+  $('drawer').classList.remove('open');
+  $('shade').classList.remove('show');
+  $('pixModal').classList.add('show');
+
+  $('qrcode').innerHTML = '';
+  $('pixPayload').textContent = '';
+
+  loadConfig();
+}
+
+function closePix() {
+  $('pixModal').classList.remove('show');
+}
+
+function copyPix() {
+  if (!pixKey)
+    return msg('Chave Pix não configurada.');
+
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    navigator.clipboard.writeText(pixKey)
+      .then(() => msg('Chave Pix copiada.'))
+      .catch(() => msg('Não foi possível copiar automaticamente.'));
+  } else {
+    msg('Seu navegador não permite copiar automaticamente.');
+  }
+}
+
+function generatePixQR() {
+  const amount = Number(
+    String($('pixAmount').value).replace(',', '.')
+  );
+
+  if (!pixKey)
+    return msg('O administrador ainda não configurou a chave Pix.');
+
+  if (!Number.isFinite(amount) || amount < 1 || amount > 99999999.99)
+    return msg('Informe um valor válido, a partir de R$ 1,00.');
+
+  const payload = buildPixPayload(pixKey, amount);
+
+  $('qrcode').innerHTML = '';
+
+  $('pixPayload').textContent =
+    'Valor do Pix: ' + money(amount) +
+    ' • Confira o valor no aplicativo do banco.';
+
+  new QRCode($('qrcode'), {
+    text: payload,
+    width: 210,
+    height: 210,
+    correctLevel: QRCode.CorrectLevel.M
+  });
+}
+
+/* INICIALIZAÇÃO */
+
+buildBetFields();
+
+updateSchedule();
+
+setInterval(updateSchedule, 15000);
+
+try {
+  const saved = JSON.parse(
+    localStorage.getItem('multijogoUser') || 'null'
+  );
+
+  if (saved?.key) {
+    currentUser = saved;
+    enterApp();
+  }
+
+} catch (e) {
+  console.error(e);
+}
+</script>
+
+</body>
+</html>
