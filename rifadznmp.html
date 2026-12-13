@@ -1,0 +1,1105 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
+<meta name="theme-color" content="#8098ff">
+<title>RIFA da SORTE</title>
+<link rel="shortcut icon" href="https://raw.githubusercontent.com/karlos1980dev/RifaOnline/refs/heads/main/IMG-20260203-WA0098.jpg" type="image/jpeg">
+<script src="https://www.gstatic.com/firebasejs/9.22.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/9.22.2/firebase-database-compat.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+
+<style>
+:root{
+  --bg:#202a25;
+  --card:#111814;
+  --accent:#8098ff;
+  --accent-dark:#6179df;
+  --green:#2ecc71;
+  --danger:#e74c3c;
+  --text:#fff;
+  --gold:#ffd700;
+}
+*{
+  box-sizing:border-box;
+  -webkit-tap-highlight-color:transparent;
+}
+html{
+  min-height:100%;
+  scroll-behavior:smooth;
+}
+body{
+  font-family:Arial,sans-serif;
+  background:var(--bg);
+  color:var(--text);
+  margin:0;
+  padding:76px 0 25px;
+  text-align:center;
+  min-height:100vh;
+  overflow-x:hidden;
+}
+h1{
+  font-size:clamp(18px,4vw,25px);
+  margin:12px 8px 18px;
+  line-height:1.5;
+}
+button,input,select,textarea{
+  font-family:Arial,sans-serif;
+}
+button{
+  touch-action:manipulation;
+}
+.imagemIcone{
+  display:block;
+  width:min(180px,48vw);
+  max-height:130px;
+  object-fit:contain;
+  margin:12px auto;
+  border-radius:14px;
+}
+#topoWrapper{
+  position:fixed;
+  top:0;
+  left:0;
+  width:100%;
+  min-height:64px;
+  background:linear-gradient(110deg,var(--accent),var(--accent-dark));
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  padding:8px 10px;
+  gap:7px;
+  z-index:1000;
+  border-bottom:2px solid #0005;
+  box-shadow:0 4px 12px #0005;
+}
+#btnMenu{
+  color:#000;
+  background:var(--green);
+  font-weight:bold;
+  padding:0 10px;
+  border:none;
+  border-radius:9px;
+  cursor:pointer;
+  flex:0 0 48px;
+  height:38px;
+  font-size:13px;
+}
+#topoInputs{
+  display:flex;
+  align-items:center;
+  gap:6px;
+  flex:1;
+  min-width:0;
+}
+#topoInputs input,
+#topoInputs select,
+#salvar{
+  min-width:0;
+  width:100%;
+  flex:1;
+  padding:8px 5px;
+  font-size:13px;
+  border-radius:8px;
+  border:none;
+  text-align:center;
+  background:#202020;
+  color:#fff;
+  height:38px;
+}
+#topoInputs select{
+  appearance:auto;
+}
+#salvar{
+  background:var(--green);
+  color:#000;
+  cursor:pointer;
+  font-size:12px;
+  font-weight:800;
+}
+#salvar:disabled{
+  opacity:.65;
+  cursor:wait;
+}
+#nomeBox{
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  gap:5px;
+  color:#fff;
+  font-weight:700;
+  background:#101010;
+  padding:5px;
+  border-radius:9px;
+  max-width:120px;
+  min-width:0;
+}
+#nomeExibicao{
+  color:var(--green);
+  font-size:11px;
+  overflow:hidden;
+  text-overflow:ellipsis;
+  white-space:nowrap;
+  max-width:65px;
+}
+#btnEditarNome{
+  background:#303030;
+  border:1px solid #ffffff44;
+  color:#fff;
+  padding:6px;
+  border-radius:7px;
+  font-size:10px;
+  cursor:pointer;
+}
+#menu{
+  position:fixed;
+  top:68px;
+  left:-110%;
+  width:min(88%,420px);
+  height:calc(100dvh - 82px);
+  background:var(--card);
+  color:#fff;
+  padding:14px;
+  transition:left .28s ease;
+  overflow-y:auto;
+  overscroll-behavior:contain;
+  z-index:9999;
+  box-shadow:6px 6px 30px #0009;
+  border:1px solid #ffffff20;
+  border-radius:0 12px 12px 0;
+  text-align:left;
+}
+#menu.open{
+  left:0;
+}
+#menu *{
+  text-align:left;
+}
+#menu button{
+  text-align:center!important;
+}
+.visualizador{
+  width:100%;
+  height:calc(100dvh - 190px);
+  min-height:250px;
+  background:#090d0b;
+  color:#fff;
+  padding:12px;
+  border-radius:10px;
+  overflow-y:auto;
+  overflow-wrap:anywhere;
+  white-space:pre-wrap;
+  font-family:monospace;
+  font-size:12px;
+  border:1px solid #444;
+  line-height:1.6;
+}
+.verde{
+  color:#00ff70;
+  font-weight:bold;
+}
+.amarelo{
+  color:gold;
+  font-weight:bold;
+}
+.vermelho{
+  color:#ff4d4d;
+  font-weight:bold;
+}
+#conteudo{
+  display:flex;
+  padding:8px;
+  max-width:1000px;
+  margin:0 auto;
+}
+#numeros{
+  display:grid;
+  grid-template-columns:repeat(10,minmax(0,1fr));
+  gap:clamp(3px,1.3vw,8px);
+  width:100%;
+  max-width:850px;
+  padding:7px;
+  margin:0 auto;
+}
+.numero{
+  aspect-ratio:1/1;
+  width:100%;
+  min-width:0;
+  border-radius:8px;
+  background:#3498db;
+  color:#fff;
+  border:1px solid #ffffff22;
+  font-weight:bold;
+  font-size:clamp(10px,2.8vw,18px);
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  cursor:pointer;
+  user-select:none;
+  padding:0;
+  box-shadow:0 2px 4px #0004;
+  transition:transform .12s,filter .12s;
+}
+.numero:active{
+  transform:scale(.94);
+  filter:brightness(1.15);
+}
+.numero.marcado{
+  background:#27ae60!important;
+  color:#fff!important;
+  border:2px solid #b4ffc9;
+}
+.numero.bloqueado{
+  background:#777!important;
+  color:#ccc!important;
+  cursor:not-allowed;
+  opacity:.75;
+}
+.numero.extra,
+.numero.bloqueado.extra{
+  background:linear-gradient(135deg,#ffd700,#ffa500)!important;
+  color:#000!important;
+  border:2px solid #fff3b0;
+  box-shadow:0 0 8px #ffd700a8;
+}
+#rodapeInfo{
+  margin:18px 8px;
+  color:gold;
+  font-weight:bold;
+  font-size:13px;
+  line-height:1.7;
+}
+.contador{
+  font-size:18px;
+  font-weight:bold;
+  margin:15px 0;
+  color:#ff4545;
+}
+#dataJogo{
+  color:gold;
+  font-weight:bold;
+  margin:12px 5px;
+  font-size:14px;
+}
+#dezenaAtual{
+  color:#7bff55;
+  font-weight:bold;
+  font-size:17px;
+  margin:15px 10px;
+  padding:12px;
+  background:#8098ff1a;
+  border-radius:10px;
+}
+#totalPagar,
+#totalReceber{
+  color:var(--gold);
+  font-weight:bold;
+}
+#modalNome,
+#modalPacote{
+  position:fixed;
+  inset:0;
+  background:#000c;
+  display:none;
+  justify-content:center;
+  align-items:center;
+  z-index:25000;
+  padding:15px;
+}
+#modalNome.show,
+#modalPacote.show{
+  display:flex;
+}
+#modalBox,
+#modalPacoteBox{
+  background:#111;
+  color:#fff;
+  width:100%;
+  max-width:360px;
+  padding:24px 20px;
+  border:1px solid #8098ff66;
+  border-radius:16px;
+  text-align:center;
+  box-shadow:0 0 25px #8098ff55;
+}
+#modalBox input{
+  width:100%;
+  padding:13px;
+  font-size:16px;
+  border-radius:9px;
+  margin-bottom:12px;
+  border:1px solid #ddd;
+  outline:none;
+}
+#modalBox button{
+  background:#27ae60;
+  color:#fff;
+  padding:12px 20px;
+  border-radius:8px;
+  border:none;
+  cursor:pointer;
+  font-size:16px;
+  font-weight:bold;
+  width:100%;
+}
+.pequeno{
+  font-size:12px;
+  color:#ccc;
+  margin-top:12px;
+}
+#modalPacoteBox{
+  position:relative;
+}
+#modalPacoteBox h3{
+  margin-top:0;
+  color:#8098ff;
+}
+#modalPacoteBox p{
+  margin:15px 0;
+  font-size:15px;
+  line-height:1.5;
+}
+#btnFecharModal{
+  position:absolute;
+  top:8px;
+  right:10px;
+  background:transparent;
+  border:none;
+  color:#fff;
+  font-size:25px;
+  cursor:pointer;
+}
+#btnPacoteContainer{
+  display:flex;
+  gap:10px;
+  justify-content:center;
+  margin:20px 0 5px;
+}
+.btnPacote{
+  flex:1;
+  padding:13px 8px;
+  border:none;
+  border-radius:9px;
+  font-size:14px;
+  font-weight:bold;
+  cursor:pointer;
+}
+#btnMais10{
+  background:#2ecc71;
+  color:#000;
+}
+#btnMenos10{
+  background:#e74c3c;
+  color:#fff;
+}
+.modalOverlay{
+  position:fixed;
+  inset:0;
+  background:#000d;
+  display:none;
+  align-items:center;
+  justify-content:center;
+  z-index:40000;
+  padding:12px;
+}
+.modalCard{
+  background:#fff;
+  color:#000;
+  width:100%;
+  max-width:430px;
+  padding:20px;
+  border-radius:16px;
+  text-align:center;
+  max-height:calc(100dvh - 24px);
+  overflow-y:auto;
+  box-shadow:0 10px 35px #0009;
+}
+.modalCard h2{
+  font-size:21px;
+  margin:5px 0 14px;
+}
+.modalCard p{
+  line-height:1.5;
+}
+.modalCard input{
+  width:100%;
+  padding:13px;
+  font-size:16px;
+  border-radius:9px;
+  border:1px solid #ccc;
+  margin-bottom:10px;
+}
+.actionBtn{
+  padding:12px;
+  border:none;
+  border-radius:9px;
+  font-size:15px;
+  font-weight:bold;
+  cursor:pointer;
+  min-height:42px;
+}
+#qrcode{
+  display:flex;
+  justify-content:center;
+  align-items:center;
+  margin:15px auto;
+  padding:10px;
+  background:#fff;
+  border:1px solid #ddd;
+  border-radius:10px;
+  width:274px;
+  height:274px;
+  max-width:100%;
+  overflow:hidden;
+}
+#qrcode img,
+#qrcode canvas{
+  max-width:100%;
+  height:auto!important;
+  object-fit:contain;
+}
+#pixCopiaCola{
+  display:block;
+  width:100%;
+  min-height:85px;
+  padding:10px;
+  border:1px solid #ccc;
+  border-radius:8px;
+  background:#f5f5f5;
+  color:#111;
+  font-size:12px;
+  resize:vertical;
+  overflow-wrap:anywhere;
+}
+#pixMsg{
+  font-size:14px;
+  line-height:1.5;
+}
+@media(max-width:480px){
+  body{
+    padding-top:72px;
+  }
+  #topoWrapper{
+    min-height:62px;
+    padding:7px 6px;
+    gap:4px;
+  }
+  #btnMenu{
+    flex-basis:39px;
+    height:36px;
+    padding:0 5px;
+    font-size:11px;
+  }
+  #topoInputs{
+    gap:4px;
+  }
+  #topoInputs input,
+  #topoInputs select,
+  #salvar{
+    height:36px;
+    padding:5px 2px;
+    font-size:11px;
+  }
+  #salvar{
+    font-size:10px;
+  }
+  #nomeBox{
+    max-width:82px;
+    padding:4px;
+    gap:3px;
+  }
+  #nomeExibicao{
+    max-width:39px;
+    font-size:10px;
+  }
+  #btnEditarNome{
+    font-size:9px;
+    padding:5px 4px;
+  }
+  #numeros{
+    gap:4px;
+    padding:5px;
+  }
+  .numero{
+    border-radius:6px;
+    font-size:clamp(10px,3vw,15px);
+  }
+  .contador{
+    font-size:16px;
+  }
+  .modalCard{
+    padding:16px 13px;
+  }
+}
+@media(max-width:350px){
+  #nomeBox{
+    max-width:65px;
+  }
+  #nomeExibicao{
+    max-width:28px;
+  }
+  #btnEditarNome{
+    font-size:8px;
+    padding:4px 3px;
+  }
+  #topoInputs input,
+  #topoInputs select,
+  #salvar{
+    font-size:10px;
+  }
+  #numeros{
+    gap:3px;
+    padding:3px;
+  }
+  .numero{
+    border-radius:5px;
+    font-size:10px;
+  }
+}
+@media(min-width:700px){
+  body{
+    padding-top:82px;
+  }
+  #topoWrapper{
+    padding:10px 20px;
+  }
+  #topoInputs{
+    max-width:600px;
+    margin:auto;
+  }
+  #nomeBox{
+    max-width:180px;
+  }
+  #nomeExibicao{
+    max-width:110px;
+  }
+  #numeros{
+    gap:8px;
+  }
+}
+</style>
+
+</head>
+<body>
+<div id="modalPremio" class="modalOverlay">
+  <div class="modalCard" style="background:#111;color:#fff;border:2px solid #8098ff">
+    <h2 style="color:#ffd700;margin-top:0">🎉 PARABÉNS, GANHADOR(A)! 🎉</h2>
+    <p>Para solicitar seu prêmio de <strong style="color:#2ecc71">R$ 80,00</strong>, tire print do comprovante da reserva e da dezena premiada e envie ao administrador pelo canal combinado.</p>
+    <button class="actionBtn" style="background:#8098ff;color:#fff" onclick="fecharModalPremio()">Fechar</button>
+  </div>
+</div>
+<div id="modalPix" class="modalOverlay">
+  <div class="modalCard">
+    <h2>💰 Pagamento via PIX</h2>
+    <p><strong>Valor a pagar: R$ <span id="valorPix">0,00</span></strong></p>
+    <p>Escaneie o QR Code ou copie o Pix Copia e Cola.</p>
+    <div id="qrcode"></div>
+    <textarea id="pixCopiaCola" readonly aria-label="Pix Copia e Cola"></textarea>
+    <button class="actionBtn" onclick="copiarPixCopiaCola()" style="margin-top:8px;background:#1769ff;color:#fff;width:100%">📋 Copiar Pix Copia e Cola</button>
+    <p id="pixMsg" style="color:green;display:none"><b>✅ PIX COPIADO! Faça o pagamento.</b></p>
+    <button class="actionBtn" onclick="fecharModalPix()" style="margin-top:8px;background:#ddd;width:100%">Fechar</button>
+    <footer><p>Todos os direitos reservados<br>Newtech</p></footer>
+  </div>
+</div>
+<div id="modalPixAdmin" class="modalOverlay">
+  <div class="modalCard">
+    <h2>🔐 Definir PIX</h2>
+    <input id="inputPixAdmin" type="text" placeholder="Digite a chave PIX">
+    <button class="actionBtn" onclick="salvarPixAdmin()" style="width:100%;background:#27ae60;color:#fff">💾 Salvar PIX</button>
+    <button class="actionBtn" onclick="fecharPixAdmin()" style="width:100%;margin-top:8px;background:#ddd">Cancelar</button>
+  </div>
+</div>
+<div id="modalHistoricoData" class="modalOverlay">
+  <div class="modalCard">
+    <h2>📅 Selecionar Data do Histórico</h2>
+    <input id="inputDataHistorico" type="date">
+    <div style="display:flex;gap:8px">
+      <button class="actionBtn" onclick="fecharModalHistoricoData()" style="flex:1;background:#ccc">Cancelar</button>
+      <button class="actionBtn" onclick="carregarHistoricoPorData()" style="flex:1;background:#8098ff;color:#fff">📤 Carregar</button>
+    </div>
+  </div>
+</div>
+<img style="display:none"class="imagemIcone" src="https://raw.githubusercontent.com/karlos1980dev/RifaOnline/refs/heads/main/images-2.jpg" alt="">
+<h1>RIFA da SORTE<br><strong style="color:red;font-size:30px;border-bottom:3px solid gold;margin:0 20px">1.00</strong> GANHA <strong style="color:red;font-size:30px;border-bottom:3px solid gold;margin-left:12px">80.00</strong></h1>
+<div id="topoWrapper" role="banner">
+  <button id="btnMenu" aria-label="Abrir menu">VER</button>
+  <div id="topoInputs">
+    <input type="number" id="valor" value="1.00" readonly aria-label="Valor por dezena">
+    <select id="horarios" aria-label="Horário"><option value="20:00">FEDERAL</option></select>
+    <button id="salvar" title="Salvar reserva">SALVAR</button>
+  </div>
+  <div id="nomeBox"><span id="nomeExibicao">Bem-vindo</span><button id="btnEditarNome" title="Alterar nome">Editar</button></div>
+</div>
+<div id="menu" aria-hidden="true">
+  <div style="display:flex;gap:8px;margin-bottom:10px">
+    <button id="btnPixAdmin" style="flex:1;text-align:center;padding:10px;background:#27ae60;color:#fff;border:none;border-radius:8px;font-size:13px;font-weight:bold">RECEBER PRÊMIO</button>
+    <button id="btnHistoricoData" style="flex:1;text-align:center;padding:10px;background:#8098ff;color:#fff;border:none;border-radius:8px;font-size:13px;font-weight:bold">HISTÓRICO POR DATA</button>
+  </div>
+  <div class="visualizador" id="codigo">Nenhuma reserva carregada</div>
+</div>
+<div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;width:95%;margin:12px auto">
+  <div style="flex:1;min-width:120px;text-align:left"><strong>Pagar: R$ <span id="totalPagar">0,00</span></strong></div>
+  <div style="flex:1;min-width:120px;text-align:right"><strong>Recebe: R$ <span id="totalReceber">80,00</span></strong></div>
+</div>
+<p id="dataJogo" style="color:gold;font-weight:bold"></p>
+<div class="contador">Dezenas marcadas: <span id="contadorMarcadas">0</span></div>
+<p id="dezenaAtual" style="color:#7bff55;font-weight:bold;font-size:18px;margin:15px 10px;padding:10px;background:#8098ff1a;border-radius:10px;display:none">🏆 Dezena premiada: Aguardando</p>
+<div id="numeros" aria-label="Números da rifa"></div>
+<p id="rodapeInfo">SORTE É SUA, A GARANTIA É NOSSA<br>JOGUE COM RESPONSABILIDADE</p>
+<div id="modalNome" role="dialog" aria-modal="true" aria-labelledby="tituloModal">
+  <div id="modalBox">
+    <h2 id="tituloModal">Digite seu nome para continuar</h2>
+    <input type="text" id="inputNome" placeholder="Seu nome" maxlength="70">
+    <button id="btnContinuar">Continuar</button>
+    <div class="pequeno">O nome será salvo com a sua reserva.</div>
+  </div>
+</div>
+<div id="modalPacote">
+  <div id="modalPacoteBox">
+    <button id="btnFecharModal" aria-label="Fechar">×</button>
+    <h3>Quer adicionar mais cotas?</h3>
+    <p>Adicione 10 cotas com <strong style="color:gold">10% de desconto</strong><br>(paga R$ 9,00 a cada 10 cotas!)</p>
+    <p>Valor total atual: <span id="valorPacote">R$ 0,00</span></p>
+    <div id="btnPacoteContainer"><button id="btnMais10" class="btnPacote">+10 Números</button><button id="btnMenos10" class="btnPacote">-10 Números</button></div>
+  </div>
+</div>
+<script>
+'use strict';
+const firebaseConfig = {
+  apiKey:"AIzaSyCIDFHMmzGkN3HGLn-XA8ieC_5DDBvbJ7o",
+  authDomain:"rifa-782a3.firebaseapp.com",
+  databaseURL:"https://rifa-782a3-default-rtdb.firebaseio.com",
+  projectId:"rifa-782a3",
+  storageBucket:"rifa-782a3.firebasestorage.app",
+  messagingSenderId:"88068598855",
+  appId:"1:88068598855:web:a230a06db76a4bbc125562"
+};
+if (!firebase.apps.length) firebase.initializeApp(firebaseConfig);
+const db=firebase.database();
+let timerConsultaPixRifa=null;
+const $=id=>document.getElementById(id);
+const numerosDiv=$('numeros'),codigo=$('codigo'),menuEl=$('menu'),btnMenu=$('btnMenu');
+const salvarBtn=$('salvar'),nomeExibicao=$('nomeExibicao'),modalNome=$('modalNome'),inputNome=$('inputNome');
+const totalPagarSpan=$('totalPagar'),totalReceberSpan=$('totalReceber'),valorPacoteSpan=$('valorPacote');
+const modalPacote=$('modalPacote');
+const API_RIFA='https://adelaide-paintball-many-amsterdam.trycloudflare.com';
+const VALOR_UNITARIO=1,VALOR_PACOTE_10=9;
+let selecionados=[],bloqueados=new Set(),temporizadorMenu=null,ultimoHorarioAlertaPremio=null;
+const TEMPO_MINIMO_ENTRE_ALERTAS=3600000;
+const localDateString=(date=new Date())=>`${date.getFullYear()}-${String(date.getMonth()+1).padStart(2,'0')}-${String(date.getDate()).padStart(2,'0')}`;
+const formatarDinheiro=n=>Number(n).toLocaleString('pt-BR',{minimumFractionDigits:2,maximumFractionDigits:2});
+const calcularValorComPacote=qtd=>Math.floor(qtd/10)*VALOR_PACOTE_10+(qtd%10)*VALOR_UNITARIO;
+const embaralhar=lista=>{for(let i=lista.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[lista[i],lista[j]]=[lista[j],lista[i]];}return lista;};
+function podeMarcarAgora(){
+  const agora=new Date(),dia=agora.getDay(),min=agora.getHours()*60+agora.getMinutes();
+  if(dia===3)return min<1200||min>=1320;
+  if(dia===0)return min<660||min>=780;
+  return true;
+}
+for(let i=0;i<100;i++){
+  const n=String(i).padStart(2,'0'),btn=document.createElement('button');
+  btn.type='button';btn.textContent=n;btn.className='numero';btn.dataset.num=n;
+  btn.addEventListener('click',()=>toggleNumero(btn,n));numerosDiv.appendChild(btn);
+}
+function abrirModalNome(){modalNome.classList.add('show');inputNome.value=localStorage.getItem('nomeJogador')||'';setTimeout(()=>inputNome.focus(),100);}
+function fecharModalNome(){modalNome.classList.remove('show');}
+function exibirNome(){nomeExibicao.textContent=localStorage.getItem('nomeJogador')||'Bem-vindo';}
+function garantirNome(){if(!localStorage.getItem('nomeJogador'))abrirModalNome();else exibirNome();}
+$('btnContinuar').onclick=()=>{const n=inputNome.value.trim();if(!n)return alert('Digite um nome válido');localStorage.setItem('nomeJogador',n);fecharModalNome();exibirNome();};
+$('btnEditarNome').onclick=abrirModalNome;
+function toggleNumero(btn,n){
+  if(btn.classList.contains('bloqueado'))return;
+  if(!podeMarcarAgora())return alert('Marcações encerradas neste horário.');
+  if(btn.classList.contains('marcado')){
+    btn.classList.remove('marcado');selecionados=selecionados.filter(x=>x!==n);
+  }else{
+    btn.classList.add('marcado');selecionados.push(n);
+    if(selecionados.length>0&&selecionados.length%5===0)abrirModalPacote();
+  }
+  atualizarTotais();atualizarContador();
+}
+function atualizarContador(){$('contadorMarcadas').textContent=selecionados.length;}
+function atualizarTotais(){
+  const total=calcularValorComPacote(selecionados.length);
+  totalPagarSpan.textContent=formatarDinheiro(total);
+  totalReceberSpan.textContent='80,00';
+  valorPacoteSpan.textContent='R$ '+formatarDinheiro(total);
+}
+function getNumerosDisponiveis(){
+  return [...document.querySelectorAll('.numero')].filter(b=>!b.classList.contains('bloqueado')&&!b.classList.contains('marcado')).map(b=>b.textContent);
+}
+function atualizarBloqueados(){
+  return db.ref('numerosBloqueados').once('value').then(snap=>{
+    const dados=snap.val()||{};bloqueados=new Set(Object.keys(dados));
+    document.querySelectorAll('.numero').forEach(btn=>{
+      const n=btn.textContent,info=dados[n];
+      btn.classList.toggle('bloqueado',!!info);btn.disabled=!!info;
+      btn.classList.toggle('extra',!!(info&&info.extra));
+      if(info&&btn.classList.contains('marcado')){btn.classList.remove('marcado');selecionados=selecionados.filter(x=>x!==n);}
+    });
+    atualizarTotais();atualizarContador();
+  }).catch(err=>console.error('Erro ao atualizar dezenas bloqueadas:',err));
+}
+function gerarDezenasExtras(qtd,jaSelecionados,jaBloqueados){
+  const extrasQtd=Math.floor(qtd/10);if(!extrasQtd)return [];
+  const disponiveis=getNumerosDisponiveis().filter(n=>!jaSelecionados.includes(n)&&!jaBloqueados.has(n));
+  return embaralhar(disponiveis).slice(0,extrasQtd);
+}
+function textoNumerosBloqueados(callback){
+  db.ref('numerosBloqueados').once('value').then(snap=>{
+    const dados=snap.val()||{},porNome={};
+    Object.keys(dados).forEach(num=>{
+      const item=dados[num]||{},nome=String(item.nome||'').trim();if(!nome)return;
+      if(!porNome[nome])porNome[nome]={status:item.status||'⏳ AGUARDANDO',numeros:[]};
+      porNome[nome].numeros.push(num);
+    });
+    let texto='';
+    Object.keys(porNome).sort().forEach(nome=>{
+      const item=porNome[nome],nums=item.numeros.sort().join('-');
+      texto+=`Nome: ${nome}\nDezenas: ${nums}\nStatus: ${item.status}\n-----------------------------\n`;
+    });
+    callback(texto);
+  }).catch(err=>{console.error(err);callback('Não foi possível carregar as dezenas bloqueadas.\n');});
+}
+function getInicioDaSemana(){
+  const hoje=new Date(),dia=hoje.getDay(),delta=dia===0?-6:1-dia;
+  hoje.setDate(hoje.getDate()+delta);return localDateString(hoje);
+}
+function getFimDaSemana(){const d=new Date(getInicioDaSemana()+'T12:00:00');d.setDate(d.getDate()+6);return localDateString(d);}
+function proximaDataDeJogo(){
+  const agora=new Date(),dia=agora.getDay(),min=agora.getHours()*60+agora.getMinutes();
+  const quarta=new Date(agora),domingo=new Date(agora);
+  quarta.setDate(agora.getDate()+((3-dia+7)%7));quarta.setHours(20,0,0,0);
+  domingo.setDate(agora.getDate()+((7-dia)%7));domingo.setHours(11,0,0,0);
+  if(quarta<=agora)quarta.setDate(quarta.getDate()+7);
+  if(domingo<=agora)domingo.setDate(domingo.getDate()+7);
+  if(dia===3&&min<1200)return quarta;
+  if(dia===0&&min<660)return domingo;
+  return quarta<domingo?quarta:domingo;
+}
+function cabecalhoDataJogo(){const d=proximaDataDeJogo();return `📅 DATA DO JOGO: ${d.toLocaleDateString('pt-BR')} às ${d.toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'})}\n==========================\n\n`;}
+function atualizarDataJogo(){const d=proximaDataDeJogo();$('dataJogo').textContent=`📅 Próximo jogo: ${d.toLocaleDateString('pt-BR',{weekday:'long'})} - ${d.toLocaleDateString('pt-BR')}`;}
+function atualizarTextareaReservasSemana(todas){
+  textoNumerosBloqueados(textoBloq=>{
+    let html=escapeHtml(textoBloq).replace(/\n/g,'<br>')+escapeHtml(cabecalhoDataJogo()).replace(/\n/g,'<br>')+'------------------------------<br>';
+    if(!todas||!Object.keys(todas).length){codigo.innerHTML=html+'Nenhuma reserva nessa etapa.<br>';return;}
+    Object.keys(todas).sort().reverse().forEach(dataStr=>{
+      const dadosDia=todas[dataStr]||{};
+      Object.keys(dadosDia).sort().reverse().forEach(horario=>{
+        html+=`<br><strong>[ HORÁRIO ] =&gt; ${escapeHtml(horario)}</strong><br>`;
+        Object.keys(dadosDia[horario]||{}).sort().reverse().forEach(k=>{
+          const d=dadosDia[horario][k]||{},nums=Array.isArray(d.numeros)?d.numeros:[],extras=Array.isArray(d.dezenasExtras)?d.dezenasExtras:[];
+          const qtd=nums.length,total=Number(d.valorTotal??calcularValorComPacote(qtd));
+          const status=d.status||'⏳ AGUARDANDO',resultado=d.resultado||'⏳ AGUARDANDO';
+          const corStatus=status.toUpperCase().includes('PAGO')||status.toUpperCase().includes('VALIDADO')?'verde':status.toUpperCase().includes('CANCEL')?'vermelho':'amarelo';
+          const corResultado=resultado.includes('GANHOU')?'verde':resultado.includes('PERDEU')?'vermelho':'amarelo';
+          const id='countdown-'+(dataStr+'-'+horario+'-'+k).replace(/[^a-zA-Z0-9-_]/g,'');
+          html+=`Nome: <span class="verde">${escapeHtml(d.nome||'Sem nome')}</span><br>Quantidade: ${qtd}<br>Dezena escolhida: ${escapeHtml(nums.join('-'))}${extras.length?'<br>🎁 Dezenas extras: '+escapeHtml(extras.join('-')):''}<br>Valor a pagar: R$ ${formatarDinheiro(total)}<br>Status: <span class="${corStatus}">${escapeHtml(status)}</span><br>Resultado: <span class="${corResultado}">${escapeHtml(resultado)}</span><br><div id="${id}" class="amarelo"></div><br>---------------------------<br>`;
+          setTimeout(()=>{const el=$(id);if(el)gerarCountdown(id,d.dataHora,d.status);},0);
+        });
+      });
+    });
+    codigo.innerHTML=html;
+  });
+}
+function escapeHtml(value){return String(value).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
+function carregarReservasDaSemana(){
+  const inicio=getInicioDaSemana(),fim=getFimDaSemana(),datas=[];
+  const d=new Date(inicio+'T12:00:00'),ultimo=new Date(fim+'T12:00:00');
+  while(d<=ultimo){datas.push(localDateString(d));d.setDate(d.getDate()+1);}
+  const todas={};
+  return Promise.all(datas.map(data=>db.ref('compras-dia/'+data).once('value').then(s=>{if(s.val())todas[data]=s.val();})))
+    .then(()=>atualizarTextareaReservasSemana(todas)).catch(err=>{console.error(err);codigo.textContent='Erro ao carregar reservas.';});
+}
+function abrirModalPacote(){atualizarTotais();modalPacote.classList.add('show');}
+function fecharModalPacote(){modalPacote.classList.remove('show');}
+$('btnFecharModal').onclick=fecharModalPacote;
+$('btnMais10').onclick=()=>{
+  const disponiveis=getNumerosDisponiveis();
+  if(disponiveis.length<10)return alert(`Restam apenas ${disponiveis.length} dezenas disponíveis.`);
+  embaralhar(disponiveis).slice(0,10).forEach(n=>{const b=document.querySelector(`.numero[data-num="${n}"]`);if(b){b.classList.add('marcado');selecionados.push(n);}});
+  atualizarTotais();atualizarContador();
+};
+$('btnMenos10').onclick=()=>{
+  if(selecionados.length<10)return alert('Você precisa ter pelo menos 10 dezenas marcadas para remover 10.');
+  selecionados.splice(-10).forEach(n=>{const b=document.querySelector(`.numero[data-num="${n}"]`);if(b)b.classList.remove('marcado');});
+  atualizarTotais();atualizarContador();
+};
+function abrirModalPix(pagamento){
+  const valor=Number(pagamento.valor);
+  if(!Number.isFinite(valor)||valor<=0)throw new Error('Valor do PIX inválido.');
+  if(!pagamento.pixCopiaECola&&!pagamento.qrCodeBase64)
+    throw new Error('O Mercado Pago não retornou o QR Code.');
+
+  $('valorPix').textContent=formatarDinheiro(valor);
+  $('pixMsg').innerHTML='<b>⏳ Aguardando confirmação do pagamento...</b>';
+  $('pixMsg').style.display='block';
+  $('pixCopiaCola').value=pagamento.pixCopiaECola||'';
+
+  const area=$('qrcode');
+  area.innerHTML='';
+
+  if(pagamento.qrCodeBase64){
+    const img=document.createElement('img');
+    img.alt='QR Code PIX Mercado Pago';
+    img.src='data:image/png;base64,'+pagamento.qrCodeBase64;
+    img.style.cssText='display:block;width:250px;max-width:100%;height:auto;margin:auto;background:#fff;padding:8px;border-radius:8px';
+    area.appendChild(img);
+  }else{
+    if(typeof QRCode==='undefined')throw new Error('Biblioteca QRCode não carregada.');
+    new QRCode(area,{
+      text:pagamento.pixCopiaECola,
+      width:250,
+      height:250,
+      colorDark:'#000000',
+      colorLight:'#ffffff',
+      correctLevel:QRCode.CorrectLevel.M
+    });
+  }
+
+  $('modalPix').style.display='flex';
+}
+function fecharModalPix(){$('modalPix').style.display='none';}
+function campoPix(id,valor){valor=String(valor);return id+String(valor.length).padStart(2,'0')+valor;}
+function calcularCRC16(texto){
+  let crc=0xFFFF;
+  for(let i=0;i<texto.length;i++){crc^=texto.charCodeAt(i)<<8;for(let j=0;j<8;j++)crc=crc&0x8000?((crc<<1)^0x1021)&0xFFFF:(crc<<1)&0xFFFF;}
+  return crc.toString(16).toUpperCase().padStart(4,'0');
+}
+function gerarPixPayload(chave,nome,cidade,valor){
+  const v=Number(valor);if(!Number.isFinite(v)||v<=0)throw new Error('Valor Pix inválido.');
+  const limpar=(s,max)=>String(s).normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^A-Za-z0-9 ]/g,'').substring(0,max).toUpperCase();
+  const conta=campoPix('00','BR.GOV.BCB.PIX')+campoPix('01',chave);
+  const payload=campoPix('00','01')+campoPix('26',conta)+campoPix('52','0000')+campoPix('53','986')+campoPix('54',v.toFixed(2))+campoPix('58','BR')+campoPix('59',limpar(nome,25))+campoPix('60',limpar(cidade,15))+campoPix('62',campoPix('05','***'))+'6304';
+  return payload+calcularCRC16(payload);
+}
+function gerarQRCodePix(valor){
+  if(typeof QRCode==='undefined')throw new Error('Biblioteca QRCode não carregada.');
+  const payload=gerarPixPayload(CHAVE_PIX_RIFA,NOME_RECEBEDOR_PIX,CIDADE_RECEBEDOR_PIX,valor);
+  $('qrcode').innerHTML='';$('pixCopiaCola').value=payload;
+  new QRCode($('qrcode'),{text:payload,width:250,height:250,colorDark:'#000000',colorLight:'#ffffff',correctLevel:QRCode.CorrectLevel.M});
+}
+async function copiarPixCopiaCola(){
+  const campo=$('pixCopiaCola');
+  try{if(navigator.clipboard&&window.isSecureContext)await navigator.clipboard.writeText(campo.value);else throw new Error('clipboard indisponível');}
+  catch(e){campo.focus();campo.select();const ok=document.execCommand('copy');if(!ok)return alert('Não foi possível copiar. Selecione e copie o texto.');}
+  $('pixMsg').style.display='block';
+}
+function gerarCountdown(id,dataHora,status){
+  const el=$(id);
+  if(!el)return;
+
+  if(status&&String(status).toUpperCase().includes('PAGO')){
+    el.innerHTML='<span class="verde">✅ PAGAMENTO CONFIRMADO</span>';
+  }else{
+    el.innerHTML='<span class="amarelo">⏳ Aguardando confirmação real do PIX.</span>';
+  }
+}
+async function consultarPagamentoRifa(id){
+  if(timerConsultaPixRifa)clearTimeout(timerConsultaPixRifa);
+
+  try{
+    const resposta=await fetch(
+      API_RIFA+'/api/pix/'+encodeURIComponent(id)+'/status',
+      {cache:'no-store'}
+    );
+
+    const dados=await resposta.json().catch(()=>({}));
+
+    if(!resposta.ok){
+      throw new Error(dados.erro||'Erro ao consultar pagamento.');
+    }
+
+    if(dados.pago===true){
+      timerConsultaPixRifa=null;
+
+      $('pixMsg').innerHTML='<b>✅ PAGAMENTO CONFIRMADO! Sua reserva foi registrada.</b>';
+      $('pixMsg').style.display='block';
+
+      await Promise.all([
+        atualizarBloqueados(),
+        carregarReservasDaSemana()
+      ]);
+
+      salvarBtn.disabled=false;
+      salvarBtn.textContent='SALVAR';
+      atualizarContador();
+      atualizarTotais();
+      return;
+    }
+
+    const status=String(dados.status||'').toLowerCase();
+
+    if(['cancelled','refunded','rejected'].includes(status)){
+      timerConsultaPixRifa=null;
+
+      $('pixMsg').innerHTML='<b>❌ Pagamento não aprovado. Nenhuma reserva foi confirmada.</b>';
+      $('pixMsg').style.display='block';
+
+      salvarBtn.disabled=false;
+      salvarBtn.textContent='SALVAR';
+      return;
+    }
+
+  }catch(err){
+    console.warn('Consulta PIX RIFA:',err.message);
+  }
+
+  timerConsultaPixRifa=setTimeout(
+    ()=>consultarPagamentoRifa(id),
+    5000
+  );
+}
+
+async function salvarReserva(){
+  if(!selecionados.length)return alert('Selecione números.');
+
+  if(selecionados.length%5!==0)
+    return alert('Só é permitido salvar com 5, 10, 15, 20 dezenas...');
+
+  if(!podeMarcarAgora())
+    return alert('Prazo encerrado para marcações neste horário.');
+
+  const nome=localStorage.getItem('nomeJogador');
+
+  if(!nome){
+    abrirModalNome();
+    return alert('Digite seu nome para continuar.');
+  }
+
+  const numerosReserva=[...selecionados];
+  const extras=gerarDezenasExtras(
+    numerosReserva.length,
+    numerosReserva,
+    bloqueados
+  );
+
+  const horario=$('horarios').value;
+
+  salvarBtn.disabled=true;
+  salvarBtn.textContent='GERANDO PIX...';
+
+  try{
+    const resposta=await fetch(API_RIFA+'/api/rifa/pix',{
+      method:'POST',
+      headers:{'Content-Type':'application/json'},
+      body:JSON.stringify({
+        nome,
+        numeros:numerosReserva,
+        extras,
+        horario
+      })
+    });
+
+    const pagamento=await resposta.json().catch(()=>({}));
+
+    if(!resposta.ok||!pagamento.sucesso){
+      throw new Error(pagamento.erro||'Não foi possível gerar o PIX.');
+    }
+
+    abrirModalPix(pagamento);
+
+    selecionados=[];
+    document.querySelectorAll('.numero.marcado').forEach(btn=>{
+      btn.classList.remove('marcado');
+    });
+
+    atualizarContador();
+    atualizarTotais();
+    fecharModalPacote();
+
+    salvarBtn.textContent='AGUARDANDO PIX';
+
+    if(timerConsultaPixRifa)clearTimeout(timerConsultaPixRifa);
+
+    timerConsultaPixRifa=setTimeout(
+      ()=>consultarPagamentoRifa(pagamento.id),
+      1500
+    );
+
+  }catch(err){
+    console.error('Erro ao gerar PIX:',err);
+    alert(err.message||'Erro ao conectar com o servidor PIX.');
+
+    salvarBtn.disabled=false;
+    salvarBtn.textContent='SALVAR';
+  }
+}
+salvarBtn.onclick=salvarReserva;
+function salvarHistoricoAutomatico(){
+  const conteudo=codigo.innerText.trim();if(!conteudo||conteudo.includes('Nenhuma reserva'))return;
+  const agora=new Date(),data=localDateString(agora),hora=`${String(agora.getHours()).padStart(2,'0')}:${String(agora.getMinutes()).padStart(2,'0')}:${String(agora.getSeconds()).padStart(2,'0')}`;
+  const id=`${data}_${hora.replace(/:/g,'-')}`;
+  return db.ref('historico/'+id).set({data,dia:agora.toLocaleDateString('pt-BR',{weekday:'long'}),hora,conteudo,timestamp:Date.now()}).catch(err=>console.error('Erro ao salvar histórico:',err));
+}
+$('btnHistoricoData').onclick=()=>{$('inputDataHistorico').value=localDateString();$('modalHistoricoData').style.display='flex';};
+function fecharModalHistoricoData(){$('modalHistoricoData').style.display='none';}
+function carregarHistoricoPorData(){
+  const data=$('inputDataHistorico').value;if(!data)return alert('Selecione uma data válida.');
+  db.ref('historico').once('value').then(snap=>{
+    const todos=snap.val()||{},regs=Object.values(todos).filter(r=>r&&r.data===data&&r.conteudo&&!r.conteudo.includes('Nenhuma reserva')).sort((a,b)=>(b.timestamp||0)-(a.timestamp||0));
+    if(!regs.length){codigo.innerHTML=`<span class="vermelho">Nenhum histórico encontrado para ${data.split('-').reverse().join('/')}.</span>`;}
+    else{const r=regs[0];codigo.innerHTML=`<span class="verde">📅 HISTÓRICO DA DATA: ${data.split('-').reverse().join('/')}</span><br><br><span class="amarelo">Registro atualizado: ${escapeHtml(r.dia||'')} às ${escapeHtml(r.hora||'')}</span><br>------------------------------<br>${escapeHtml(r.conteudo).replace(/\n/g,'<br>')}`;}
+    fecharModalHistoricoData();if(!menuEl.classList.contains('open'))btnMenu.click();
+  }).catch(err=>{console.error(err);alert('Erro ao carregar histórico.');fecharModalHistoricoData();});
+}
+function salvarPixAdmin(){
+  const pix=$('inputPixAdmin').value.trim();if(!pix)return alert('Digite uma chave Pix válida.');
+  db.ref('admin/config/pix').set({chave:pix,atualizadoEm:Date.now()}).then(()=>{alert('Chave Pix salva no Firebase.');fecharPixAdmin();}).catch(err=>alert('Erro ao salvar chave Pix: '+err.message));
+}
+function fecharPixAdmin(){$('modalPixAdmin').style.display='none';}
+function atualizarDezenaPremiadaPublica(){
+  db.ref('admin/config/dezenaPremiada').once('value').then(snap=>{
+    const raw=snap.val(),el=$('dezenaAtual');
+    if(raw===null||raw===undefined||raw===''){el.style.display='none';const g=$('ganhadorPublico');if(g)g.remove();document.querySelectorAll('.numero').forEach(b=>{b.style.boxShadow='none';b.style.border='none';if(!b.classList.contains('bloqueado')&&!b.classList.contains('extra'))b.style.background=b.classList.contains('marcado')?'#27ae60':'#3498db';});return;}
+    const dezena=String(raw).padStart(2,'0');el.style.display='block';el.textContent='🏆 Dezena premiada: '+dezena;
+    document.querySelectorAll('.numero').forEach(b=>{if(b.textContent===dezena){b.style.background='linear-gradient(135deg,#ffd700,#ffa500)';b.style.boxShadow='0 0 20px #ffd700e6';b.style.border='3px solid #fff';}else{b.style.boxShadow='none';b.style.border='none';if(!b.classList.contains('bloqueado')&&!b.classList.contains('extra'))b.style.background=b.classList.contains('marcado')?'#27ae60':'#3498db';}});
+    procurarGanhador(dezena);
+  }).catch(err=>console.error('Erro ao carregar dezena premiada:',err));
+}
+function procurarGanhador(dezena){
+  db.ref('compras-dia').once('value').then(snap=>{
+    const todas=snap.val()||{};let ganhador=null;
+    outer:for(const dia of Object.keys(todas).sort().reverse())for(const horario of Object.keys(todas[dia]||{}))for(const id of Object.keys(todas[dia][horario]||{})){
+      const r=todas[dia][horario][id]||{},nums=(r.numeros||[]).map(String),extras=(r.dezenasExtras||[]).map(String);
+      if(nums.includes(dezena)||extras.includes(dezena)){ganhador={nome:r.nome||'Participante',dezenaTipo:nums.includes(dezena)?'selecionada':'extra',numeros:nums.join('-'),extras:extras.join('-')};break outer;}
+    }
+    mostrarGanhadorPublico(ganhador,dezena);
+  }).catch(err=>console.error('Erro ao procurar ganhador:',err));
+}
+function mostrarGanhadorPublico(ganhador,dezena){
+  let el=$('ganhadorPublico');if(el)el.remove();el=document.createElement('p');el.id='ganhadorPublico';
+  el.style.cssText='color:#ffd700;font-weight:bold;font-size:20px;margin:15px 10px;padding:15px;background:#ffd7001a;border-radius:15px;border:2px solid #ffd700;overflow-wrap:anywhere';
+  if(ganhador)el.innerHTML=`🎊 <strong>GANHADOR(A) ENCONTRADO(A)!</strong><br><br>Nome: <span style="color:#fff">${escapeHtml(ganhador.nome)}</span><br>Dezena premiada: <span style="color:#fff">${escapeHtml(dezena)}</span> (${ganhador.dezenaTipo})<br>Suas dezenas: <span style="color:#fff">${escapeHtml(ganhador.numeros)}</span><br>${ganhador.extras?'Dezenas extras: <span style="color:#fff">'+escapeHtml(ganhador.extras)+'</span>':''}`;
+  else el.textContent=`❌ Nenhum ganhador encontrado para a dezena ${dezena}.`;
+  $('dezenaAtual').after(el);
+}
+function estaNoHorarioPremio(){const d=new Date(),h=d.getHours(),m=d.getMinutes();return(h===20)||(h>20&&h<23)||(h===23&&m<=30);}
+$('btnPixAdmin').onclick=()=>{
+  if(estaNoHorarioPremio()){$('modalPremio').style.display='flex';ultimoHorarioAlertaPremio=null;}
+  else{const agora=Date.now();if(!ultimoHorarioAlertaPremio||agora-ultimoHorarioAlertaPremio>=TEMPO_MINIMO_ENTRE_ALERTAS){alert('⏰ Solicitação de prêmio disponível no horário divulgado: quarta e sábado, das 20:00 às 23:30.');ultimoHorarioAlertaPremio=agora;}}
+};
+function fecharModalPremio(){$('modalPremio').style.display='none';}
+btnMenu.onclick=()=>{
+  menuEl.classList.toggle('open');menuEl.setAttribute('aria-hidden',String(!menuEl.classList.contains('open')));
+  if(menuEl.classList.contains('open')){carregarReservasDaSemana();if(temporizadorMenu)clearTimeout(temporizadorMenu);salvarHistoricoAutomatico();temporizadorMenu=setTimeout(()=>{menuEl.classList.remove('open');menuEl.setAttribute('aria-hidden','true');},60000);}
+  else{if(temporizadorMenu)clearTimeout(temporizadorMenu);salvarHistoricoAutomatico();}
+};
+document.addEventListener('click',e=>{if(menuEl.classList.contains('open')&&!btnMenu.contains(e.target)&&!menuEl.contains(e.target)){menuEl.classList.remove('open');menuEl.setAttribute('aria-hidden','true');if(temporizadorMenu)clearTimeout(temporizadorMenu);}});
+function podeVirarPerdeuAutomatico(){const d=new Date();return(d.getDay()===3||d.getDay()===6)&&(d.getHours()>20||(d.getHours()===20&&d.getMinutes()>=30));}
+function atualizarResultadosAutomaticamente(){
+  if(!podeVirarPerdeuAutomatico())return;
+  const hoje=localDateString();
+  db.ref('compras-dia/'+hoje).once('value').then(snap=>{
+    const dados=snap.val();if(!dados)return;const updates={};
+    Object.keys(dados).forEach(h=>Object.keys(dados[h]||{}).forEach(id=>{const item=dados[h][id];if(item&&String(item.resultado||'').includes('AGUARDANDO'))updates[`compras-dia/${hoje}/${h}/${id}/resultado`]='❌ PERDEU';}));
+    if(Object.keys(updates).length)db.ref().update(updates).then(carregarReservasDaSemana);
+  }).catch(err=>console.error(err));
+}
+db.ref('admin/config/dezenaPremiada').on('value',atualizarDezenaPremiadaPublica);
+garantirNome();exibirNome();atualizarDataJogo();atualizarTotais();atualizarContador();
+carregarReservasDaSemana();atualizarBloqueados();atualizarResultadosAutomaticamente();
+</script>
+</body>
+</html>
