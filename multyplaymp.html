@@ -14346,6 +14346,57 @@ function atualizarSelecoes() {
    CONTADOR
 ========================================================= */
 
+
+/* =========================================================
+   PROTEÇÃO CONTRA APOSTAS COM HORÁRIO VENCIDO
+========================================================= */
+function removerSelecoesVencidas() {
+    const agora = Date.now();
+
+    const vencidas = selects.filter(selecao => {
+        const info = obterDataHoraBrasil(selecao);
+        return !info ||
+            !Number.isFinite(info.timestamp) ||
+            info.timestamp <= agora;
+    });
+
+    if (vencidas.length === 0) return 0;
+
+    const ids = new Set(
+        vencidas
+            .map(s => String(s.fixtureId || ""))
+            .filter(Boolean)
+    );
+
+    document.querySelectorAll(".duelo").forEach(duelo => {
+        const id = String(duelo.dataset.fixtureId || "");
+
+        if (ids.has(id)) {
+            duelo.querySelectorAll(".btn.selecionado")
+                .forEach(btn => btn.classList.remove("selecionado"));
+        }
+    });
+
+    atualizarSelecoes();
+    atualizarTotal();
+    atualizarContador();
+
+    if (previewModal) {
+        previewModal.style.display = "none";
+    }
+
+    alert(
+        vencidas.length +
+        (vencidas.length === 1
+            ? " jogo foi removido porque seu horário já passou."
+            : " jogos foram removidos porque seus horários já passaram."
+        ) +
+        "\n\nConfira novamente sua aposta."
+    );
+
+    return vencidas.length;
+}
+
 function atualizarContador() {
 
     const contador =
@@ -14662,7 +14713,9 @@ async function abrirPreview() {
     }
 
 
-    if (!nomeJogador) {
+    
+    if (removerSelecoesVencidas() > 0) return;
+if (!nomeJogador) {
 
         if (nomeModal) {
 
@@ -15181,8 +15234,11 @@ obterElemento(
             }
 
 
-            botaoConfirmar.disabled =
-                true;
+            if (removerSelecoesVencidas() > 0) {
+                return;
+            }
+
+            botaoConfirmar.disabled = true;
 
 
             botaoConfirmar.textContent =
@@ -16964,11 +17020,32 @@ function iniciarVerificacaoDeposito(id, elementoStatus) {
         try {
             // Consulta o status no mesmo servidor Mercado Pago usado para gerar o Pix.
             const apiPix = await obterApiPix();
+            const tokenPix = obterTokenMultyplay();
+
+            console.log("PIX STATUS AUTH CHECK: tokenExiste=" + Boolean(tokenPix) + " | tokenTamanho=" + tokenPix.length);
+
+            if (!tokenPix) {
+                throw new Error("Sessão não encontrada. Faça login novamente.");
+            }
+
             const r = await fetch(apiPix + "/api/pix/" + encodeURIComponent(id) + "/status", {
-                cache: "no-store"
+                method: "GET",
+                cache: "no-store",
+                headers: {
+                    "Authorization": "Bearer " + tokenPix
+                }
             });
-            if (!r.ok) throw new Error("Falha ao consultar status: " + r.status);
-            const d = await r.json();
+            const respostaStatus = await r.json().catch(() => ({}));
+
+            if (!r.ok) {
+                throw new Error(
+                    "Falha ao consultar status: " +
+                    r.status + " - " +
+                    (respostaStatus.erro || respostaStatus.mensagem || "Sem detalhes")
+                );
+            }
+
+            const d = respostaStatus;
             if (d.pago === true) {
                 if (intervaloVerificacaoDeposito) clearInterval(intervaloVerificacaoDeposito);
                 intervaloVerificacaoDeposito = null;
