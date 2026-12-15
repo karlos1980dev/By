@@ -1,0 +1,327 @@
+
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#080d18">
+<title>Painel de Bloqueio Multijogo</title>
+
+<style>
+*{box-sizing:border-box}
+
+body{
+  margin:0;
+  padding:18px;
+  background:#080d18;
+  color:white;
+  font-family:Arial,sans-serif;
+}
+
+.painel{
+  max-width:480px;
+  margin:25px auto;
+  padding:22px;
+  background:#101a2c;
+  border:1px solid #34445f;
+  border-radius:18px;
+  box-shadow:0 10px 35px #0008;
+}
+
+h1{
+  text-align:center;
+  color:#f5c451;
+  font-size:22px;
+}
+
+.sub{
+  text-align:center;
+  color:#aab5c8;
+  font-size:12px;
+  margin-bottom:25px;
+}
+
+.status{
+  padding:20px;
+  text-align:center;
+  border-radius:13px;
+  background:#252f40;
+  margin-bottom:20px;
+}
+
+.status strong{
+  display:block;
+  font-size:21px;
+  margin-top:10px;
+}
+
+.verde{color:#00e676}
+.vermelho{color:#ff5555}
+
+label{
+  display:block;
+  color:#f5c451;
+  font-size:12px;
+  font-weight:bold;
+  margin:15px 0 8px;
+}
+
+textarea{
+  width:100%;
+  min-height:100px;
+  padding:13px;
+  border-radius:10px;
+  border:1px solid #34445f;
+  background:#080d18;
+  color:white;
+  resize:vertical;
+  font-size:14px;
+}
+
+button{
+  width:100%;
+  padding:16px;
+  margin-top:12px;
+  border:0;
+  border-radius:11px;
+  font-size:14px;
+  font-weight:900;
+  cursor:pointer;
+}
+
+.btn-bloquear{
+  background:#d93636;
+  color:white;
+}
+
+.btn-liberar{
+  background:#087c42;
+  color:white;
+}
+
+.btn-mensagem{
+  background:#263c5c;
+  color:white;
+}
+
+button:disabled{
+  opacity:.5;
+}
+
+.info{
+  margin-top:20px;
+  color:#8995aa;
+  font-size:11px;
+  text-align:center;
+  line-height:1.7;
+}
+
+#resultado{
+  margin-top:15px;
+  font-size:12px;
+  text-align:center;
+  color:#f5c451;
+}
+</style>
+</head>
+
+<body>
+
+<div class="painel">
+
+<h1>🔐 MULTYJOGO</h1>
+
+<div class="sub">
+PAINEL ADMINISTRATIVO • CONTROLE GERAL
+</div>
+
+<div class="status">
+  STATUS DO SISTEMA
+  <strong id="status" class="vermelho">
+    VERIFICANDO...
+  </strong>
+</div>
+
+<label>MENSAGEM PARA OS VISITANTES</label>
+
+<textarea id="mensagem">Estamos realizando uma manutenção. Tente novamente mais tarde.</textarea>
+
+<button class="btn-bloquear" id="btnBloquear"
+onclick="alterarBloqueio(true)">
+🔒 BLOQUEAR TODOS OS ITENS
+</button>
+
+<button class="btn-liberar" id="btnLiberar"
+onclick="alterarBloqueio(false)">
+🔓 LIBERAR TODOS OS ITENS
+</button>
+
+<button class="btn-mensagem"
+onclick="salvarMensagem()">
+💾 SALVAR MENSAGEM
+</button>
+
+<div id="resultado"></div>
+
+<div class="info">
+  O controle é feito pelo Firebase em tempo real.<br>
+  As alterações são aplicadas automaticamente no menu.
+</div>
+
+</div>
+
+<script type="module">
+
+import {initializeApp}
+from "https://www.gstatic.com/firebasejs/11.9.1/firebase-app.js";
+
+import {
+  getDatabase,
+  ref,
+  onValue,
+  set
+}
+from "https://www.gstatic.com/firebasejs/11.9.1/firebase-database.js";
+
+const firebaseConfig = {
+  apiKey: "AIzaSyDQ991wvPALdunAuIM_UHQLFkl1ESpBBNY",
+  authDomain: "video-fb4fe.firebaseapp.com",
+  databaseURL: "https://video-fb4fe-default-rtdb.firebaseio.com",
+  projectId: "video-fb4fe",
+  storageBucket: "video-fb4fe.firebasestorage.app",
+  messagingSenderId: "225590526871",
+  appId: "1:225590526871:web:7508681d425906ad8ffad2"
+};
+
+const app = initializeApp(firebaseConfig);
+const db = getDatabase(app);
+
+const caminho = ref(db,"menuMultijogo/bloqueioGeral");
+
+const status = document.getElementById("status");
+const mensagem = document.getElementById("mensagem");
+const resultado = document.getElementById("resultado");
+
+let bloqueado = false;
+let carregado = false;
+
+function mostrarResultado(texto){
+  resultado.textContent = texto;
+}
+
+function bloquearBotoes(valor){
+  document.querySelectorAll("button").forEach(botao=>{
+    botao.disabled = valor;
+  });
+}
+
+onValue(caminho, snapshot=>{
+
+  const dados = snapshot.val() || {};
+
+  bloqueado = dados.ativo === true;
+  carregado = true;
+
+  status.textContent = bloqueado
+    ? "🔒 BLOQUEIO ATIVADO"
+    : "🟢 SISTEMA LIBERADO";
+
+  status.className = bloqueado
+    ? "vermelho"
+    : "verde";
+
+  if(dados.mensagem){
+    mensagem.value = dados.mensagem;
+  }
+
+  mostrarResultado("Conectado ao Firebase.");
+
+}, erro=>{
+
+  carregado = false;
+  status.textContent = "ERRO DE CONEXÃO";
+  status.className = "vermelho";
+
+  mostrarResultado("Falha ao consultar Firebase: "+erro.message);
+
+});
+
+window.alterarBloqueio = async function(ativar){
+
+  if(!carregado){
+    mostrarResultado("Aguarde a conexão com Firebase.");
+    return;
+  }
+
+  if(ativar && !confirm("Deseja BLOQUEAR TODOS os itens do Multijogo?")){
+    return;
+  }
+
+  if(!ativar && !confirm("Deseja LIBERAR todos os itens do Multijogo?")){
+    return;
+  }
+
+  bloquearBotoes(true);
+
+  try{
+
+    await set(caminho,{
+      ativo: ativar,
+      mensagem: mensagem.value.trim() ||
+        "Estamos realizando uma manutenção. Tente novamente mais tarde.",
+      atualizadoEm: Date.now()
+    });
+
+    mostrarResultado(
+      ativar
+      ? "Bloqueio geral ativado!"
+      : "Todos os itens foram liberados!"
+    );
+
+  }catch(erro){
+
+    mostrarResultado("Erro ao salvar: "+erro.message);
+
+  }finally{
+
+    bloquearBotoes(false);
+
+  }
+
+};
+
+window.salvarMensagem = async function(){
+
+  if(!carregado){
+    mostrarResultado("Aguarde a conexão com Firebase.");
+    return;
+  }
+
+  bloquearBotoes(true);
+
+  try{
+
+    await set(caminho,{
+      ativo: bloqueado,
+      mensagem: mensagem.value.trim() ||
+        "Estamos realizando uma manutenção. Tente novamente mais tarde.",
+      atualizadoEm: Date.now()
+    });
+
+    mostrarResultado("Mensagem atualizada com sucesso!");
+
+  }catch(erro){
+
+    mostrarResultado("Erro ao salvar: "+erro.message);
+
+  }finally{
+
+    bloquearBotoes(false);
+
+  }
+
+};
+
+</script>
+</body>
+</html>
