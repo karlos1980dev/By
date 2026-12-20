@@ -264,12 +264,21 @@ href="https://res.cloudinary.com/dtw3turzb/image/upload/v1784485917/looogi.png"
 html, body {
   height: 100%;
   box-sizing: border-box;
+  padding-bottom: 10px !important;
+  padding-bottom: 20px !important;
+  
 }
 
-body {
-  padding-bottom: 20px !important;
 
-    
+/* ✅ TODOS OS MODAIS COM 30px DE MARGEM EMBAIXO */
+.modal,
+.modal-sucesso,
+.modal-saldo,
+.modal-pix,
+.modal-sucesso-saque,
+.modal-sucesso-saldo,
+#codigoModal {
+  padding-bottom: 30px !important;
 }
 
 body {
@@ -973,6 +982,10 @@ body.cor5 {
 /* =========================================================
    MODAL GERAL
 ========================================================= */
+.modal {
+    padding-bottom: 30px;
+    box-sizing: border-box;
+}
 
 .modal {
 
@@ -2884,19 +2897,25 @@ body.cor5 {
   text-align: center;
 }
 .prabaixo{
-    margin-bottom: 20px;
+display:flex;
+padding-bottom: 0px;
+    margin-bottom: 50px;
 }
 #netlify,
 [data-netlify-badge] {
+margin-bottom: 50px;
   display: none !important;
 }
-body {
-    padding-bottom: 50px !important;
-    min-height: 150vh;
-}html {
-    padding-bottom: 50px;
-    box-sizing: border-box;
+.preview-conteudo,
+.modal-sucesso-box,
+.modal-saldo-box,
+.modal-pix-box {
+  padding-bottom: 30px !important;
+  margin-bottom: 50px;
 }
+/* ✅ 30px de padding inferior para afastar todo o conteúdo do final da tela */
+
+
 </style>
 <script src="https://cdn.jsdelivr.net/npm/qrcodejs@1.0.0/qrcode.min.js"></script>
 </head>
