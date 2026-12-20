@@ -48,7 +48,11 @@ tr:hover{background:#f5f5f5}
 .aposta-cabecalho{display:flex;justify-content:space-between;gap:5px;flex-wrap:wrap;background:#111;color:#fff;padding:9px;border-radius:6px}
 .aposta-jogo{border:1px solid #ddd;border-radius:6px;padding:8px;margin-top:7px;background:#f7f7f7}
 .aposta-resumo{margin-top:8px;padding:10px;background:#eee;border-radius:6px;font-weight:bold}
-.busca{width:100%;height:42px;border:1px solid #aaa;border-radius:7px;padding:8px;margin-bottom:10px}
+.busca{width:100%;height:42px;border:1px solid #aaa;border-radius:7px;padding:8px;margin-bottom:10px;box-sizing:border-box}
+.busca-apostas-linha{display:flex;gap:8px;align-items:center;width:100%}
+.busca-apostas-linha .busca{flex:1;min-width:0}
+#btnAtualizarPlacarAposta{height:42px;padding:0 12px;border:0;border-radius:7px;background:#25d366;color:#111;font-weight:bold;white-space:nowrap}
+#btnAtualizarPlacarAposta:disabled{opacity:.6}
 .solicitacao-card{background:#fff;border-radius:9px;padding:13px;margin-bottom:10px;box-shadow:0 2px 9px rgba(0,0,0,.15);border-left:5px solid #f08a00}
 .solicitacao-valor{font-size:25px;font-weight:bold;color:#00a000;margin:8px 0}
 .solicitacao-acoes{display:flex;gap:5px;flex-wrap:wrap;margin-top:10px}
@@ -192,7 +196,10 @@ tr:hover{background:#f5f5f5}
 
 </div>
     
+    <div class="busca-apostas-linha">
     <input id="buscaAposta" class="busca" placeholder="🔎 Código ou nome do jogador..." oninput="renderizarApostas()">
+    <button type="button" id="btnAtualizarPlacarAposta" onclick="window.atualizarPlacarAposta()">ATUALIZAR PLACAR</button>
+</div>
     <div id="listaApostas"></div>
 </section>
 
@@ -7158,6 +7165,180 @@ window.abrirSecaoPorNome =
 /* =========================================================
    INICIALIZAÇÃO DO SISTEMA
 ========================================================= */
+
+
+/* =========================================================
+   ATUALIZAR PLACAR DE UMA ÚNICA APOSTA
+========================================================= */
+
+window.atualizarPlacarAposta = async function () {
+
+    const campo = document.getElementById("buscaAposta");
+    const botao = document.getElementById("btnAtualizarPlacarAposta");
+
+    const codigo = String(campo?.value || "").trim();
+
+    if (!codigo) {
+        alert("Digite o código da aposta para atualizar.");
+        return;
+    }
+
+    const aposta = apostas[codigo];
+
+    if (!aposta) {
+        alert("Aposta não encontrada. Digite o código exato da aposta.");
+        return;
+    }
+
+    if (aposta.statusManual === true) {
+        alert("Esta aposta possui resultado manual e está protegida.");
+        return;
+    }
+
+    if (botao?.disabled) return;
+
+    if (botao) {
+        botao.disabled = true;
+        botao.textContent = "ATUALIZANDO...";
+    }
+
+    try {
+        const selecoes = Array.isArray(aposta.selecoes)
+            ? aposta.selecoes
+            : Object.values(aposta.selecoes || {});
+
+        if (!selecoes.length) {
+            alert("Esta aposta não possui jogos para consultar.");
+            return;
+        }
+
+        const fixtures = new Map();
+
+        // Consulta diretamente a API, sem usar cache antigo.
+        for (const selecao of selecoes) {
+            let fixture = null;
+
+            const id = String(
+                selecao.apiFixtureId ||
+                selecao.fixtureId ||
+                ""
+            ).trim();
+
+            if (id) {
+                fixture = await consultarAPIFixture(id);
+            } else {
+                fixture = await procurarFixture(selecao);
+            }
+
+            if (fixture) {
+                const fixtureId = String(
+                    fixture?.fixture?.id ||
+                    fixture?.id ||
+                    ""
+                );
+
+                if (fixtureId) {
+                    fixtures.set(fixtureId, fixture);
+
+                    cacheResultados[fixtureId] = {
+                        fixture,
+                        atualizadoEm: Date.now()
+                    };
+                }
+            }
+        }
+
+        if (!fixtures.size) {
+            alert("A API não encontrou os jogos desta aposta. Tente novamente.");
+            return;
+        }
+
+        let jogosSalvos = 0;
+        let apostaAtualizada = false;
+
+        for (const [fixtureId, fixture] of fixtures) {
+
+            // Atualiza somente o jogo correspondente no Firebase.
+            for (const dia of dias) {
+                const jogosDoDia = jogos[dia] || {};
+
+                for (const [jogoId, jogo] of Object.entries(jogosDoDia)) {
+
+                    const idJogo = String(
+                        jogo?.apiFixtureId ||
+                        jogo?.fixtureId ||
+                        ""
+                    );
+
+                    const casa = fixture?.teams?.home?.name || "";
+                    const visitante = fixture?.teams?.away?.name || "";
+
+                    const porId = idJogo && idJogo === fixtureId;
+
+                    const porTimes =
+                        (
+                            timesCorrespondem(jogo?.timeA, casa) &&
+                            timesCorrespondem(jogo?.timeB, visitante)
+                        ) ||
+                        (
+                            timesCorrespondem(jogo?.timeA, visitante) &&
+                            timesCorrespondem(jogo?.timeB, casa)
+                        );
+
+                    if (porId || porTimes) {
+                        await salvarResultadoFixture(
+                            dia,
+                            jogoId,
+                            jogo,
+                            fixture
+                        );
+
+                        jogosSalvos++;
+                    }
+                }
+            }
+
+            // Atualiza somente a aposta pesquisada.
+            const alterou = await atualizarApostaComFixture(
+                codigo,
+                apostas[codigo] || aposta,
+                fixture
+            );
+
+            if (alterou) apostaAtualizada = true;
+        }
+
+        // Atualiza a tela sem recarregar a página.
+        window.renderizarApostas?.();
+        window.renderizarJogos?.();
+        atualizarResumo();
+
+        console.log("✅ Atualização individual concluída:", {
+            codigo,
+            fixtures: fixtures.size,
+            jogosSalvos,
+            apostaAtualizada
+        });
+
+        alert(
+            "Atualização concluída!\n\n" +
+            "Aposta: " + codigo + "\n" +
+            "Jogos consultados: " + fixtures.size + "\n" +
+            "Placares salvos: " + jogosSalvos
+        );
+
+    } catch (erro) {
+        console.error("Erro na atualização individual:", erro);
+        alert("Erro ao atualizar esta aposta:\n" + erro.message);
+
+    } finally {
+        if (botao) {
+            botao.disabled = false;
+            botao.textContent = "ATUALIZAR PLACAR";
+        }
+    }
+};
+
 
 async function iniciarSistema() {
 
