@@ -1,0 +1,339 @@
+<!DOCTYPE html> <html lang="pt-BR"> <head> <meta charset="UTF-8"> <meta name="viewport" content="width=device-width,initial-scale=1"> <meta name="theme-color" content="#100018"> <title>PAINEL ADMIN - URL TODOS OS APPS</title> <style> *{box-sizing:border-box} body{ margin:0;padding:15px;background:#100018;color:white; font-family:Arial,sans-serif } .container{max-width:600px;margin:auto} h1{text-align:center;color:#ffdd00;font-size:23px} .card{ background:#21102a;border:1px solid #ff27cf; border-radius:13px;padding:16px;margin:15px 0 } h3{color:#ffdd00;margin-top:0} input{ width:100%;padding:13px;margin:7px 0; border:1px solid #ff27cf;border-radius:8px; background:#09060b;color:white;font-size:15px } button{ width:100%;padding:13px;margin-top:8px; border:0;border-radius:9px;font-weight:bold; background:#ffdd00;color:#160014;font-size:14px; cursor:pointer } button:disabled{opacity:.5} .sec{background:#00c853;color:white} .dark{background:#403044;color:white} .blue{background:#1677ff;color:white} .status{ padding:12px;border-radius:8px;background:#08060b; margin-top:10px;line-height:1.7;overflow-wrap:anywhere } .ok{color:#00ff91} .erro{color:#ff6464} .aviso{color:#ffdd00} #painel{display:none} .item{ background:#100a16;padding:11px;border-radius:8px; margin:8px 0;font-size:13px;overflow-wrap:anywhere } small{color:#d7c5dc;line-height:1.5} .info{font-size:12px;color:#cbbbd1;line-height:1.6} pre{ white-space:pre-wrap;overflow-wrap:anywhere; background:#08060b;color:#00ff91; padding:12px;border-radius:8px;font-size:12px } </style> </head> <body> <div class="container"> <h1>🌐 PAINEL ADMIN DE URL</h1> <div class="card" id="login"> <h3>🔐 Acesso administrativo</h3> <input id="senha" type="password" placeholder="Código de acesso"> <button onclick="entrar()">ENTRAR</button> <div id="loginMsg"></div> </div> <div id="painel"> <div class="card"> <h3>🌐 URL ATUAL DO CLOUDFLARE</h3> <div class="status" id="statusDeteccao"> Aguardando consulta... </div> <label>Endereço público do servidor</label> <input id="urlApi" type="url" placeholder="https://seu-tunel.trycloudflare.com"> <button class="blue" onclick="detectarURL()"> 🔄 DETECTAR URL ATUAL </button> <button class="sec" onclick="testarURL()"> 🔎 TESTAR SERVIDOR </button> <button onclick="atualizarTodos()" id="btnAtualizar"> 🚀 ATUALIZAR TODOS OS APLICATIVOS </button> <div class="status" id="resultado"> Aguardando... </div> </div> <div class="card"> <h3>📱 APLICATIVOS</h3> <div id="listaApps"> Aguardando atualização... </div> </div> <div class="card"> <h3>📡 INFORMAÇÕES</h3> <div class="item"> <strong>Fonte da URL</strong><br> RIFA - configuracoes/servidor/urlApi </div> <div class="item"> <strong>Última atualização</strong><br> <span id="ultimaAtualizacao">Aguardando...</span> </div> <div class="status"> <span class="aviso">ATENÇÃO</span><br> A atualização usa os caminhos de configuração cadastrados para cada aplicativo. Os demais dados do Firebase são preservados. </div> <button class="dark" onclick="sair()">SAIR DO PAINEL</button> </div> </div> </div> <script> 
+"use strict";
+
+/* CONFIGURAÇÃO */
+const CODIGO_ADMIN = "123456";
+
+const FIREBASE = {
+  RIFA: "https://rifa-782a3-default-rtdb.firebaseio.com",
+  TIME: "https://placarexato-97966-default-rtdb.firebaseio.com",
+  LOTERIAS: "https://loteriasmj-274f9-default-rtdb.firebaseio.com",
+  MULTYPLAY: "https://jogo-60a9e-default-rtdb.firebaseio.com"
+};
+
+/* DESTINOS */
+const DESTINOS = [
+  { nome:"TIME CERTO", firebase:FIREBASE.TIME, caminho:"config/mercadoPagoApiUrl", tipo:"valor" },
+  { nome:"LOTINHA", firebase:FIREBASE.LOTERIAS, caminho:"configuracoes/LOTINHA", tipo:"objeto" },
+  { nome:"SUPER MANIA", firebase:FIREBASE.LOTERIAS, caminho:"configuracoes/SUPERMANIA", tipo:"objeto" },
+  { nome:"QUININHA", firebase:FIREBASE.LOTERIAS, caminho:"configuracoes/QUININHA", tipo:"objeto" },
+  { nome:"SENINHA", firebase:FIREBASE.LOTERIAS, caminho:"configuracoes/SENINHA", tipo:"objeto" },
+  { nome:"MULTYPLAY - CONFIG", firebase:FIREBASE.MULTYPLAY, caminho:"config/mercadoPagoApiUrl", tipo:"valor" },
+  { nome:"MULTYPLAY - URL API", firebase:FIREBASE.MULTYPLAY, caminho:"configuracoes/multyplay", tipo:"objeto" },
+  { nome:"RIFA", firebase:FIREBASE.RIFA, caminho:"configuracoes/servidor", tipo:"objeto" }
+];
+
+let adminLogado = false;
+let sincronizacao = null;
+let atualizando = false;
+let ultimaURLRecebida = "";
+
+const $ = id => document.getElementById(id);
+
+/* UTILITÁRIOS */
+function normalizarURL(url) {
+  return String(url || "").trim().replace(/\/+$/, "");
+}
+
+function urlValida(url) {
+  try {
+    const u = new URL(url);
+    return u.protocol === "https:" &&
+      u.hostname.endsWith(".trycloudflare.com") &&
+      !u.username && !u.password &&
+      (u.pathname === "/" || u.pathname === "") &&
+      !u.search && !u.hash;
+  } catch {
+    return false;
+  }
+}
+
+function escapar(valor) {
+  return String(valor ?? "").replace(/[&<>"']/g, c => ({
+    "&": "&amp;",
+    "<": "&lt;",
+    ">": "&gt;",
+    '"': "&quot;",
+    "'": "&#39;"
+  })[c]);
+}
+
+/* CAMINHO CENTRAL DA URL */
+const URL_CENTRAL =
+  FIREBASE.RIFA + "/configuracoes/servidor.json";
+
+/* LOGIN */
+function entrar() {
+  if ($("senha").value !== CODIGO_ADMIN) {
+    $("loginMsg").innerHTML =
+      '<p class="erro">Código incorreto!</p>';
+    return;
+  }
+
+  adminLogado = true;
+
+  $("login").style.display = "none";
+  $("painel").style.display = "block";
+
+  detectarURL();
+
+  clearInterval(sincronizacao);
+
+  // Todos os celulares consultam o mesmo endereço central.
+  sincronizacao = setInterval(() => {
+    if (adminLogado) detectarURL(true);
+  }, 3000);
+}
+
+/* SAIR */
+function sair() {
+  adminLogado = false;
+
+  clearInterval(sincronizacao);
+
+  $("painel").style.display = "none";
+  $("login").style.display = "block";
+
+  $("senha").value = "";
+  $("urlApi").value = "";
+
+  $("statusDeteccao").textContent = "Aguardando...";
+  $("resultado").textContent = "Aguardando...";
+}
+
+/* SINCRONIZAÇÃO ENTRE CELULARES */
+async function detectarURL(automatico = false) {
+  if (!adminLogado || atualizando) return;
+
+  try {
+    const resposta = await fetch(
+      URL_CENTRAL + "?nocache=" + Date.now(),
+      { cache: "no-store" }
+    );
+
+    if (!resposta.ok) {
+      throw new Error("Firebase HTTP " + resposta.status);
+    }
+
+    const dados = await resposta.json();
+
+    if (!dados || !dados.urlApi) {
+      if (!automatico) {
+        $("statusDeteccao").innerHTML =
+          '<span class="aviso">URL ainda não publicada.</span>';
+      }
+      return;
+    }
+
+    const url = normalizarURL(dados.urlApi);
+
+    if (!urlValida(url)) {
+      throw new Error("URL recebida inválida.");
+    }
+
+    // Só altera a tela quando a URL realmente mudou.
+    if (url !== ultimaURLRecebida) {
+      ultimaURLRecebida = url;
+      $("urlApi").value = url;
+
+      $("statusDeteccao").innerHTML =
+        '<span class="ok">🟢 URL SINCRONIZADA</span><br>' +
+        escapar(url);
+
+      $("resultado").innerHTML =
+        '<span class="ok">URL atualizada neste celular!</span>';
+    }
+
+    $("ultimaAtualizacao").textContent =
+      dados.atualizadoEm
+        ? new Date(dados.atualizadoEm).toLocaleString("pt-BR")
+        : "Não informada";
+
+  } catch (e) {
+    if (!automatico) {
+      $("statusDeteccao").innerHTML =
+        '<span class="erro">Falha na sincronização: ' +
+        escapar(e.message) + '</span>';
+    }
+  }
+}
+
+/* TESTAR SERVIDOR */
+async function testarURL() {
+  const url = normalizarURL($("urlApi").value);
+
+  if (!urlValida(url)) {
+    $("resultado").innerHTML =
+      '<span class="erro">URL inválida.</span>';
+    return;
+  }
+
+  $("resultado").textContent = "Testando servidor...";
+
+  try {
+    const resposta = await fetch(
+      url + "/health",
+      { cache: "no-store" }
+    );
+
+    if (!resposta.ok) {
+      throw new Error("HTTP " + resposta.status);
+    }
+
+    const dados = await resposta.json();
+
+    $("resultado").innerHTML =
+      '<span class="ok">🟢 SERVIDOR ONLINE</span><br>' +
+      "Servidor: " + escapar(dados.servidor) + "<br>" +
+      "Firebase MULTYPLAY: " +
+      (dados.firebaseMultyplay ? "OK" : "Verificar") + "<br>" +
+      "Firebase RIFA: " +
+      (dados.firebaseRifa ? "OK" : "Verificar");
+
+  } catch (e) {
+    $("resultado").innerHTML =
+      '<span class="erro">FALHA: ' +
+      escapar(e.message) + '</span>';
+  }
+}
+
+/* GRAVAR DESTINO */
+async function gravarDestino(destino, url, atualizadoEm) {
+  const caminho = destino.caminho
+    .split("/")
+    .map(encodeURIComponent)
+    .join("/");
+
+  const endpoint =
+    destino.firebase + "/" + caminho + ".json";
+
+  const metodo = destino.tipo === "valor" ? "PUT" : "PATCH";
+
+  const corpo = destino.tipo === "valor"
+    ? JSON.stringify(url)
+    : JSON.stringify({
+        urlApi: url,
+        atualizadoEm: atualizadoEm
+      });
+
+  const resposta = await fetch(endpoint, {
+    method: metodo,
+    headers: {
+      "Content-Type": "application/json"
+    },
+    body: corpo
+  });
+
+  if (!resposta.ok) {
+    throw new Error("Firebase HTTP " + resposta.status);
+  }
+
+  return await resposta.json();
+}
+
+/* ATUALIZAR TODOS OS CELULARES E APLICATIVOS */
+async function atualizarTodos() {
+  if (!adminLogado || atualizando) return;
+
+  const url = normalizarURL($("urlApi").value);
+
+  if (!urlValida(url)) {
+    $("resultado").innerHTML =
+      '<span class="erro">Informe uma URL Cloudflare válida.</span>';
+    return;
+  }
+
+  atualizando = true;
+
+  const botao = $("btnAtualizar");
+  const lista = $("listaApps");
+  const resultado = $("resultado");
+
+  botao.disabled = true;
+  botao.textContent = "ATUALIZANDO...";
+
+  lista.innerHTML = "";
+
+  resultado.textContent =
+    "Publicando URL para todos os aplicativos...";
+
+  const atualizadoEm = new Date().toISOString();
+
+  let sucessos = 0;
+  let falhas = 0;
+
+  try {
+    for (const destino of DESTINOS) {
+      const item = document.createElement("div");
+      item.className = "item";
+      item.textContent = "⏳ " + destino.nome + " — atualizando...";
+      lista.appendChild(item);
+
+      try {
+        await gravarDestino(destino, url, atualizadoEm);
+
+        item.innerHTML =
+          '<span class="ok">🟢 ' +
+          escapar(destino.nome) +
+          ' — URL atualizada</span>';
+
+        sucessos++;
+
+      } catch (e) {
+        item.innerHTML =
+          '<span class="erro">🔴 ' +
+          escapar(destino.nome) +
+          ' — FALHOU</span><br><small>' +
+          escapar(e.message) + '</small>';
+
+        falhas++;
+      }
+    }
+
+    // Confirma a publicação da URL central.
+    const central = await fetch(
+      URL_CENTRAL + "?nocache=" + Date.now(),
+      { cache: "no-store" }
+    );
+
+    if (!central.ok) {
+      throw new Error("Não foi possível confirmar a URL central.");
+    }
+
+    const dados = await central.json();
+
+    if (!dados || normalizarURL(dados.urlApi) !== url) {
+      throw new Error("A URL central não foi confirmada.");
+    }
+
+    ultimaURLRecebida = url;
+    $("urlApi").value = url;
+
+    $("statusDeteccao").innerHTML =
+      '<span class="ok">🟢 URL CENTRAL PUBLICADA</span><br>' +
+      escapar(url);
+
+    $("ultimaAtualizacao").textContent =
+      new Date(atualizadoEm).toLocaleString("pt-BR");
+
+    resultado.innerHTML =
+      '<span class="' + (falhas ? "aviso" : "ok") + '">' +
+      'PROCESSO CONCLUÍDO</span><br><br>' +
+      "Atualizações concluídas: " + sucessos + "<br>" +
+      "Falhas: " + falhas + "<br>" +
+      "Total de destinos: " + DESTINOS.length;
+
+  } catch (e) {
+    resultado.innerHTML =
+      '<span class="erro">ERRO NA CONFIRMAÇÃO CENTRAL: ' +
+      escapar(e.message) + '</span>';
+  } finally {
+    atualizando = false;
+    botao.disabled = false;
+    botao.textContent =
+      "🚀 ATUALIZAR TODOS OS APLICATIVOS";
+
+    detectarURL(true);
+  }
+}
+</script></body> </html> 
