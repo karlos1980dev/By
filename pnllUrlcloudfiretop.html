@@ -28,7 +28,40 @@
 <button class="nav" data-page="lists" onclick="page('lists')">▤ Listas IPTV</button>
 <button class="nav" data-page="connection" onclick="page('connection')">⚙ Conexão</button>
 </aside><main class="main">
-<section id="pg-dashboard"><div class="head"><div><h2>Visão geral</h2><div class="muted small">Dados carregados da API existente</div></div><button onclick="refresh()">↻ Atualizar</button></div>
+<section id="pg-dashboard">
+    <div class="box">
+  <div class="head">
+    <div>
+      <h2>Clientes conectados</h2>
+      <div class="muted small">Monitoramento em tempo real</div>
+    </div>
+    <button class="alt" onclick="carregarPresencas()">↻ Atualizar</button>
+  </div>
+
+  <div class="grid">
+    <div class="stat">
+      <span>ONLINE</span>
+      <strong id="presOnline" style="color:var(--green)">0</strong>
+    </div>
+    <div class="stat">
+      <span>OFFLINE</span>
+      <strong id="presOffline" style="color:var(--red)">0</strong>
+    </div>
+    <div class="stat">
+      <span>TOTAL CONECTADOS / CADASTRADOS</span>
+      <strong id="presTotal">0</strong>
+    </div>
+    <div class="stat">
+      <span>Última atualização</span>
+      <strong id="presHora" style="font-size:15px">--:--:--</strong>
+    </div>
+  </div>
+
+  <div id="presStatus" class="status">Aguardando conexão...</div>
+  <div id="presTabela" class="tablewrap">
+    <div class="empty">Carregando presença dos clientes...</div>
+  </div>
+</div><div class="head"><div><h2>Visão geral</h2><div class="muted small">Dados carregados da API existente</div></div><button onclick="refresh()">↻ Atualizar</button></div>
 <div class="grid"><div class="stat"><span>Total de clientes</span><strong id="sTotal">0</strong></div><div class="stat"><span>Ativos</span><strong id="sActive">0</strong></div><div class="stat"><span>Vencidos / bloqueados</span><strong id="sExpired">0</strong></div><div class="stat"><span>Vencem em 7 dias</span><strong id="sSoon">0</strong></div></div>
 <div class="box" style="margin-top:13px"><h3>Vencimentos próximos</h3><div id="due" class="empty">Carregando...</div></div>
 <div class="box"><h3>Estado da conexão</h3><div class="row"><span class="tag ok">Firebase Realtime Database</span><span class="tag">API MULTYPLAY</span></div><p class="muted small">O Firebase é usado para descobrir o endereço atual da API em configuracoes/apiUrl. Clientes e listas são gerenciados pelas rotas administrativas já existentes do servidor.</p></div></section>
@@ -88,6 +121,103 @@ async function saveList(e){e.preventDefault();const f=new FormData(e.target);try
 async function deleteList(id){if(!confirm('Excluir esta lista?'))return;try{await api('/api/admin/listas/'+encodeURIComponent(id),'DELETE');toast('Lista excluída.');await loadLists()}catch(e){toast(errText(e))}}
 async function copyText(t){try{await navigator.clipboard.writeText(t);toast('Copiado.')}catch{toast('Não foi possível copiar automaticamente.')}}
 $('adminPass').addEventListener('keydown',e=>{if(e.key==='Enter')login()});
+// ========================================
+// MONITORAMENTO DE CLIENTES ONLINE/OFFLINE
+// ========================================
+
+let timerPresenca = null;
+let carregandoPresenca = false;
+
+async function carregarPresencas() {
+  if (!adminPassword || !apiBase || carregandoPresenca) return;
+
+  carregandoPresenca = true;
+
+  const status = $('presStatus');
+  const tabela = $('presTabela');
+
+  try {
+    const dados = await api('/api/admin/presenca');
+
+    const clientes = Array.isArray(dados.clientes)
+      ? dados.clientes
+      : [];
+
+    const online = clientes.filter(c => c.online === true);
+    const offline = clientes.filter(c => c.online !== true);
+
+    $('presOnline').textContent =
+      dados.online ?? online.length;
+
+    $('presOffline').textContent =
+      dados.offline ?? offline.length;
+
+    $('presTotal').textContent =
+      dados.total ?? clientes.length;
+
+    $('presHora').textContent =
+      new Date().toLocaleTimeString('pt-BR');
+
+    tabela.innerHTML = clientes.length
+      ? `<table>
+          <thead>
+            <tr>
+              <th>Cliente</th>
+              <th>Usuário</th>
+              <th>Conexão</th>
+              <th>Última atividade</th>
+            </tr>
+          </thead>
+          <tbody>
+            ${clientes.map(c => {
+              const conectado = c.online === true;
+
+              const ultima = c.ultimaAtividade
+                ? new Date(c.ultimaAtividade).toLocaleString('pt-BR')
+                : 'Sem atividade registrada';
+
+              return `
+                <tr>
+                  <td><b>${esc(c.nome || 'Sem nome')}</b></td>
+                  <td>${esc(c.usuario || '—')}</td>
+                  <td>
+                    <span class="tag ${conectado ? 'ok' : 'bad'}">
+                      ${conectado ? '● ONLINE' : '● OFFLINE'}
+                    </span>
+                  </td>
+                  <td>${esc(ultima)}</td>
+                </tr>
+              `;
+            }).join('')}
+          </tbody>
+        </table>`
+      : '<div class="empty">Nenhum cliente cadastrado.</div>';
+
+    status.textContent = 'Presença atualizada com sucesso.';
+    status.style.color = 'var(--green)';
+
+  } catch (e) {
+    status.textContent = 'Erro ao consultar presença: ' + errText(e);
+    status.style.color = 'var(--red)';
+    tabela.innerHTML =
+      '<div class="empty">Não foi possível carregar os clientes conectados.</div>';
+  } finally {
+    carregandoPresenca = false;
+  }
+}
+
+function iniciarAtualizacaoPresencas() {
+  pararAtualizacaoPresencas();
+  carregarPresencas();
+  timerPresenca = setInterval(carregarPresencas, 10000);
+}
+
+function pararAtualizacaoPresencas() {
+  if (timerPresenca) {
+    clearInterval(timerPresenca);
+    timerPresenca = null;
+  }
+}
 $('loginApiUrl').addEventListener('keydown',e=>{if(e.key==='Enter')$('adminPass').focus()});
 loadApiUrl().catch(e=>console.warn('Informe a URL Cloudflare manualmente no login:',e.message));
 </script></body></html>
