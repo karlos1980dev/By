@@ -1,0 +1,1553 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#080d18">
+<title>MENU</title>
+<link
+rel="shortcut icon"
+href="https://res.cloudinary.com/dtw3turzb/image/upload/v1796308418/menu.png"
+>
+<style>
+*{
+  box-sizing:border-box;
+}
+
+body{
+text-align:center;
+  margin:0;
+  padding:12px;
+  background:#080d18;
+  color:white;
+  font-family:Arial,sans-serif;
+}
+
+.menu-multijogo{
+  position:relative;
+  width:100%;
+  max-width:900px;
+  object-fit: cover;
+  margin: 0 auto;
+  padding:14px;
+  background:#0c1220;
+  border:1px solid #263650;
+  border-radius:20px;
+  box-shadow:0 10px 35px #0007;
+}
+
+.titulo-menu {
+  position: relative;
+  width: 100%;
+  text-align: center;
+  color: #f5c451;
+  font-size: 27px;
+  font-weight: 900;
+  letter-spacing: 2px;
+  padding: 12px 5px 5px;
+  box-sizing: border-box;
+  margin: 0 auto;
+}
+
+.subtitulo-menu{
+  text-align:center;
+  color:#aab5c8;
+  font-size:10px;
+  margin-bottom:18px;
+  letter-spacing:1px;
+}
+
+.carregando{
+  color:#f5c451;
+  text-align:center;
+  font-size:11px;
+  padding:10px;
+}
+
+.divisao{
+  margin-bottom:18px;
+  padding:12px;
+  border:1px solid #263650;
+  border-radius:16px;
+  background:linear-gradient(145deg,#111c30,#0b1322);
+}
+
+.titulo-divisao{
+  display:flex;
+  align-items:center;
+  gap:9px;
+  color:#f5c451;
+  font-size:15px;
+  font-weight:900;
+  letter-spacing:1px;
+  margin:0 0 12px;
+  padding-bottom:10px;
+  border-bottom:1px solid #293954;
+}
+
+.grade-menu{
+  display:grid;
+  grid-template-columns:repeat(4,minmax(0,1fr));
+  column-gap:9px;
+  row-gap:16px;
+}
+/* LINHA SEPARADORA A CADA 4 ITENS */
+.grade-menu a:nth-child(4n){
+  position:relative;
+}
+
+.grade-menu a:nth-child(4n)::after{
+  content:"";
+  position:absolute;
+  height:1px;
+  background:#f5c451;
+  left:-100%;
+  right:-5px;
+  bottom:-6px;
+  box-shadow:0 0 5px #f5c45166;
+}
+
+.grade-menu a{
+  position:relative;
+  min-width:0;
+  min-height:90px;
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  justify-content:center;
+  gap:7px;
+  padding:9px 4px;
+  border-radius:13px;
+  border:1px solid #34445f;
+  background:linear-gradient(145deg,#202e47,#121c30);
+  color:white;
+  text-decoration:none;
+  text-align:center;
+  font-size:10px;
+  font-weight:800;
+  transition:.2s;
+  overflow:hidden;
+}
+
+.icone{
+  font-size:25px;
+  line-height:1;
+}
+
+.grade-menu a:active{
+  transform:scale(.95);
+}
+
+.grade-menu a:hover{
+  border-color:#f5c451;
+  box-shadow:0 0 12px #f5c45122;
+}
+
+/* BLOQUEADO PELO FIREBASE */
+.grade-menu a.bloqueado{
+  background:linear-gradient(145deg,#333,#171717);
+  border:1px solid #e54848;
+  color:#aaa;
+  filter:grayscale(1);
+  cursor:not-allowed;
+}
+
+.aviso-bloqueio{
+  display:none;
+  color:#ff6565;
+  font-size:9px;
+  font-weight:900;
+}
+
+.grade-menu a.bloqueado .aviso-bloqueio{
+  display:block;
+}
+
+/* VERIFICANDO */
+.grade-menu a.verificando{
+  opacity:.65;
+  cursor:wait;
+}
+
+/* DIVISÕES NOVAS */
+.card-novo{
+  min-height:125px!important;
+  background:linear-gradient(145deg,#251d48,#121c30)!important;
+  border:1px solid #6652a5!important;
+}
+
+.card-novo .icone{
+  font-size:32px;
+}
+
+.card-novo .descricao{
+  color:#aab5c8;
+  font-size:9px;
+  font-weight:500;
+}
+
+.rodape-menu{
+  color:#8995aa;
+  text-align:center;
+  font-size:10px;
+  padding:15px 5px 5px;
+  line-height:1.7;
+}
+
+@media(max-width:360px){
+  body{
+    padding:7px;
+  }
+
+  .menu-multijogo{
+    padding:9px;
+  }
+
+  .grade-menu{
+    gap:6px;
+  }
+
+  .grade-menu a{
+    font-size:9px;
+    min-height:82px;
+  }
+
+  .icone{
+    font-size:22px;
+  }
+}
+/* MENU HAMBÚRGUER */
+.menu-hamburguer{
+  position:absolute;
+  top:14px;
+  right:14px;
+  margin:0;
+  z-index:1000;
+}
+
+.titulo-menu{
+  text-align:center;
+  color:#f5c451;
+  font-size:27px;
+  font-weight:900;
+  letter-spacing:2px;
+  padding:12px 75px 5px 5px;
+  transform:translateX(-20px);
+}
+
+.btn-hamburguer{
+  width:48px;
+  height:45px;
+  border:1px solid #f5c451;
+  border-radius:12px;
+  background:#172238;
+  color:#f5c451;
+  font-size:27px;
+  font-weight:bold;
+  cursor:pointer;
+}
+
+.menu-contatos{
+  display:none;
+  position:absolute;
+  top:52px;
+  right:0;
+  width:230px;
+  padding:12px;
+  background:#101a2c;
+  border:1px solid #f5c451;
+  border-radius:15px;
+  z-index:9999;
+  box-shadow:0 8px 25px #0009;
+}
+
+.menu-contatos.aberto{
+  display:block;
+}
+
+.menu-contatos a{
+  display:flex;
+  align-items:center;
+  gap:10px;
+  padding:12px;
+  margin-bottom:7px;
+  border:1px solid #34445f;
+  border-radius:9px;
+  background:#1b2940;
+  color:white;
+  text-decoration:none;
+  font-size:12px;
+  font-weight:bold;
+}
+
+.menu-contatos a:last-child{
+  margin-bottom:0;
+}
+
+.menu-contatos a:active{
+  transform:scale(.97);
+}
+
+.menu-contatos .titulo-contatos{
+  color:#f5c451;
+  text-align:center;
+  font-weight:900;
+  padding:8px;
+  border-bottom:1px solid #34445f;
+  margin-bottom:10px;
+}
+
+
+.modal-numero-overlay{
+  position:fixed;
+  inset:0;
+  z-index:99999;
+  background:#000d;
+  display:none;
+  align-items:center;
+  justify-content:center;
+  padding:18px;
+}
+
+.modal-numero{
+  width:100%;
+  max-width:360px;
+  background:linear-gradient(145deg,#17243b,#0b1220);
+  border:1px solid #f5c451;
+  border-radius:20px;
+  padding:24px 18px;
+  text-align:center;
+  box-shadow:0 15px 50px #000;
+  animation:entradaModal .35s ease;
+}
+
+@keyframes entradaModal{
+  from{transform:scale(.85);opacity:0}
+  to{transform:scale(1);opacity:1}
+}
+
+.modal-numero .icone-modal{
+  font-size:48px;
+  margin-bottom:10px;
+}
+
+.modal-numero h2{
+  color:#f5c451;
+  font-size:22px;
+  margin:8px 0;
+  font-weight:900;
+}
+
+.modal-numero p{
+  color:#c2ccdc;
+  font-size:13px;
+  line-height:1.6;
+  margin:12px 0 18px;
+}
+
+.btn-telegram-modal{
+  display:block;
+  padding:15px;
+  background:#229ed9;
+  color:white;
+  border-radius:12px;
+  font-size:14px;
+  font-weight:900;
+  text-decoration:none;
+  margin-bottom:10px;
+}
+
+.btn-copiar-modal{
+  width:100%;
+  padding:13px;
+  background:#263650;
+  border:1px solid #536681;
+  color:white;
+  border-radius:12px;
+  font-weight:900;
+  margin-bottom:10px;
+}
+
+.btn-fechar-modal{
+  border-radius:30px;
+  background:#2b96ff;
+  border:0;
+  fonte-weight:bold;
+  color:##ffffff;
+  padding:10px;
+  font-size:12px;
+  cursor:pointer;
+}
+@keyframes piscarMenuMultijogo{
+
+  0%,100%{
+    opacity:1;
+    box-shadow:0 0 5px #f5c451;
+    transform:scale(1);
+  }
+
+  50%{
+    opacity:.45;
+    box-shadow:0 0 18px #f5c451;
+    transform:scale(1.06);
+  }
+
+}
+
+.btn-hamburguer{
+  animation:piscarMenuMultijogo 1s infinite;
+}
+/* LOTINHA PISCANDO NO MULTIJOGO */
+@keyframes lotinhaPiscando{
+
+  0%,100%{
+    transform:scale(1);
+    box-shadow:0 0 8px #00ff66;
+    border-color:#00ff66;
+    background:linear-gradient(145deg,#064d2b,#102b20);
+  }
+
+  50%{
+    transform:scale(1.07);
+    box-shadow:
+      0 0 18px #00ff66,
+      0 0 35px #00ff6688;
+    border-color:#ffffff;
+    background:linear-gradient(145deg,#00a844,#064d2b);
+  }
+
+}
+
+.botao-lotinha{
+  animation:lotinhaPiscando .8s infinite;
+  border:2px solid #00ff66!important;
+  color:#ffffff!important;
+  font-weight:900;
+  position:relative;
+  z-index:2;
+}
+
+.botao-lotinha .icone{
+  animation:lotinhaPiscando .8s infinite;
+}
+
+/* Mantém o efeito mesmo quando o Firebase libera o jogo */
+.botao-lotinha:hover{
+  box-shadow:0 0 25px #00ff66;
+}
+
+/* Respeita o bloqueio do Firebase */
+.botao-lotinha.bloqueado{
+  animation:none;
+  filter:grayscale(1);
+  box-shadow:none;
+}
+.linha-separadora{
+  grid-column: 1 / -1;
+  width:100%;
+  height:2px;
+  margin:2px 0;
+  background:linear-gradient(
+    90deg,
+    transparent,
+    #f5c451,
+    #fff0a6,
+    #f5c451,
+    transparent
+  );
+  box-shadow:0 0 6px #f5c45166;
+}
+.iconImage {
+display:none;
+  width: 70%;
+  height: 75px;
+  
+  border-radius: %;
+  display: block;
+  
+  border: 2px solid #f5c451;
+  background: #180018;
+}
+
+/* Efeito ao passar o mouse */
+.iconImage:hover {
+  transform: scale(1.08);
+  transition: 0.3s ease;
+}
+
+.card-aposta-esportiva {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+}
+
+.botao-aposta-esportiva {
+  width: 100%;
+  height: 90px;
+  min-height: 90px;
+  padding: 4px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  position: relative;
+  border: 2px solid #f5c451;
+  border-radius: 13px;
+  background: #101827;
+}
+
+.botao-aposta-esportiva img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+
+.nome-aposta-esportiva {
+  width: 100%;
+  text-align: center;
+  color: white;
+  font-size: 10px;
+  font-weight: 900;
+}
+.card-multiplaybet {
+  width:100%;
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  gap:4px;
+}
+
+.botao-multiplaybet {
+  width:100%;
+  height:90px;
+  min-height:90px;
+  padding:4px;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  position:relative;
+  border:2px solid #f5c451;
+  border-radius:13px;
+  background:#101827;
+}
+
+.botao-multiplaybet img {
+  width:100%;
+  height:100%;
+  object-fit:contain;
+}
+
+.nome-multiplaybet {
+  width:100%;
+  text-align:center;
+  color:white;
+  font-size:10px;
+  font-weight:900;
+}
+
+.modal-bloqueio-geral {
+  display: none;
+  position: fixed;
+  inset: 0;
+  z-index: 9999999;
+  background: rgba(0,0,0,.97);
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+}
+
+.modal-bloqueio-geral.ativo {
+  display: flex;
+}
+
+.conteudo-bloqueio-geral {
+  width: 100%;
+  max-width: 380px;
+  padding: 30px 20px;
+  text-align: center;
+  background: linear-gradient(145deg,#202e47,#0b1220);
+  border: 2px solid #e54848;
+  border-radius: 20px;
+  box-shadow: 0 0 35px #e5484855;
+}
+
+.cadeado-bloqueio {
+  font-size: 65px;
+  margin-bottom: 15px;
+}
+
+.conteudo-bloqueio-geral h2 {
+  color: #ff5555;
+  font-size: 23px;
+  font-weight: 900;
+}
+
+.conteudo-bloqueio-geral p {
+  color: white;
+  font-size: 14px;
+  line-height: 1.7;
+}
+
+.status-bloqueio {
+  margin-top: 20px;
+  padding: 12px;
+  border-radius: 10px;
+  background: #421b1b;
+  color: #ff7777;
+  font-size: 10px;
+  font-weight: 900;
+}
+/* IMAGENS DOS BOTÕES DO MENU */
+.imagem-jogo{
+  display:block;
+  width: 100%;
+  height: 100%;
+  object-fit:contain;
+  border:2px solid #f5c451;
+  border-radius:10px;
+  background:#101827;
+  padding:3px;
+  transition:.3s;
+}
+
+.grade-menu a:hover .imagem-jogo{
+  transform:scale(1.06);
+}
+
+/* IMAGENS DOS CARDS NOVOS */
+.card-novo .imagem-jogo{
+  width:70px;
+  height:58px;
+}
+
+/* EFEITO VERDE NAS IMAGENS */
+.botao-lotinha img{
+  animation:lotinhaPiscando .8s infinite;
+  border:2px solid #00ff66;
+  border-radius:10px;
+}
+
+.botao-lotinha.bloqueado img{
+  animation:none;
+  filter:grayscale(1);
+}
+.card-com-imagem {
+  width:100%;
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  gap:4px;
+}
+
+.botao-com-imagem {
+  width:100%;
+  height:80px;
+  min-height:90px;
+  padding:4px;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  position:relative;
+  border:2px solid #f5c451;
+  border-radius:13px;
+  background:#101827;
+}
+
+.botao-com-imagem img {
+  width:100%;
+  height:100%;
+  object-fit:contain;
+}
+
+.nome-jogo {
+  width:100%;
+  text-align:center;
+  color:white;
+  font-size:10px;
+  font-weight:900;
+}
+</style>
+
+</head>
+
+<body>
+    
+
+<div id="modalBloqueioGeral" class="modal-bloqueio-geral">
+  <div class="conteudo-bloqueio-geral">
+    <div class="cadeado-bloqueio">🔒</div>
+    <h2>ACESSO BLOQUEADO</h2>
+    <p id="mensagemBloqueioGeral">
+      Estamos realizando uma manutenção.
+      Tente novamente mais tarde.
+    </p>
+    <div class="status-bloqueio">
+      SISTEMA TEMPORARIAMENTE INDISPONÍVEL
+    </div>
+  </div>
+</div>
+
+<div class="modal-numero-overlay" id="modalNumero">
+
+  <div class="modal-numero">
+
+    <div class="icone-modal">📢</div>
+
+    <h2>NÚMERO MUDOU!</h2>
+
+    <p>
+      Nosso atendimento mudou de endereço.
+      <br><br>
+     <b> PARA ENVIAR O CODIGO DA SUA APOSTA</b> <b>CONTATO PELO BOTAO</b></br>,
+      entre no nosso canal de atendimento pelo</br>👇👇👇👇👇👇👇
+    </p>
+
+    <a class='btn-telegram-modal' href='https://multyplay.netlify.app/chatonline' rel='noopener' target='_blank'>
+      ✈️ CHAT-ON WEBSITE
+    </a>
+
+    
+
+    <button class="btn-fechar-modal"
+      onclick="fecharModalNumero()">
+      FECHAR AVISO
+    </button>
+
+  </div>
+</div>
+
+
+<!-- MODAL EXCLUSIVO APOSTA ESPORTIVA -->
+<div class="modal-numero-overlay" id="modalAposta">
+
+  <div class="modal-numero">
+
+    <div class="icone-modal">⚽</div>
+
+    <h2>APOSTA ESPORTIVA</h2>
+
+    <p>
+      Faça sua aposta normalmente em nosso site.
+      <br><br>
+      <b>IMPORTANTE!</b>
+      <br><br>
+      Após realizar sua aposta, copie o código
+      e envie pelo nosso CHAT WEB para atendimento.
+    </p>
+
+    <a class="btn-telegram-modal"
+       href="https://www.playbetweb.com/pre-match"
+       target="_blank"
+       rel="noopener"
+       style="background:#16a34a;">
+       ⚽ CONTINUAR PARA APOSTA
+    </a>
+
+    <a class="btn-telegram-modal"
+       href="https://multyplay.netlify.app/chatonline"
+       target="_blank"
+       rel="noopener">
+       🌐 ENVIAR CÓDIGO PELO CHAT WEB
+    </a>
+
+    <button class="btn-fechar-modal"
+            onclick="fecharModalAposta()">
+      FECHAR AVISO
+    </button>
+
+  </div>
+</div>
+
+
+<!-- MENU HAMBÚRGUER -->
+
+<div class="menu-multijogo">
+
+<div class="cabecalho-menu">
+
+ <img style="display:none" src="https://res.cloudinary.com/dtw3turzb/image/upload/v1796308418/menu.png" alt="icon" class="iconImage"> <div class="titulo-menu">MULTYPLAYER</div>
+
+  <div class="menu-hamburguer">
+
+    <button class="btn-hamburguer"
+            onclick="abrirMenuContatos()">
+      ☰
+    </button>
+
+    <div class="menu-contatos" id="menuContatos">
+
+    <div class="titulo-contatos">
+      📞 CONTATOS MULTYPLAY
+    </div>
+
+    <a href="https://multyplay.netlify.app/pixdomenu">
+      💠 PAGAMENTO PIX
+    </a>
+        <!-- SITE -->
+    <a class="botao-lotinha" href='https://multyplay.netlify.app/chatonline' target='_blank'>
+      🌐 CHAT WEBSITE
+    </a>
+    <a href="tel:71992290058">
+      👤 CONTATO PRA LIGAR
+    </a>
+<a href="https://wa.me/5571991585904"
+       target="_blank">
+      🟢 WHATSAPP 01
+    </a>
+
+
+    <!-- 3 WHATSAPP -->
+    <a href="https://wa.me/55719983579955"
+       target="_blank">
+      🟢 WHATSAPP 02
+    </a>
+
+    
+
+    <!-- TELEGRAM -->
+    <a href="http://t.me/Savantynew"
+       target="_blank">
+      ✈️ TELEGRAM
+    </a>
+
+
+
+      </div>
+  </div>
+
+</div>
+
+<div class="subtitulo-menu">
+  SEU MUNDO DE JOGOS E OPORTUNIDADES
+</div>
+  <div id="carregando" class="carregando">
+    Verificando disponibilidade...
+  </div>
+    <h2 class="titulo-divisao">🎮 DIVISÃO 1 • MULTYPLAY</h2>
+
+  <div class="grade-menu" id="gradeMenu">
+
+    <!-- LOTINHA -->
+    <div class="card-com-imagem">
+      <a class="botao-com-imagem"
+         data-jogo="lotinha"
+         href="https://multyplay.netlify.app/lotinhacommercadopagocontermux"
+         target="_blank" rel="noopener">
+        <img class="imagem-piscando"
+             src="https://res.cloudinary.com/dtw3turzb/image/upload/v1797447336/1000894020.webp"
+             alt="Lotinha">
+        <span class="aviso-bloqueio">🔒 BLOQUEADO</span>
+      </a>
+      <div class="nome-jogo">LOTINHA</div>
+    </div>
+
+    <!-- SENINHA -->
+    <div class="card-com-imagem">
+      <a class="botao-com-imagem"
+         data-jogo="seninha"
+         href="https://multyplay.netlify.app/seninhaindextop"
+         target="_blank" rel="noopener">
+        <img src="https://res.cloudinary.com/dtw3turzb/image/upload/v1797448677/1000894022.webp" alt="Seninha">
+        <span class="aviso-bloqueio">🔒 BLOQUEADO</span>
+      </a>
+      <div class="nome-jogo">SENINHA</div>
+    </div>
+
+    <!-- QUININHA -->
+    <div class="card-com-imagem">
+      <a class="botao-com-imagem"
+         data-jogo="quininha"
+         href="https://multyplay.netlify.app/quininhamp"
+         target="_blank" rel="noopener">
+        <img src="https://res.cloudinary.com/dtw3turzb/image/upload/v1797448715/1000894021.webp" alt="Quininha">
+        <span class="aviso-bloqueio">🔒 BLOQUEADO</span>
+      </a>
+      <div class="nome-jogo">QUININHA</div>
+    </div>
+
+    <!-- SUPER MANIA -->
+    <div class="card-com-imagem">
+      <a class="botao-com-imagem"
+         data-jogo="supermania"
+         href="https://multyplay.netlify.app/supermaniamp"
+         target="_blank" rel="noopener">
+        <img src="https://res.cloudinary.com/dtw3turzb/image/upload/v1797498988/1000894241.jpg" alt="Super Mania">
+        <span class="aviso-bloqueio">🔒 BLOQUEADO</span>
+      </a>
+      <div class="nome-jogo">SUPER MANIA</div>
+    </div>
+
+    <div class="linha-separadora"></div>
+
+    <!-- TIME CERTO -->
+    <div class="card-com-imagem">
+      <a class="botao-com-imagem"
+         data-jogo="timecerto"
+         href="https://multyplay.netlify.app/timecertomp"
+         target="_blank" rel="noopener">
+        <img src="https://res.cloudinary.com/dtw3turzb/image/upload/v1797510259/1000894314.png" alt="Time Certo">
+        <span class="aviso-bloqueio">🔒 BLOQUEADO</span>
+      </a>
+      <div class="nome-jogo">TIME CERTO</div>
+    </div>
+
+    <!-- APOSTA ESPORTIVA -->
+    <div class="card-com-imagem">
+      <a class="botao-com-imagem"
+         data-jogo="apostaesportiva"
+         href="https://www.playbetweb.com/pre-match"
+         target="_blank" rel="noopener">
+        <img class="botao-lotinha"
+             src="https://res.cloudinary.com/dtw3turzb/image/upload/v1797004918/ae.jpg"
+             alt="Aposta esportiva">
+        <span class="aviso-bloqueio">🔒 BLOQUEADO</span>
+      </a>
+      <div class="nome-jogo">APOSTA ESPORTIVA</div>
+    </div>
+
+    <!-- MULTIPLAY BET -->
+    <div class="card-com-imagem">
+      <a class="botao-com-imagem"
+         data-jogo="multiplaybet"
+         href="https://multyplay.netlify.app/multyplaymp"
+         target="_blank" rel="noopener">
+        <img class="imagem-piscando"
+             src="https://res.cloudinary.com/dtw3turzb/image/upload/v1797005826/mu.png"
+             alt="Multiplay Bet">
+        <span class="aviso-bloqueio">🔒 BLOQUEADO</span>
+      </a>
+      <div class="nome-jogo">MULTIPLAY BET</div>
+    </div>
+
+    <!-- PALPITE CERTEIRO -->
+    <div class="card-com-imagem">
+      <a class="botao-com-imagem"
+         data-jogo="palpitecerteiro"
+         href="https://multiplaybet.netlify.app/palpitecerteiro"
+         target="_blank" rel="noopener">
+        <img src="https://res.cloudinary.com/dtw3turzb/image/upload/v1797499941/1000894254.png" alt="Palpite Certeiro">
+        <span class="aviso-bloqueio">🔒 BLOQUEADO</span>
+      </a>
+      <div class="nome-jogo">PALPITE CERTEIRO</div>
+    </div>
+
+    <div class="linha-separadora"></div>
+
+    <!-- ACHOU GANHOU -->
+    <div class="card-com-imagem">
+      <a class="botao-com-imagem"
+         data-jogo="achouganhou"
+         href="https://achouganhou.netlify.app/"
+         target="_blank" rel="noopener">
+        <img src="https://res.cloudinary.com/dtw3turzb/image/upload/v1797499782/1000894248.png" alt="Achou Ganhou">
+        <span class="aviso-bloqueio">🔒 BLOQUEADO</span>
+      </a>
+      <div class="nome-jogo">ACHOU GANHOU</div>
+    </div>
+
+    <!-- MARCOU GANHOU -->
+    <div class="card-com-imagem">
+      <a class="botao-com-imagem"
+         data-jogo="marcouganhou"
+         href="https://achouganhou.netlify.app/"
+         target="_blank" rel="noopener">
+        <img src="https://res.cloudinary.com/dtw3turzb/image/upload/v1797510542/1000894316.png" alt="Marcou Ganhou">
+        <span class="aviso-bloqueio">🔒 BLOQUEADO</span>
+      </a>
+      <div class="nome-jogo">MARCOU GANHOU</div>
+    </div>
+
+    <!-- MAIS PIX -->
+    <div class="card-com-imagem">
+      <a class="botao-com-imagem"
+         data-jogo="maispix"
+         href="https://mjonline.netlify.app/girapix"
+         target="_blank" rel="noopener">
+        <img src="https://res.cloudinary.com/dtw3turzb/image/upload/v1797510729/1000894318.png" alt="Mais Pix">
+        <span class="aviso-bloqueio">🔒 BLOQUEADO</span>
+      </a>
+      <div class="nome-jogo">MAIS PIX</div>
+    </div>
+
+    <!-- JOGO DO BICHO -->
+    <div class="card-com-imagem">
+      <a class="botao-com-imagem"
+         data-jogo="jogodobicho"
+         href="https://multyplay.netlify.app/jbmp"
+         target="_blank" rel="noopener">
+        <img src="https://res.cloudinary.com/dtw3turzb/image/upload/v1797510960/1000894320.png" alt="Jogo do Bicho">
+        <span class="aviso-bloqueio">🔒 BLOQUEADO</span>
+      </a>
+      <div class="nome-jogo">JOGO DO BICHO</div>
+    </div>
+
+    <div class="linha-separadora"></div>
+
+    <!-- VIVA SORTE -->
+    <div class="card-com-imagem">
+      <a class="botao-com-imagem"
+         data-jogo="vivasorte"
+         href="https://comprarplace.netlify.app/vivasuasorte.html"
+         target="_blank" rel="noopener">
+        <img src="https://res.cloudinary.com/dtw3turzb/image/upload/v1797553847/1000894322.png" alt="Viva Sorte">
+        <span class="aviso-bloqueio">🔒 BLOQUEADO</span>
+      </a>
+      <div class="nome-jogo">VIVA SORTE</div>
+    </div>
+
+    <!-- BAHIA DA SORTE -->
+    <div class="card-com-imagem">
+      <a class="botao-com-imagem"
+         data-jogo="bahiadasorte"
+         href="https://comprarplace.netlify.app/sortesua"
+         target="_blank" rel="noopener">
+        <img src="https://res.cloudinary.com/dtw3turzb/image/upload/v1797554061/1000894701.png" alt="Bahia da Sorte">
+        <span class="aviso-bloqueio">🔒 BLOQUEADO</span>
+      </a>
+      <div class="nome-jogo">BAHIA DA SORTE</div>
+    </div>
+
+    <!-- EMPRESTIMO -->
+    <div class="card-com-imagem">
+      <a class="botao-com-imagem"
+         data-jogo="bahiadasorte"
+         href="https://multyplay.netlify.app/emprestimorapido"
+         target="_blank" rel="noopener">
+        <img src="https://res.cloudinary.com/dtw3turzb/image/upload/v1797554493/1000894702.png" alt="Empréstimo">
+        <span class="aviso-bloqueio">🔒 BLOQUEADO</span>
+      </a>
+      <div class="nome-jogo">EMPRÉSTIMO</div>
+    </div>
+    
+    <div class="card-com-imagem">
+      <a class="botao-com-imagem"
+         data-jogo="bahiadasorte"
+         href=""
+         target="_blank" rel="noopener">
+        <img src="" alt="VAZIO">
+        <span class="aviso-bloqueio">🔒 BLOQUEADO</span>
+      </a>
+      <div class="nome-jogo">VAZIO</div>
+    </div>
+<div class="linha-separadora"></div>
+      <a style="display:none" data-jogo="rifadezenas"
+         href="https://mjonline.netlify.app/rifafederalonline1pra85"
+         target="_blank" rel="noopener"></a>
+
+        <a data-jogo='rifadezenas' href='https://multyplay.netlify.app/rifadznmp' rel='noopener' target='_blank'>
+          
+        <span class="icone">🔢</span>
+        RIFA DEZENAS
+        <small>1,00 pra 80,00</small>
+        <span class="aviso-bloqueio">🔒 BLOQUEADO</span>
+      </a>
+
+      <a data-jogo="rifacentena"
+         href="https://mjonline.netlify.app/superacumulada.html"
+         target="_blank" rel="noopener">
+        <span class="icone">🔢</span>
+        RIFA CENTENA
+        <small>5,00 pra 4.500</small>
+        <span class="aviso-bloqueio">🔒 BLOQUEADO</span>
+      </a>
+
+      <a data-jogo="rifamilhar"
+         href="https://mjonline.netlify.app/mjb.html"
+         target="_blank" rel="noopener">
+        <span class="icone">🔢</span>
+        RIFA MILHAR
+        <span class="aviso-bloqueio">🔒 BLOQUEADO</span>
+      </a>
+
+      <a data-jogo="superrifa"
+         href="https://mjonline.netlify.app/mjb.html"
+         target="_blank" rel="noopener">
+        <span class="icone">🔢</span>
+        SUPER RIFA
+        <span class="aviso-bloqueio">🔒 BLOQUEADO</span>
+      </a>
+
+    </div>
+  </section>
+<section class="divisao">
+
+    <h2 style="text-align:center;"class="titulo-divisao">
+      🌐 COMPRE E VENDA AQUI
+    </h2>
+
+    <div class="grade-menu">
+
+      <a data-jogo="internetilimitada"
+         class="card-novo"
+         href="https://comprarplace.netlify.app/"
+         target="_blank" rel="noopener">
+        <span class="icone">🆚</span>
+        MARKETPLACE
+        <span class="descricao">Conheça nossos serviços</span>
+        <span class="aviso-bloqueio">🔒 BLOQUEADO</span>
+      </a>
+
+      <a data-jogo="filmes"
+         class="card-novo"
+         href="https://tabacariaonline.netlify.app"
+         target="_blank" rel="noopener">
+        <span class="icone">🚬</span>
+        TABACARIA 
+        <span class="descricao">VENDA DE PRODUTO</span>
+        <span class="aviso-bloqueio">🔒 BLOQUEADO</span>
+      </a>
+      <a data-jogo="filmes"
+         class="card-novo"
+         href="https://mjonline.netlify.app/memoria"
+         target="_blank" rel="noopener">
+        <span class="icone">🏪</span>
+        SC VARIEDADES
+        <span class="descricao">CAMA MESA E BANHO</span>
+        <span class="aviso-bloqueio">🔒 BLOQUEADO</span>
+      </a>
+      
+      <a data-jogo="filmes"
+         class="card-novo"
+         href="https://multyplay.netlify.app/cacapalavras"
+         target="_blank" rel="noopener">
+        <span class="icone">🏠</span>
+        COISA DA ROÇA
+        <span class="descricao">Produto da roça</span>
+        <span class="aviso-bloqueio">🔒 BLOQUEADO</span>
+      </a>
+      
+    </div>
+  </section>
+
+
+  <!-- DIVISÃO 3: INTERNET -->
+  <section class="divisao">
+
+    <h2 style="text-align:center;"class="titulo-divisao">
+      🌐 ENTRETERIMENTO
+    </h2>
+
+    <div class="grade-menu">
+
+      <a data-jogo="internetilimitada"
+         class="card-novo"
+         href="https://mjonline.netlify.app/internet"
+         target="_blank" rel="noopener">
+        <span class="icone">🌐</span>
+        INTERNET ILIMITADA
+        <span class="descricao">Conheça nossos serviços</span>
+        <span class="aviso-bloqueio">🔒 BLOQUEADO</span>
+      </a>
+
+      <a data-jogo="filmes"
+         class="card-novo"
+         href="https://savanty.github.io/Adm/savanty"
+         target="_blank" rel="noopener">
+        <span class="icone">🎬</span>
+        FILMES
+        <span class="descricao">canais filmes e series</span>
+        <span class="aviso-bloqueio">🔒 BLOQUEADO</span>
+      </a>
+      <a data-jogo="filmes"
+         class="card-novo"
+         href="https://mjonline.netlify.app/memoria"
+         target="_blank" rel="noopener">
+        <span class="icone">🎮</span>
+        JOGO MEMORIA GRÁTIS
+        <span class="descricao">Entretenimento online</span>
+        <span class="aviso-bloqueio">🔒 BLOQUEADO</span>
+      </a>
+      
+      <a data-jogo="filmes"
+         class="card-novo"
+         href="https://multyplay.netlify.app/cacapalavras"
+         target="_blank" rel="noopener">
+        <span class="icone">🎮</span>
+        CACA PALAVRAS GRÁTIS
+        <span class="descricao">Entretenimento online</span>
+        <span class="aviso-bloqueio">🔒 BLOQUEADO</span>
+      </a>
+      
+    </div>
+  </section>
+
+  <div class="rodape-menu">
+    MULTIJOGO • TODOS OS JOGOS EM UM SÓ LUGAR
+    <br>
+    © MULTIJOGO
+  </div>
+
+</div>
+
+<script type="module">
+
+import {
+  initializeApp
+} from "https://www.gstatic.com/firebasejs/11.9.1/firebase-app.js";
+
+import {
+  getDatabase,
+  ref,
+  onValue
+} from "https://www.gstatic.com/firebasejs/11.9.1/firebase-database.js";
+
+const firebaseConfig = {
+  apiKey: "AIzaSyDQ991wvPALdunAuIM_UHQLFkl1ESpBBNY",
+  authDomain: "video-fb4fe.firebaseapp.com",
+  databaseURL: "https://video-fb4fe-default-rtdb.firebaseio.com",
+  projectId: "video-fb4fe",
+  storageBucket: "video-fb4fe.firebasestorage.app",
+  messagingSenderId: "225590526871",
+  appId: "1:225590526871:web:7508681d425906ad8ffad2"
+};
+
+const app = initializeApp(firebaseConfig);
+const db = getDatabase(app);
+
+const botoes = document.querySelectorAll("[data-jogo]");
+const carregando = document.getElementById("carregando");
+
+let verificacaoConcluida = false;
+
+function bloquearTudo(){
+
+  botoes.forEach(botao => {
+
+    botao.dataset.bloqueado = "true";
+
+    botao.classList.add("bloqueado");
+    botao.classList.remove("verificando");
+
+    botao.setAttribute("aria-disabled","true");
+
+  });
+
+}
+
+function atualizarMenu(dados){
+
+  botoes.forEach(botao => {
+
+    const id = botao.dataset.jogo;
+
+    // false = bloqueado
+    // true ou ausente = liberado
+    const bloqueado = dados[id] === false;
+
+    botao.dataset.bloqueado =
+      bloqueado ? "true" : "false";
+
+    botao.classList.toggle(
+      "bloqueado",
+      bloqueado
+    );
+
+    botao.classList.remove("verificando");
+
+    botao.setAttribute(
+      "aria-disabled",
+      bloqueado ? "true" : "false"
+    );
+
+  });
+
+  verificacaoConcluida = true;
+
+  carregando.style.display = "none";
+
+}
+
+// Bloqueia tudo enquanto o Firebase responde.
+bloquearTudo();
+
+botoes.forEach(botao => {
+
+  botao.classList.add("verificando");
+
+  botao.addEventListener("click", evento => {
+
+    if(!verificacaoConcluida){
+
+      evento.preventDefault();
+      evento.stopPropagation();
+
+      alert("Aguarde a verificação dos jogos.");
+
+      return;
+    }
+
+    if(botao.dataset.bloqueado === "true"){
+
+      evento.preventDefault();
+      evento.stopPropagation();
+
+      alert("🔒 ESTE SERVIÇO ESTÁ TEMPORARIAMENTE BLOQUEADO.");
+
+      return;
+    }
+
+    // Impede abertura dos links que ainda não foram configurados.
+    const link = botao.getAttribute("href");
+
+    if(
+      !link ||
+      link.startsWith("COLOQUE_SEU_LINK") ||
+      link === "#"
+    ){
+
+      evento.preventDefault();
+
+      alert("Este link ainda não foi configurado.");
+
+    }
+
+  });
+
+});
+
+// Firebase em tempo real
+onValue(
+  ref(db,"menuMultijogo/botoes"),
+
+  snapshot => {
+
+    const dados = snapshot.val() || {};
+
+    console.log(
+  "MULTIJOGO - Dados recebidos:",
+  JSON.stringify(dados, null, 2)
+);
+
+    atualizarMenu(dados);
+
+  },
+
+  erro => {
+
+    console.error("Erro Firebase:",erro);
+
+    verificacaoConcluida = false;
+
+    bloquearTudo();
+
+    carregando.style.display = "block";
+
+    carregando.textContent =
+      "Erro ao verificar. Atualize a página.";
+
+  }
+
+);
+
+window.abrirMenuContatos = function(){
+
+  const menu = document.getElementById("menuContatos");
+  const botao = document.querySelector(".btn-hamburguer");
+
+  if(menu && botao){
+
+    menu.classList.toggle("aberto");
+
+    if(menu.classList.contains("aberto")){
+
+      botao.style.animation = "none";
+
+    }else{
+
+      botao.style.animation =
+        "piscarMenuMultijogo 1s infinite";
+
+    }
+
+  }
+
+};
+// Fechar ao clicar fora
+document.addEventListener("click", function(event){
+
+  const menu = document.getElementById("menuContatos");
+  const botao = document.querySelector(".btn-hamburguer");
+
+  if(!menu || !botao) return;
+
+  if(
+    !menu.contains(event.target) &&
+    !botao.contains(event.target)
+  ){
+    menu.classList.remove("aberto");
+  }
+
+});
+
+document.querySelectorAll("[data-jogo]").forEach(botao => {
+
+  botao.addEventListener("click", function(event){
+
+    // Se estiver bloqueado, mantém o bloqueio do Firebase
+    if(
+      !window.verificacaoConcluida ||
+      botao.dataset.bloqueado === "true"
+    ){
+      return;
+    }
+
+    event.preventDefault();
+
+    const modal = document.getElementById("modalNumero");
+
+    if(modal){
+      modal.style.display = "flex";
+
+      // Guarda o endereço do jogo
+      window.linkJogoSelecionado = botao.href;
+    }
+
+  });
+
+});
+
+function acessarTelegram(){
+  window.open("https://t.me/Savantynew","_blank");
+}
+
+window.fecharModalNumero = function(){
+
+  const modal = document.getElementById("modalNumero");
+
+  if(modal){
+    modal.style.display = "none";
+  }
+
+  localStorage.setItem(
+    "avisoNumeroMultijogoV1",
+    "exibido"
+  );
+
+};
+// MOSTRAR AVISO APENAS UMA VEZ
+document.addEventListener("DOMContentLoaded", function(){
+
+  const avisoExibido = localStorage.getItem(
+    "avisoNumeroMultijogoV1"
+  );
+
+  const modal = document.getElementById("modalNumero");
+//aqui e pra tá flex e um nome pra funcionar
+  if(modal && !avisoExibido){
+
+    modal.style.display = "none";
+
+  }else if(modal){
+
+    modal.style.display = "none";
+
+  }
+
+});
+
+
+// MODAL EXCLUSIVO DA APOSTA ESPORTIVA
+document.querySelectorAll('[data-jogo="apostaesportiva"]')
+.forEach(botao => {
+
+  botao.addEventListener("click", function(event){
+
+    if(!verificacaoConcluida ||
+       botao.dataset.bloqueado === "true"){
+      return;
+    }
+
+    event.preventDefault();
+    event.stopImmediatePropagation();
+
+    document.getElementById("modalAposta").style.display = "flex";
+
+  });
+
+});
+
+// FECHAR MODAL DA APOSTA
+window.fecharModalAposta = function(){
+
+  document.getElementById("modalAposta").style.display = "none";
+
+};
+
+/* =================================
+   BLOQUEIO GERAL MULTYJOGO
+================================= */
+
+let bloqueioGeralAtivo = false;
+
+const modalBloqueioGeral =
+  document.getElementById("modalBloqueioGeral");
+
+const mensagemBloqueioGeral =
+  document.getElementById("mensagemBloqueioGeral");
+
+// Bloqueia todos os cliques, inclusive links
+document.addEventListener("click", function(event) {
+
+  if (!bloqueioGeralAtivo) return;
+
+  event.preventDefault();
+  event.stopImmediatePropagation();
+
+}, true);
+
+// Impede submissões de formulários
+document.addEventListener("submit", function(event) {
+
+  if (!bloqueioGeralAtivo) return;
+
+  event.preventDefault();
+  event.stopImmediatePropagation();
+
+}, true);
+
+// Escuta o Firebase em tempo real
+onValue(
+  ref(db, "menuMultijogo/bloqueioGeral"),
+
+  snapshot => {
+
+    const dados = snapshot.val() || {};
+
+    bloqueioGeralAtivo = dados.ativo === true;
+
+    if (mensagemBloqueioGeral) {
+      mensagemBloqueioGeral.textContent =
+        dados.mensagem ||
+        "Estamos realizando uma manutenção. Tente novamente mais tarde.";
+    }
+
+    if (modalBloqueioGeral) {
+      modalBloqueioGeral.classList.toggle(
+        "ativo",
+        bloqueioGeralAtivo
+      );
+    }
+
+    console.log(
+      "BLOQUEIO GERAL:",
+      bloqueioGeralAtivo ? "ATIVADO" : "DESATIVADO"
+    );
+
+  },
+
+  erro => {
+    console.error("Erro no bloqueio geral:", erro);
+
+    // Em caso de falha na verificação, mantém o acesso fechado.
+    bloqueioGeralAtivo = true;
+
+    if (modalBloqueioGeral) {
+      modalBloqueioGeral.classList.add("ativo");
+    }
+  }
+);
+
+</script>
+</body>
+</html>
